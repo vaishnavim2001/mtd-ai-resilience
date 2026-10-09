@@ -7,7 +7,8 @@ services:
       db:
         condition: service_healthy
     networks:
-      - lab
+      lab:
+        ipv4_address: 172.19.0.10
     restart: unless-stopped
     healthcheck:
       test:
@@ -33,9 +34,9 @@ services:
       - lab
     restart: unless-stopped
     healthcheck:
-      test: 
-          - CMD-SHELL
-          - 'MYSQL_PWD="$${MYSQL_PASSWORD}" mariadb --protocol=TCP -h 127.0.0.1 -u "$${MYSQL_USER}" "$${MYSQL_DATABASE}" -e "SELECT 1"'
+      test:
+        - CMD-SHELL
+        - 'MYSQL_PWD="$${MYSQL_PASSWORD}" mariadb --protocol=TCP -h 127.0.0.1 -u "$${MYSQL_USER}" "$${MYSQL_DATABASE}" -e "SELECT 1"'
       interval: 5s
       timeout: 5s
       retries: 20
@@ -61,17 +62,34 @@ services:
       timeout: 5s
       retries: 12
       start_period: 10s
-    
 
+  attacker:
+    build:
+      context: ../attacker
+    volumes:
+      - ../results:/results
+    networks:
+      - lab
+    profiles:
+      - attacker
+
+  mtd:
+    build:
+      context: ../mtd
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - lab
 
 networks:
   lab:
     driver: bridge
     internal: true
+    ipam:
+      config:
+        - subnet: 172.19.0.0/24
   browser:
     driver: bridge
 
-
 volumes:
   db_data:
-
