@@ -6,10 +6,10 @@ TARGET_CONTAINER = "mtd-testbed-dvwa-1"
 INTERVAL = 10
 
 IP_POOL = [
-    "172.19.0.10",
-    "172.19.0.11",
-    "172.19.0.12",
-    "172.19.0.13",
+    "172.19.0.20",
+    "172.19.0.21",
+    "172.19.0.22",
+    "172.19.0.23",
 ]
 
 client = docker.from_env()
@@ -39,7 +39,8 @@ while True:
 
         network.connect(
             target,
-            ipv4_address=new_ip
+            ipv4_address=new_ip,
+            aliases=["dvwa"]
         )
 
         target.reload()
