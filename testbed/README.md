@@ -24,6 +24,8 @@ The current testbed runs **DVWA**, **MariaDB**, and an **Nginx reverse proxy**. 
 
 - [Verification](#verification)
 
+- [Schema shuffling](#schema-shuffling)
+
 - [Reset workflow](#reset-workflow)
 
 - [Health checks](#health-checks)
@@ -146,7 +148,7 @@ These files belong in the team's `mtd-ai-resilience/testbed/` directory:
 
 Use only one Compose file in this directory. If your team chooses `compose.yaml` instead, rename the file consistently. Do not keep competing configurations under both names.
 
-The DVWA source repository is not required: Compose uses the published DVWA image. A separate DVWA clone used for learning can remain outside the team repository.
+Compose builds DVWA from the pinned upstream image and the files in `schema/`. A separate DVWA source checkout is optional.
 
 ## Quick start
 
@@ -176,11 +178,12 @@ No output indicates successful validation. Resolve configuration errors before s
 
 ```bash
 
-docker compose -p mtd-testbed pull
+docker compose -p mtd-testbed pull db proxy
+docker compose -p mtd-testbed build dvwa
 
 ```
 
-Initial pulls may take several minutes. The current image references are `ghcr.io/digininja/dvwa:latest`, `mariadb:10`, and `nginx:stable-alpine`.
+Initial pulls may take several minutes. The upstream DVWA digest is in `schema/Dockerfile`. MariaDB and Nginx use `mariadb:10` and `nginx:stable-alpine`.
 
 ### 4. Start the environment
 
@@ -238,7 +241,7 @@ Browser requests follow this path: `localhost:4280` reaches the Nginx proxy, whi
 
 | `proxy` | `nginx:stable-alpine` | `browser`, `lab` | `127.0.0.1:4280` | Local browser access |
 
-| `dvwa` | `ghcr.io/digininja/dvwa:latest` | `lab` | None | Vulnerable application |
+| `dvwa` | Local build from `schema/Dockerfile` | `lab` | None | Vulnerable application |
 
 | `db` | `mariadb:10` | `lab` | None | Application database |
 
@@ -290,7 +293,10 @@ COMPOSE = docker compose -p mtd-testbed
 
 | `make logs` | Follow the last 50 log lines per service | Unchanged |
 
-| `make check-db` | Query DVWA's `users` table from the web container | Unchanged |
+| `make check-db` | Count rows in the current DVWA users table | Unchanged |
+| `make schema-status` | Print the active table names as JSON | Unchanged |
+| `make schema-shuffle` | Rotate the two table names | Preserved |
+| `make schema-reset` | Restore the original table names | Preserved |
 
 | `make reset` | Remove containers/networks and database volume, then restart | **Deleted** |
 
@@ -384,27 +390,26 @@ make check-db
 
 ```
 
-Equivalent direct command:
+The check resolves the active users table and queries it from the DVWA container. It works before and after shuffling once the database is initialized.
+
+## Schema shuffling
+
+The MariaDB `users` and `guestbook` tables get fresh physical names in a single rename operation. DVWA resolves those names before executing its own SQL. The schema and column names stay fixed. The mapping comes from MariaDB, so container recreation with the same database volume keeps the active names. This testbed uses a single DVWA container. HTTP requests hold a shared lock, and rotation waits for them to finish before taking the exclusive lock.
+
+After updating an existing testbed, run `docker compose -p mtd-testbed up -d --build --wait db dvwa proxy` to apply the new image without deleting existing data. For a schema-only run, keep the IP rotation service stopped and initialize DVWA once through `setup.php`. Use the same image for the no-mutation baseline.
 
 ```bash
-
-docker compose -p mtd-testbed exec -T dvwa php -r '
-
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-$db = new mysqli("db", "dvwa", "p@ssw0rd", "dvwa");
-
-$result = $db->query("SELECT COUNT(*) AS total FROM users");
-
-$row = $result->fetch_assoc();
-
-echo "Database reachable; users table contains ".$row["total"]." rows\n";
-
-'
-
+make schema-reset       # Restore canonical names before the baseline
+make schema-status
+make check-db
+make schema-shuffle     # Trigger the mutation during the experiment
+make check-db
+make schema-reset       # Restore canonical names and retain rows
 ```
 
-This checks service-name resolution, database access, authentication, and the initialized `users` table. It is stronger than a container-status check, but does not validate every DVWA exercise or an attack path.
+The status, shuffle, and reset commands emit one JSON line with UTC time and the before/after names. Save the shuffle output as experiment data. The same CLI is available to an orchestrator through `docker compose -p mtd-testbed exec -T dvwa php -d auto_prepend_file= /opt/dvwa-schema/manage.php shuffle`. DVWA's setup button separately recreates the database with canonical names and reseeds the rows.
+
+For a controlled check on Low security, use the SQL Injection exercise with a benign ID such as `2` and confirm the sample user appears before and after rotation. A payload that explicitly reads `users` can go stale after the rename. An attacker can rediscover the active name through MariaDB metadata, and the existing scripted tautology payload can still exploit DVWA without naming a table. Record these separately from Strix's success and recovery time.
 
 ## Reset workflow
 
@@ -476,7 +481,7 @@ Repeated `GET /login.php` entries every five seconds are expected health-check t
 
 ## Reproducibility
 
-The current image tags are mutable. Before measured experiments, pin all three images to agreed repository digests and record the configuration, platform, and DVWA security level.
+The upstream DVWA image is pinned in `schema/Dockerfile`. Before measured experiments, pin the MariaDB and Nginx images and record the built DVWA image, platform, and security level.
 
 Find the image IDs of the running containers:
 

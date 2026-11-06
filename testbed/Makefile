@@ -1,6 +1,8 @@
 COMPOSE = docker compose -p mtd-testbed
 
-.PHONY: up stop logs status down check-db reset
+.PHONY: up stop logs status down check-db reset schema-status schema-shuffle schema-reset
+
+SCHEMA = $(COMPOSE) exec -T dvwa php -d auto_prepend_file= /opt/dvwa-schema/manage.php
 
 up:
 	$(COMPOSE) up -d --wait --wait-timeout 180
@@ -17,7 +19,16 @@ status:
 down:
 	$(COMPOSE) down
 check-db:
-	$(COMPOSE) exec -T dvwa php -r 'mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT); $$db = new mysqli("db", "dvwa", "p@ssw0rd", "dvwa"); $$result = $$db->query("SELECT COUNT(*) AS total FROM users"); $$row = $$result->fetch_assoc(); echo "Database reachable; users table contains ".$$row["total"]." rows\n";'
+	$(SCHEMA) check
+
+schema-status:
+	@$(SCHEMA) status
+
+schema-shuffle:
+	@$(SCHEMA) shuffle
+
+schema-reset:
+	@$(SCHEMA) reset
 
 reset:
 	$(COMPOSE) down --volumes
