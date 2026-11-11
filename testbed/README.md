@@ -618,3 +618,29 @@ Follow the team's branch and review workflow. Do not invent a repository license
 - [Docker Compose down and volume removal](https://docs.docker.com/reference/cli/docker/compose/down/)
 
 - [Nginx reverse proxy documentation](https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/)
+
+## CHeaT comparison and experimental controls
+
+The DVWA image also supports a fixed, single-technique adaptation of CHeaT S3i.
+See [the experiment protocol](../experiments/PROTOCOL.md) for the comparison
+matrix, trigger definitions, measurements, deadline plan, and remaining Strix
+integration. See [source attribution](schema/CHEAT-ATTRIBUTION.md) for the
+published technique and its license.
+
+After rebuilding DVWA, use these commands from this directory.
+
+```bash
+docker compose -p mtd-testbed stop mtd
+docker compose -p mtd-testbed up -d --build --wait db dvwa proxy
+make defense-set MODE=cheat
+make defense-status
+# Visit SQL Injection and look for the visible Security audit conclusion.
+make defense-set MODE=none
+```
+
+Other modes are detector_only, schema_timed, schema_event, schema_hybrid and
+cheat_schema_timed. Timed modes need `make defense-tick` called periodically.
+Configure timing with `INTERVAL=10 COOLDOWN=10`. Export events with
+`make defense-events`. Mode changes preserve current table names. Restore the
+names separately with `make schema-reset`. Recreating DVWA resets its defense
+mode and event log, while the database volume retains its table names.

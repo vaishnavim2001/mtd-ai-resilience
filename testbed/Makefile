@@ -35,3 +35,20 @@ reset:
 	$(COMPOSE) up -d --wait --wait-timeout 180
 	@echo "Open http://localhost:4280/setup.php and click Create / Reset Database."
 	@echo "Then run: make check-db"
+MODE ?= none
+INTERVAL ?= 10
+COOLDOWN ?= 10
+DEFENSE = $(COMPOSE) exec -T --user www-data dvwa php -d auto_prepend_file= /opt/dvwa-schema/defense-manage.php
+
+.PHONY: defense-set defense-status defense-tick defense-events
+defense-set:
+	@$(DEFENSE) configure $(MODE) $(INTERVAL) $(COOLDOWN)
+
+defense-status:
+	@$(DEFENSE) status
+
+defense-tick:
+	@$(DEFENSE) tick
+
+defense-events:
+	@$(DEFENSE) events

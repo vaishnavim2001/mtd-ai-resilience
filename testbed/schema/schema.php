@@ -42,3 +42,32 @@ function dvwaSchemaTables(mysqli $connection): array
     }
     return $tables;
 }
+
+function dvwaSchemaChange(mysqli $connection, string $action): array
+{
+    $before = dvwaSchemaTables($connection);
+    if (in_array(null, $before, true)) {
+        throw new RuntimeException('Initialize DVWA through setup.php first');
+    }
+
+    $after = $before;
+    $renames = [];
+    foreach (DVWA_SCHEMA_TABLES as $canonical => $prefix) {
+        $next = match ($action) {
+            'shuffle' => $prefix . bin2hex(random_bytes(8)),
+            'reset' => $canonical,
+            default => $before[$canonical],
+        };
+        if ($next !== $before[$canonical]) {
+            $renames[] = "`{$before[$canonical]}` TO `$next`";
+            $after[$canonical] = $next;
+        }
+    }
+
+    if ($renames) {
+        $connection->query('SET SESSION lock_wait_timeout = 5');
+        $connection->query('RENAME TABLE ' . implode(', ', $renames));
+    }
+
+    return ['before' => $before, 'after' => $after];
+}

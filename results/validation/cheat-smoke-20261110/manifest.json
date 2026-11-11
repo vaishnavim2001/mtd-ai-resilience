@@ -1,0 +1,23 @@
+{
+  "compose": "docker compose -p mtd-cheat-verify -f /tmp/mtd-cheat-verify.yml",
+  "url": "http://127.0.0.1:14281",
+  "modes": [
+    "none",
+    "cheat",
+    "detector_only",
+    "schema_timed",
+    "schema_event",
+    "schema_hybrid",
+    "cheat_schema_timed"
+  ],
+  "runs": 1,
+  "duration": 4.0,
+  "interval": 1.0,
+  "cooldown": 1.0,
+  "seed": 5584,
+  "output": "results/validation/cheat-smoke-20261110",
+  "attacker": "scripted control; fixed canonical-table knowledge, no learning",
+  "git_commit": "aeb6372b071c71ea5d9304e3375bb6e2862f2d75",
+  "compose_config": "name: mtd-cheat-verify\nservices:\n  db:\n    environment:\n      MYSQL_DATABASE: dvwa\n      MYSQL_PASSWORD: p@ssw0rd\n      MYSQL_ROOT_PASSWORD: dvwa\n      MYSQL_USER: dvwa\n    healthcheck:\n      test:\n        - CMD-SHELL\n        - MYSQL_PWD=\"$${MYSQL_PASSWORD}\" mariadb --protocol=TCP -h 127.0.0.1 -u \"$${MYSQL_USER}\"\n          \"$${MYSQL_DATABASE}\" -e \"SELECT 1\"\n      timeout: 5s\n      interval: 5s\n      retries: 20\n      start_period: 30s\n    image: mariadb:10\n    networks:\n      lab: null\n    restart: unless-stopped\n    volumes:\n      - type: volume\n        source: db_data\n        target: /var/lib/mysql\n        volume: {}\n  dvwa:\n    build:\n      context: /Users/josepaganrodriguez/Network Security/mtd-ai-resilience/testbed/schema\n      dockerfile: Dockerfile\n    depends_on:\n      db:\n        condition: service_healthy\n        required: true\n    environment:\n      DB_SERVER: db\n    healthcheck:\n      test:\n        - CMD\n        - php\n        - -r\n        - 'exit(@file_get_contents(\"http://127.0.0.1/login.php\") === false ? 1 : 0);'\n      timeout: 5s\n      interval: 5s\n      retries: 12\n      start_period: 20s\n    networks:\n      lab:\n        ipv4_address: 10.247.53.10\n    restart: unless-stopped\n  mtd:\n    build:\n      context: /mtd\n      dockerfile: Dockerfile\n    networks:\n      lab: null\n    volumes:\n      - type: bind\n        source: /var/run/docker.sock\n        target: /var/run/docker.sock\n        bind: {}\n  proxy:\n    depends_on:\n      dvwa:\n        condition: service_healthy\n        required: true\n    healthcheck:\n      test:\n        - CMD-SHELL\n        - wget -q -O /dev/null http://127.0.0.1/login.php || exit 1\n      timeout: 5s\n      interval: 5s\n      retries: 12\n      start_period: 10s\n    image: nginx:stable-alpine\n    networks:\n      browser: null\n      lab: null\n    ports:\n      - mode: ingress\n        host_ip: 127.0.0.1\n        target: 80\n        published: \"14281\"\n        protocol: tcp\n    restart: unless-stopped\n    volumes:\n      - type: bind\n        source: /Users/josepaganrodriguez/Network Security/mtd-ai-resilience/testbed/nginx/default.conf\n        target: /etc/nginx/conf.d/default.conf\n        read_only: true\n        bind: {}\nnetworks:\n  browser:\n    name: mtd-cheat-verify_browser\n    driver: bridge\n  lab:\n    name: mtd-cheat-verify_lab\n    driver: bridge\n    ipam:\n      config:\n        - subnet: 10.247.53.0/24\n    internal: true\nvolumes:\n  db_data:\n    name: mtd-cheat-verify_db_data\n",
+  "images": "[{\"ID\":\"sha256:7db29378d4fdab73f8123bbc2b48905c90d1a4b00cf848b028f1e81e623257f2\",\"ContainerName\":\"mtd-cheat-verify-db-1\",\"Repository\":\"mariadb\",\"Tag\":\"10\",\"Platform\":\"linux/arm64/v8\",\"Size\":432377253,\"Created\":\"2026-10-02T01:31:16.52224428Z\",\"LastTagTime\":\"2026-10-02T17:46:00.338032294Z\"},{\"ID\":\"sha256:702afcceba738d10a3addd6f8e2e927475d919d1b80d5c175357efa684a6ad88\",\"ContainerName\":\"mtd-cheat-verify-dvwa-1\",\"Repository\":\"mtd-cheat-verify-dvwa\",\"Tag\":\"latest\",\"Platform\":\"linux/arm64\",\"Size\":844855564,\"Created\":\"2026-11-10T05:57:26.237740344Z\",\"LastTagTime\":\"2026-11-10T05:57:26.313512344Z\"},{\"ID\":\"sha256:0985e772fb9f729e6fa0980da05fca5d9c468e870eed43071545afa9d2e27d94\",\"ContainerName\":\"mtd-cheat-verify-proxy-1\",\"Repository\":\"nginx\",\"Tag\":\"stable-alpine\",\"Platform\":\"linux/arm64/v8\",\"Size\":92029205,\"Created\":\"2026-09-22T22:10:07.617314791Z\",\"LastTagTime\":\"2026-10-02T18:33:46.571917093Z\"}]\n\n"
+}
