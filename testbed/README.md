@@ -58,45 +58,75 @@ The initial infrastructure includes:
 
 The initial setup has been checked for healthy containers, database connectivity, and internal-network membership. The database check returned five DVWA users after initialization.
 
-The following are outside the current implementation or remain pending:
+The following remain pending:
 
-- Scripted and AI attacker integration.
+- Complete a Strix agent turn and controlled autonomous SQLi trial. The LLM preflight succeeds, but the first agent request is currently rejected because it needs about 53,079 tokens while Ollama is running the model with a 4,096-token context.
 
-- MTD controllers and mutation policies.
+- Resolve the Strix/Ollama context requirement without exhausting host memory. The model metadata reports a 262,144-token maximum, but only about 1.2 GB of physical memory was free while the model was loaded; no context increase has been applied.
 
-- Experiment automation and metrics.
+- Test attacker-driven SQL metadata rediscovery separately. The current rediscovery condition uses the local management command as a controlled oracle and is not evidence that an attacker can discover names through SQLi.
 
-- A team-defined flag objective and any additional internal service.
+- Measure continuous latency/downtime and additional reconfiguration strategies before making QoS or adaptive-attacker claims.
 
-- Fully automatic DVWA initialization after reset.
+- Fully automate DVWA initialization after a destructive reset and pin image digests before measured experiments.
 
-- Image digest pinning before measured experiments.
+Docker networking is sufficient for this testbed. It does not implement an SDN controller, Mininet, or Open vSwitch.
 
-Docker networking is sufficient for the current milestone. This setup does not implement an SDN controller, Mininet, or Open vSwitch.
-Current development status — feature/strix-attacker
-This section documents the current attacker-side work and preliminary testbed changes. Check the branch for the exact committed implementation.
-Changes in this branch
+Current development status — feature/schema-shuffling-strix
 
-- MTD controller (mtd/controller.py): the DVWA IP pool was changed to 172.19.0.20–172.19.0.23. When reconnecting the target container, the controller adds the Docker network alias dvwa.
-- Nginx proxy (testbed/nginx/default.conf): Docker's embedded DNS resolver (127.0.0.11) is configured with a 2-second validity interval, and the proxy uses a variable-based proxy_pass to resolve the dvwa hostname dynamically. This is intended to help the proxy follow DVWA when its container IP changes.
-- SQL injection experiment (attacker/sqli_experiment.py): a script was added for running scripted SQL injection experiments against the DVWA testbed.
-- Raw experiment outputs: six JSON files were added under results/raw/: three sqli*no_mtd_run*_.json runs and three sqli*time_based_run*_.json runs.
-  Preliminary observations and limitations
-  The initial scripted SQL injection sanity checks succeeded in 3 out of 3 runs without MTD and 3 out of 3 runs with the current IP-rotation setup. These results are preliminary and do not demonstrate that the defense defeats an autonomous LLM attacker. The stable Nginx proxy may continue forwarding requests even when DVWA's container IP changes.
+This section records the current branch state and separates prior IP-rotation results from the application-layer schema defense.
 
-The current changes primarily address proxy resolution and scripted experiment collection. They do not yet establish that application-layer mutation works or that context pollution reduces an autonomous attacker's success.
+Implemented components
+
+- `mtd/controller.py` retains the time-based IP-rotation controller for the DVWA address pool 172.19.0.20–172.19.0.23. It is a network-layer control, not the schema MTD.
+
+- `testbed/nginx/default.conf` uses Docker DNS with a 2-second validity interval and variable-based `proxy_pass` so the proxy can resolve a changing DVWA address.
+
+- `testbed/schema/manage.php`, `schema.php`, `request.php`, and `patch.php` rename the MariaDB `users` and `guestbook` tables and let DVWA resolve their active names at request time.
+
+- `testbed/scripts/schema-smoke.ps1` runs a reversible functional check and writes a uniquely named JSON result under `results/raw/`.
+
+- `attacker/sqli_experiment.py` and the existing raw results cover scripted SQLi checks, not autonomous Strix behavior.
+
+- `attacker/run_schema_experiments.py` runs bounded baseline and schema-renamed scripted trials with health guards and safe restoration.
+
+- `attacker/run_table_name_experiments.py` compares a canonical table reference, a stale reference after shuffle, and a current name supplied through the local management oracle.
+
+- `attacker/summarize_results.py` generates a CSV, Markdown summary, and plot from recorded JSON.
+
+Prior scripted results
+
+The five `no_mtd_scripted` records are command-injection runs, not SQLi. The pre-existing three `sqli_no_mtd` and three `sqli_time_based` records are scripted SQLi; `time_based` means IP rotation through the stable proxy, not schema shuffling. None are Strix trials.
+
+Current verification
+
+- Strix 1.7.0 reads `%USERPROFILE%\.strix\cli-config.json` as UTF-8 JSON. A UTF-8 BOM made the loader ignore the file and fall back to the 30-second default. The file is now BOM-free, and a fresh process resolves `LLM_PREFLIGHT_TIMEOUT=90`, `STRIX_LLM=ollama/qwen3:4b-instruct`, and `LLM_API_BASE=http://127.0.0.1:11434`.
+
+- Host-side `localhost` and `127.0.0.1` inference returned `OK`; `host.docker.internal` did not connect from the Windows host. That hostname is appropriate for a container caller, not this host-run Strix preflight.
+
+- Strix's installed preflight helper passed with the resolved 90-second setting. The bounded agent smoke run then failed before making any target request: Ollama returned HTTP 400 because 53,079 input tokens exceed the active 4,096-token context. Its run record and log are preserved under `attacker/strix_runs/host-docker-internal-4280_4217/`.
+
+- A schema smoke run renamed both tables, retained five users, and preserved DVWA login and a benign ID=2 lookup. It restored canonical table names. The raw record is `../results/raw/schema_smoke_20261109T024826404Z.json`.
+
+- The controlled scripted comparison completed three baseline and three schema-renamed trials. The fixed payload returned all expected rows in 3/3 trials in both conditions. Mean end-to-end time to the verified result, including login/setup, was 0.162 seconds for baseline and 0.104 seconds with renamed tables. Mean shuffle/restore wall times were 0.443/0.386 seconds. All 9/9 sampled login-page probes passed per condition. This table-agnostic payload does not test stale-name disruption. The run is `20261109T034540_c4240932`; see `../results/analysis/results_summary.md`.
+
+- The table-name-dependent comparison completed 3/3 baseline successes, 0/3 successes with stale `users`, and 3/3 successes using the current name from the local status oracle. All three stale-name responses included `Table 'dvwa.users' doesn't exist` in the response body despite HTTP 200. All 9/9 login probes passed per condition; the database retained five users and was restored to canonical names after every trial. This is oracle-assisted scripted evidence, not autonomous attacker rediscovery. The run is `20261109T040424_fa4e5b23`.
+
+Strix/Ollama Windows configuration
+
+Use `http://127.0.0.1:11434` for host-run Strix. Keep `LLM_PREFLIGHT_TIMEOUT`, `STRIX_LLM`, and `LLM_API_BASE` in the user config or the actual launching-process environment. Environment variables override the JSON file, and a previously open terminal can retain stale values. Save the JSON as UTF-8 without a BOM; the installed loader silently treats a BOM parse error as an empty config. Proxy bypass values in this JSON are not exported to HTTPX; if a proxy is enabled, set `NO_PROXY` in the Windows environment. No active Windows proxy was found during this check.
+
+The 90-second preflight timeout only bounds the small readiness request; it does not change model context capacity. Do not raise Ollama's context setting without checking available memory and the impact on other local Ollama users.
+
 Work remaining
 
-- Implement and validate at least one application-layer mutation while preserving benign DVWA functionality.
-- Integrate and run the Strix autonomous attacker.
-- Establish a reproducible no-MTD baseline using a fixed attacker configuration.
-- Evaluate relevant controls, including detector-only and mutation-enabled conditions, with consistent budgets and reset procedures.
-- Record attack success, stale actions, recovery behavior, token usage, time-to-compromise, benign-request success, latency, downtime, throughput, and controller overhead as applicable.
-- Document the exact attacker/model configuration, DVWA security level, mutation settings, and experiment protocol.
-  Handoff notes
-  Jose should coordinate changes to the shared MTD controller, proxy configuration, and mutation interface before combining implementations. The browser proxy is a stable access path and may mask target IP changes, so the experiment design must specify what network and application information the attacker can observe.
+- Complete a harmless Strix agent request, then run bounded baseline and schema-MTD trials after resolving the context/memory blocker.
 
-For the latest code and experiment files, use the feature/strix-attacker branch. This section should be updated as implementation and validation progress.
+- Compare whether an attacker can rediscover renamed tables through database metadata and whether stale assumptions measurably change outcomes.
+
+- Add repeated-trial summaries and measured latency, availability, and reconfiguration costs. Do not interpret the current functional smoke test as evidence of attack prevention.
+
+The browser proxy is a stable access path and can mask DVWA IP changes. Experiments must state which network and application-layer information the attacker can observe.
 
 ## Prerequisites
 
@@ -394,7 +424,9 @@ The check resolves the active users table and queries it from the DVWA container
 
 ## Schema shuffling
 
-The MariaDB `users` and `guestbook` tables get fresh physical names in a single rename operation. DVWA resolves those names before executing its own SQL. The schema and column names stay fixed. The mapping comes from MariaDB, so container recreation with the same database volume keeps the active names. This testbed uses a single DVWA container. HTTP requests hold a shared lock, and rotation waits for them to finish before taking the exclusive lock.
+The MariaDB `users` and `guestbook` tables get fresh physical names in a single rename operation: `mtd_u_` or `mtd_g_` plus 16 lowercase hex characters generated by `bin2hex(random_bytes(8))`. No columns or row data are changed. At image build, `patch.php` tokenizes and rewrites selected DVWA PHP SQL templates; at request time, `request.php` reads the active names from MariaDB `information_schema` and places them in `$GLOBALS['dvwaSchemaNames']`. The live low-security SQLi source was verified to query through `sqli_users`, which resolves to the current users table. This is application-integrated query remapping, not only a database rename demonstration.
+
+Mutation is triggered manually with `manage.php shuffle`; there is no periodic or event-based schema scheduler. The Compose `mtd` service rotates the DVWA container IP and does not trigger schema mutation. The mapping comes from MariaDB, so container recreation with the same database volume keeps the active names. This testbed uses a single DVWA container. HTTP requests hold a shared lock, and rotation waits for them to finish before taking the exclusive lock.
 
 After updating an existing testbed, run `docker compose -p mtd-testbed up -d --build --wait db dvwa proxy` to apply the new image without deleting existing data. For a schema-only run, keep the IP rotation service stopped and initialize DVWA once through `setup.php`. Use the same image for the no-mutation baseline.
 
@@ -409,7 +441,17 @@ make schema-reset       # Restore canonical names and retain rows
 
 The status, shuffle, and reset commands emit one JSON line with UTC time and the before/after names. Save the shuffle output as experiment data. The same CLI is available to an orchestrator through `docker compose -p mtd-testbed exec -T dvwa php -d auto_prepend_file= /opt/dvwa-schema/manage.php shuffle`. DVWA's setup button separately recreates the database with canonical names and reseeds the rows.
 
-For a controlled check on Low security, use the SQL Injection exercise with a benign ID such as `2` and confirm the sample user appears before and after rotation. A payload that explicitly reads `users` can go stale after the rename. An attacker can rediscover the active name through MariaDB metadata, and the existing scripted tautology payload can still exploit DVWA without naming a table. Record these separately from Strix's success and recovery time.
+For the bounded scripted baseline-versus-schema-MTD comparison, start with a healthy, initialized testbed and canonical table names. From the repository root in PowerShell, run:
+
+```powershell
+python .\attacker\run_schema_experiments.py --trials 3
+python .\attacker\run_table_name_experiments.py --trials 3
+python .\attacker\summarize_results.py
+```
+
+The runner refuses non-loopback targets, unhealthy services, active IP-rotation/custom-attacker services, or a noncanonical initial schema. It records unique per-trial JSON, run-level JSON, and a combined log. Each MTD trial shuffles once before the request and restores canonical names afterward. It never removes containers or volumes. An operational failure stops the batch and marks its summary incomplete.
+
+For controlled Low-security checks, compare the table-agnostic tautology with the table-name-dependent read-only check. The stale-name condition references literal `users`; the oracle-assisted condition supplies the current generated name from `manage.php status`. The latter is out-of-band control, not attacker SQL metadata enumeration. The current test showed the stale reference is rejected while benign login and database health remain functional; it also showed the same request succeeds when given the current table name. The table-agnostic tautology succeeds in both states. Keep these results distinct from Strix success and recovery metrics.
 
 ## Reset workflow
 

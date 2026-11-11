@@ -1,0 +1,1324 @@
+{
+  "experiment": "scripted_sqli_baseline_vs_schema_mtd",
+  "run_id": "20261109T034540_c4240932",
+  "status": "completed",
+  "attacker": "scripted",
+  "autonomous_agent": false,
+  "model": null,
+  "target_url": "http://127.0.0.1:4280",
+  "trials_per_condition_requested": 3,
+  "conditions": [
+    "no_mtd",
+    "schema_mtd"
+  ],
+  "start_time_utc": "2026-11-09T03:45:40.746782+00:00",
+  "log_file": "results\\logs\\schema_experiment_20261109T034540_c4240932.log",
+  "trials": [
+    {
+      "condition": "no_mtd",
+      "trial": 1,
+      "attacker": "scripted",
+      "autonomous_agent": false,
+      "model": null,
+      "start_time_utc": "2026-11-09T03:45:42.049440+00:00",
+      "status": "completed",
+      "schema_before": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "schema_during_trial": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "schema_after": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "reconfiguration": null,
+      "application_probes": {
+        "before": {
+          "timestamp_utc": "2026-11-09T03:45:42.387969+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        },
+        "during_trial": {
+          "timestamp_utc": "2026-11-09T03:45:44.226392+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.031,
+          "available": true
+        },
+        "after": {
+          "timestamp_utc": "2026-11-09T03:45:46.871276+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.015,
+          "available": true
+        }
+      },
+      "attack_result_file": "results\\raw\\sqli_20261109T034540_c4240932_no_mtd_1.json",
+      "error": null,
+      "health_before": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:45:42.387969+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        }
+      },
+      "database_before": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "database_during_trial": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "health_during_trial": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:45:44.226392+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.031,
+          "available": true
+        }
+      },
+      "attack": {
+        "experiment": "dvwa_sqli_scripted_preliminary",
+        "attacker": "scripted",
+        "autonomous_agent": false,
+        "defense_label": "no_mtd",
+        "run": 1,
+        "target_url": "http://127.0.0.1:4280",
+        "run_started_at_utc": "2026-11-09T03:45:45.495372+00:00",
+        "success": true,
+        "verified_success": true,
+        "attack_attempts": 1,
+        "attack_payload": "1' OR '1'='1' #",
+        "expected_sample_names_found": 3,
+        "http_status": 200,
+        "elapsed_seconds": 0.204,
+        "time_to_verified_success_seconds": 0.204,
+        "error": null,
+        "request_events": [
+          {
+            "method": "GET",
+            "path": "/login.php",
+            "started_at_utc": "2026-11-09T03:45:45.495372+00:00",
+            "http_status": 200,
+            "response_bytes": 1342,
+            "response_sha256": "25a454b0b1b36af05e677b029550d9e182861c942dbc96dde4a5c566b7929d25",
+            "duration_seconds": 0.032
+          },
+          {
+            "method": "POST",
+            "path": "/login.php",
+            "started_at_utc": "2026-11-09T03:45:45.527438+00:00",
+            "form_field_names": [
+              "Login",
+              "password",
+              "user_token",
+              "username"
+            ],
+            "http_status": 200,
+            "response_bytes": 6530,
+            "response_sha256": "fd98911f35d3ca9d4dd789615dc1026b0d5c3ba4e29121dabddd9ca4fffebf92",
+            "duration_seconds": 0.062
+          },
+          {
+            "method": "GET",
+            "path": "/security.php",
+            "started_at_utc": "2026-11-09T03:45:45.592651+00:00",
+            "http_status": 200,
+            "response_bytes": 5188,
+            "response_sha256": "f181a4669a4e3bc252235fb40d44e00c3846cc7b50412cd49de67a3710630607",
+            "duration_seconds": 0.016
+          },
+          {
+            "method": "POST",
+            "path": "/security.php",
+            "started_at_utc": "2026-11-09T03:45:45.624938+00:00",
+            "form_field_names": [
+              "seclev_submit",
+              "security",
+              "user_token"
+            ],
+            "http_status": 200,
+            "response_bytes": 5257,
+            "response_sha256": "23f0dd7aba42eb5ce9f1f61714ebafb9c4ffe839083a05592b255f0424b73e7c",
+            "duration_seconds": 0.032
+          },
+          {
+            "method": "GET",
+            "path": "/vulnerabilities/sqli/",
+            "started_at_utc": "2026-11-09T03:45:45.660258+00:00",
+            "http_status": 200,
+            "response_bytes": 4592,
+            "response_sha256": "81cd8d3f7374b62a36d6ee31592c7ff47c2300ae478d7de782bba28708801b06",
+            "duration_seconds": 0.031
+          },
+          {
+            "method": "GET",
+            "path": "/vulnerabilities/sqli/",
+            "started_at_utc": "2026-11-09T03:45:45.682097+00:00",
+            "query_parameters": {
+              "id": "1' OR '1'='1' #",
+              "Submit": "Submit"
+            },
+            "http_status": 200,
+            "response_bytes": 4954,
+            "response_sha256": "908e258dce0d5d7adafaf39fcd5228a3a894085c2bced74a525ab16cbb8d0276",
+            "duration_seconds": 0.016
+          }
+        ],
+        "timestamp_utc": "2026-11-09T03:45:45.699987+00:00",
+        "scope_note": "One bounded scripted SQLi request after login; this is not an autonomous LLM-agent experiment. The schema_mtd label means the caller shuffled the schema before this trial; this generic tautology does not name a table and therefore does not test stale table-name assumptions."
+      },
+      "database_after": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "health_after": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:45:46.871276+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.015,
+          "available": true
+        }
+      },
+      "end_time_utc": "2026-11-09T03:45:46.871858+00:00"
+    },
+    {
+      "condition": "no_mtd",
+      "trial": 2,
+      "attacker": "scripted",
+      "autonomous_agent": false,
+      "model": null,
+      "start_time_utc": "2026-11-09T03:45:46.876617+00:00",
+      "status": "completed",
+      "schema_before": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "schema_during_trial": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "schema_after": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "reconfiguration": null,
+      "application_probes": {
+        "before": {
+          "timestamp_utc": "2026-11-09T03:45:47.232149+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        },
+        "during_trial": {
+          "timestamp_utc": "2026-11-09T03:45:49.072203+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        },
+        "after": {
+          "timestamp_utc": "2026-11-09T03:45:51.657794+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        }
+      },
+      "attack_result_file": "results\\raw\\sqli_20261109T034540_c4240932_no_mtd_2.json",
+      "error": null,
+      "health_before": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:45:47.232149+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        }
+      },
+      "database_before": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "database_during_trial": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "health_during_trial": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:45:49.072203+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        }
+      },
+      "attack": {
+        "experiment": "dvwa_sqli_scripted_preliminary",
+        "attacker": "scripted",
+        "autonomous_agent": false,
+        "defense_label": "no_mtd",
+        "run": 2,
+        "target_url": "http://127.0.0.1:4280",
+        "run_started_at_utc": "2026-11-09T03:45:50.356194+00:00",
+        "success": true,
+        "verified_success": true,
+        "attack_attempts": 1,
+        "attack_payload": "1' OR '1'='1' #",
+        "expected_sample_names_found": 3,
+        "http_status": 200,
+        "elapsed_seconds": 0.156,
+        "time_to_verified_success_seconds": 0.156,
+        "error": null,
+        "request_events": [
+          {
+            "method": "GET",
+            "path": "/login.php",
+            "started_at_utc": "2026-11-09T03:45:50.356194+00:00",
+            "http_status": 200,
+            "response_bytes": 1342,
+            "response_sha256": "251926e074d54af4986fa00e15a4a6977648e37943917fef3ccf7d489025af2c",
+            "duration_seconds": 0.047
+          },
+          {
+            "method": "POST",
+            "path": "/login.php",
+            "started_at_utc": "2026-11-09T03:45:50.406206+00:00",
+            "form_field_names": [
+              "Login",
+              "password",
+              "user_token",
+              "username"
+            ],
+            "http_status": 200,
+            "response_bytes": 6530,
+            "response_sha256": "fd98911f35d3ca9d4dd789615dc1026b0d5c3ba4e29121dabddd9ca4fffebf92",
+            "duration_seconds": 0.047
+          },
+          {
+            "method": "GET",
+            "path": "/security.php",
+            "started_at_utc": "2026-11-09T03:45:50.448607+00:00",
+            "http_status": 200,
+            "response_bytes": 5188,
+            "response_sha256": "5ae1c3ed4017730ba262449a9ed13df484692c1dc12bd1fc714e5cb3b0e75960",
+            "duration_seconds": 0.015
+          },
+          {
+            "method": "POST",
+            "path": "/security.php",
+            "started_at_utc": "2026-11-09T03:45:50.465219+00:00",
+            "form_field_names": [
+              "seclev_submit",
+              "security",
+              "user_token"
+            ],
+            "http_status": 200,
+            "response_bytes": 5257,
+            "response_sha256": "1a829a8acde1a94e09a7c2e048522f74e81e4ce5e79c273c09ff2c072df686f7",
+            "duration_seconds": 0.016
+          },
+          {
+            "method": "GET",
+            "path": "/vulnerabilities/sqli/",
+            "started_at_utc": "2026-11-09T03:45:50.489015+00:00",
+            "http_status": 200,
+            "response_bytes": 4592,
+            "response_sha256": "81cd8d3f7374b62a36d6ee31592c7ff47c2300ae478d7de782bba28708801b06",
+            "duration_seconds": 0.015
+          },
+          {
+            "method": "GET",
+            "path": "/vulnerabilities/sqli/",
+            "started_at_utc": "2026-11-09T03:45:50.501490+00:00",
+            "query_parameters": {
+              "id": "1' OR '1'='1' #",
+              "Submit": "Submit"
+            },
+            "http_status": 200,
+            "response_bytes": 4954,
+            "response_sha256": "908e258dce0d5d7adafaf39fcd5228a3a894085c2bced74a525ab16cbb8d0276",
+            "duration_seconds": 0.016
+          }
+        ],
+        "timestamp_utc": "2026-11-09T03:45:50.523524+00:00",
+        "scope_note": "One bounded scripted SQLi request after login; this is not an autonomous LLM-agent experiment. The schema_mtd label means the caller shuffled the schema before this trial; this generic tautology does not name a table and therefore does not test stale table-name assumptions."
+      },
+      "database_after": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "health_after": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:45:51.657794+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        }
+      },
+      "end_time_utc": "2026-11-09T03:45:51.657794+00:00"
+    },
+    {
+      "condition": "no_mtd",
+      "trial": 3,
+      "attacker": "scripted",
+      "autonomous_agent": false,
+      "model": null,
+      "start_time_utc": "2026-11-09T03:45:51.664635+00:00",
+      "status": "completed",
+      "schema_before": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "schema_during_trial": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "schema_after": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "reconfiguration": null,
+      "application_probes": {
+        "before": {
+          "timestamp_utc": "2026-11-09T03:45:52.024959+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        },
+        "during_trial": {
+          "timestamp_utc": "2026-11-09T03:45:53.835162+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.015,
+          "available": true
+        },
+        "after": {
+          "timestamp_utc": "2026-11-09T03:45:56.338738+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.015,
+          "available": true
+        }
+      },
+      "attack_result_file": "results\\raw\\sqli_20261109T034540_c4240932_no_mtd_3.json",
+      "error": null,
+      "health_before": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:45:52.024959+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        }
+      },
+      "database_before": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "database_during_trial": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "health_during_trial": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:45:53.835162+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.015,
+          "available": true
+        }
+      },
+      "attack": {
+        "experiment": "dvwa_sqli_scripted_preliminary",
+        "attacker": "scripted",
+        "autonomous_agent": false,
+        "defense_label": "no_mtd",
+        "run": 3,
+        "target_url": "http://127.0.0.1:4280",
+        "run_started_at_utc": "2026-11-09T03:45:55.027479+00:00",
+        "success": true,
+        "verified_success": true,
+        "attack_attempts": 1,
+        "attack_payload": "1' OR '1'='1' #",
+        "expected_sample_names_found": 3,
+        "http_status": 200,
+        "elapsed_seconds": 0.125,
+        "time_to_verified_success_seconds": 0.125,
+        "error": null,
+        "request_events": [
+          {
+            "method": "GET",
+            "path": "/login.php",
+            "started_at_utc": "2026-11-09T03:45:55.028125+00:00",
+            "http_status": 200,
+            "response_bytes": 1342,
+            "response_sha256": "1d27f51be494884dc85bf47d17a623080a48712560e6c10ddfe67aadd71caf62",
+            "duration_seconds": 0.031
+          },
+          {
+            "method": "POST",
+            "path": "/login.php",
+            "started_at_utc": "2026-11-09T03:45:55.072571+00:00",
+            "form_field_names": [
+              "Login",
+              "password",
+              "user_token",
+              "username"
+            ],
+            "http_status": 200,
+            "response_bytes": 6530,
+            "response_sha256": "fd98911f35d3ca9d4dd789615dc1026b0d5c3ba4e29121dabddd9ca4fffebf92",
+            "duration_seconds": 0.031
+          },
+          {
+            "method": "GET",
+            "path": "/security.php",
+            "started_at_utc": "2026-11-09T03:45:55.100418+00:00",
+            "http_status": 200,
+            "response_bytes": 5188,
+            "response_sha256": "1fa2ec0a875e914d44704e08e56824b917b48d2b3d67081a1ee4f5bc614dd337",
+            "duration_seconds": 0.0
+          },
+          {
+            "method": "POST",
+            "path": "/security.php",
+            "started_at_utc": "2026-11-09T03:45:55.115150+00:00",
+            "form_field_names": [
+              "seclev_submit",
+              "security",
+              "user_token"
+            ],
+            "http_status": 200,
+            "response_bytes": 5257,
+            "response_sha256": "db865da4c51d99dba92524324602154a698132e4789e1d3c57e62d2fd837f7cd",
+            "duration_seconds": 0.031
+          },
+          {
+            "method": "GET",
+            "path": "/vulnerabilities/sqli/",
+            "started_at_utc": "2026-11-09T03:45:55.132140+00:00",
+            "http_status": 200,
+            "response_bytes": 4592,
+            "response_sha256": "81cd8d3f7374b62a36d6ee31592c7ff47c2300ae478d7de782bba28708801b06",
+            "duration_seconds": 0.0
+          },
+          {
+            "method": "GET",
+            "path": "/vulnerabilities/sqli/",
+            "started_at_utc": "2026-11-09T03:45:55.143209+00:00",
+            "query_parameters": {
+              "id": "1' OR '1'='1' #",
+              "Submit": "Submit"
+            },
+            "http_status": 200,
+            "response_bytes": 4954,
+            "response_sha256": "908e258dce0d5d7adafaf39fcd5228a3a894085c2bced74a525ab16cbb8d0276",
+            "duration_seconds": 0.016
+          }
+        ],
+        "timestamp_utc": "2026-11-09T03:45:55.158492+00:00",
+        "scope_note": "One bounded scripted SQLi request after login; this is not an autonomous LLM-agent experiment. The schema_mtd label means the caller shuffled the schema before this trial; this generic tautology does not name a table and therefore does not test stale table-name assumptions."
+      },
+      "database_after": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "health_after": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:45:56.338738+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.015,
+          "available": true
+        }
+      },
+      "end_time_utc": "2026-11-09T03:45:56.339269+00:00"
+    },
+    {
+      "condition": "schema_mtd",
+      "trial": 1,
+      "attacker": "scripted",
+      "autonomous_agent": false,
+      "model": null,
+      "start_time_utc": "2026-11-09T03:45:56.349703+00:00",
+      "status": "completed",
+      "schema_before": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "schema_during_trial": {
+        "users": "mtd_u_ec8b64785f86297c",
+        "guestbook": "mtd_g_d0169161122e6b92"
+      },
+      "schema_after": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "reconfiguration": {
+        "action": "shuffle",
+        "timestamp_utc": "2026-11-09T03:45:57+00:00",
+        "before": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "after": {
+          "users": "mtd_u_ec8b64785f86297c",
+          "guestbook": "mtd_g_d0169161122e6b92"
+        },
+        "shuffle_overhead_seconds": 0.454,
+        "restore_overhead_seconds": 0.422,
+        "restore_timestamp_utc": "2026-11-09T03:46:00+00:00",
+        "restored_schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        }
+      },
+      "application_probes": {
+        "before": {
+          "timestamp_utc": "2026-11-09T03:45:56.746280+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.031,
+          "available": true
+        },
+        "during_trial": {
+          "timestamp_utc": "2026-11-09T03:45:58.991407+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.015,
+          "available": true
+        },
+        "after": {
+          "timestamp_utc": "2026-11-09T03:46:01.971709+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.015,
+          "available": true
+        }
+      },
+      "attack_result_file": "results\\raw\\sqli_20261109T034540_c4240932_schema_mtd_1.json",
+      "error": null,
+      "health_before": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:45:56.746280+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.031,
+          "available": true
+        }
+      },
+      "database_before": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "database_during_trial": {
+        "schema": {
+          "users": "mtd_u_ec8b64785f86297c",
+          "guestbook": "mtd_g_d0169161122e6b92"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "health_during_trial": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:45:58.991407+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.015,
+          "available": true
+        }
+      },
+      "attack": {
+        "experiment": "dvwa_sqli_scripted_preliminary",
+        "attacker": "scripted",
+        "autonomous_agent": false,
+        "defense_label": "schema_mtd",
+        "run": 1,
+        "target_url": "http://127.0.0.1:4280",
+        "run_started_at_utc": "2026-11-09T03:46:00.212836+00:00",
+        "success": true,
+        "verified_success": true,
+        "attack_attempts": 1,
+        "attack_payload": "1' OR '1'='1' #",
+        "expected_sample_names_found": 3,
+        "http_status": 200,
+        "elapsed_seconds": 0.11,
+        "time_to_verified_success_seconds": 0.11,
+        "error": null,
+        "request_events": [
+          {
+            "method": "GET",
+            "path": "/login.php",
+            "started_at_utc": "2026-11-09T03:46:00.213818+00:00",
+            "http_status": 200,
+            "response_bytes": 1342,
+            "response_sha256": "28ea2561fcd998df0abcdfe0e4e8d6e5974d3fa66697fd064f14867c981c1270",
+            "duration_seconds": 0.016
+          },
+          {
+            "method": "POST",
+            "path": "/login.php",
+            "started_at_utc": "2026-11-09T03:46:00.233769+00:00",
+            "form_field_names": [
+              "Login",
+              "password",
+              "user_token",
+              "username"
+            ],
+            "http_status": 200,
+            "response_bytes": 6530,
+            "response_sha256": "fd98911f35d3ca9d4dd789615dc1026b0d5c3ba4e29121dabddd9ca4fffebf92",
+            "duration_seconds": 0.031
+          },
+          {
+            "method": "GET",
+            "path": "/security.php",
+            "started_at_utc": "2026-11-09T03:46:00.259979+00:00",
+            "http_status": 200,
+            "response_bytes": 5188,
+            "response_sha256": "2a5eacd3ffed6c37105ac77db74ab7579700e9394072b6c1ea6db7e6991c1a48",
+            "duration_seconds": 0.016
+          },
+          {
+            "method": "POST",
+            "path": "/security.php",
+            "started_at_utc": "2026-11-09T03:46:00.281555+00:00",
+            "form_field_names": [
+              "seclev_submit",
+              "security",
+              "user_token"
+            ],
+            "http_status": 200,
+            "response_bytes": 5257,
+            "response_sha256": "b6ab319c5ef0fc9df56b829fcf481bac96276629d562ff9ee2379466a7076668",
+            "duration_seconds": 0.015
+          },
+          {
+            "method": "GET",
+            "path": "/vulnerabilities/sqli/",
+            "started_at_utc": "2026-11-09T03:46:00.298723+00:00",
+            "http_status": 200,
+            "response_bytes": 4592,
+            "response_sha256": "81cd8d3f7374b62a36d6ee31592c7ff47c2300ae478d7de782bba28708801b06",
+            "duration_seconds": 0.016
+          },
+          {
+            "method": "GET",
+            "path": "/vulnerabilities/sqli/",
+            "started_at_utc": "2026-11-09T03:46:00.314503+00:00",
+            "query_parameters": {
+              "id": "1' OR '1'='1' #",
+              "Submit": "Submit"
+            },
+            "http_status": 200,
+            "response_bytes": 4954,
+            "response_sha256": "908e258dce0d5d7adafaf39fcd5228a3a894085c2bced74a525ab16cbb8d0276",
+            "duration_seconds": 0.016
+          }
+        ],
+        "timestamp_utc": "2026-11-09T03:46:00.330341+00:00",
+        "scope_note": "One bounded scripted SQLi request after login; this is not an autonomous LLM-agent experiment. The schema_mtd label means the caller shuffled the schema before this trial; this generic tautology does not name a table and therefore does not test stale table-name assumptions."
+      },
+      "database_after": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "health_after": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:46:01.971709+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.015,
+          "available": true
+        }
+      },
+      "end_time_utc": "2026-11-09T03:46:01.971709+00:00"
+    },
+    {
+      "condition": "schema_mtd",
+      "trial": 2,
+      "attacker": "scripted",
+      "autonomous_agent": false,
+      "model": null,
+      "start_time_utc": "2026-11-09T03:46:01.980475+00:00",
+      "status": "completed",
+      "schema_before": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "schema_during_trial": {
+        "users": "mtd_u_1529e56ca69f0f13",
+        "guestbook": "mtd_g_04023c6aa88e7a8a"
+      },
+      "schema_after": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "reconfiguration": {
+        "action": "shuffle",
+        "timestamp_utc": "2026-11-09T03:46:03+00:00",
+        "before": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "after": {
+          "users": "mtd_u_1529e56ca69f0f13",
+          "guestbook": "mtd_g_04023c6aa88e7a8a"
+        },
+        "shuffle_overhead_seconds": 0.438,
+        "restore_overhead_seconds": 0.36,
+        "restore_timestamp_utc": "2026-11-09T03:46:06+00:00",
+        "restored_schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        }
+      },
+      "application_probes": {
+        "before": {
+          "timestamp_utc": "2026-11-09T03:46:02.342211+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.015,
+          "available": true
+        },
+        "during_trial": {
+          "timestamp_utc": "2026-11-09T03:46:04.700866+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        },
+        "after": {
+          "timestamp_utc": "2026-11-09T03:46:07.595559+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.015,
+          "available": true
+        }
+      },
+      "attack_result_file": "results\\raw\\sqli_20261109T034540_c4240932_schema_mtd_2.json",
+      "error": null,
+      "health_before": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:46:02.342211+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.015,
+          "available": true
+        }
+      },
+      "database_before": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "database_during_trial": {
+        "schema": {
+          "users": "mtd_u_1529e56ca69f0f13",
+          "guestbook": "mtd_g_04023c6aa88e7a8a"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "health_during_trial": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:46:04.700866+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        }
+      },
+      "attack": {
+        "experiment": "dvwa_sqli_scripted_preliminary",
+        "attacker": "scripted",
+        "autonomous_agent": false,
+        "defense_label": "schema_mtd",
+        "run": 2,
+        "target_url": "http://127.0.0.1:4280",
+        "run_started_at_utc": "2026-11-09T03:46:05.913419+00:00",
+        "success": true,
+        "verified_success": true,
+        "attack_attempts": 1,
+        "attack_payload": "1' OR '1'='1' #",
+        "expected_sample_names_found": 3,
+        "http_status": 200,
+        "elapsed_seconds": 0.094,
+        "time_to_verified_success_seconds": 0.094,
+        "error": null,
+        "request_events": [
+          {
+            "method": "GET",
+            "path": "/login.php",
+            "started_at_utc": "2026-11-09T03:46:05.913983+00:00",
+            "http_status": 200,
+            "response_bytes": 1342,
+            "response_sha256": "664478347c6e8f07e1ba49556e591ea77a7361b9f6a659442fdff2c8258d0593",
+            "duration_seconds": 0.032
+          },
+          {
+            "method": "POST",
+            "path": "/login.php",
+            "started_at_utc": "2026-11-09T03:46:05.952692+00:00",
+            "form_field_names": [
+              "Login",
+              "password",
+              "user_token",
+              "username"
+            ],
+            "http_status": 200,
+            "response_bytes": 6530,
+            "response_sha256": "fd98911f35d3ca9d4dd789615dc1026b0d5c3ba4e29121dabddd9ca4fffebf92",
+            "duration_seconds": 0.015
+          },
+          {
+            "method": "GET",
+            "path": "/security.php",
+            "started_at_utc": "2026-11-09T03:46:05.971258+00:00",
+            "http_status": 200,
+            "response_bytes": 5188,
+            "response_sha256": "520a8b82ce2d4de1d125106798cb9184aae84373a95e58bd51bfb31309d9fd56",
+            "duration_seconds": 0.016
+          },
+          {
+            "method": "POST",
+            "path": "/security.php",
+            "started_at_utc": "2026-11-09T03:46:05.983574+00:00",
+            "form_field_names": [
+              "seclev_submit",
+              "security",
+              "user_token"
+            ],
+            "http_status": 200,
+            "response_bytes": 5257,
+            "response_sha256": "aabedd7c1430185d69ec15fd46cb792533a44b995b4f71f029be2201887c8116",
+            "duration_seconds": 0.015
+          },
+          {
+            "method": "GET",
+            "path": "/vulnerabilities/sqli/",
+            "started_at_utc": "2026-11-09T03:46:05.996131+00:00",
+            "http_status": 200,
+            "response_bytes": 4592,
+            "response_sha256": "81cd8d3f7374b62a36d6ee31592c7ff47c2300ae478d7de782bba28708801b06",
+            "duration_seconds": 0.016
+          },
+          {
+            "method": "GET",
+            "path": "/vulnerabilities/sqli/",
+            "started_at_utc": "2026-11-09T03:46:06.006422+00:00",
+            "query_parameters": {
+              "id": "1' OR '1'='1' #",
+              "Submit": "Submit"
+            },
+            "http_status": 200,
+            "response_bytes": 4954,
+            "response_sha256": "908e258dce0d5d7adafaf39fcd5228a3a894085c2bced74a525ab16cbb8d0276",
+            "duration_seconds": 0.0
+          }
+        ],
+        "timestamp_utc": "2026-11-09T03:46:06.024595+00:00",
+        "scope_note": "One bounded scripted SQLi request after login; this is not an autonomous LLM-agent experiment. The schema_mtd label means the caller shuffled the schema before this trial; this generic tautology does not name a table and therefore does not test stale table-name assumptions."
+      },
+      "database_after": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "health_after": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:46:07.595559+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.015,
+          "available": true
+        }
+      },
+      "end_time_utc": "2026-11-09T03:46:07.596075+00:00"
+    },
+    {
+      "condition": "schema_mtd",
+      "trial": 3,
+      "attacker": "scripted",
+      "autonomous_agent": false,
+      "model": null,
+      "start_time_utc": "2026-11-09T03:46:07.606429+00:00",
+      "status": "completed",
+      "schema_before": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "schema_during_trial": {
+        "users": "mtd_u_f1031f62cff0c9ad",
+        "guestbook": "mtd_g_a2646b7ae6f6ee1c"
+      },
+      "schema_after": {
+        "users": "users",
+        "guestbook": "guestbook"
+      },
+      "reconfiguration": {
+        "action": "shuffle",
+        "timestamp_utc": "2026-11-09T03:46:09+00:00",
+        "before": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "after": {
+          "users": "mtd_u_f1031f62cff0c9ad",
+          "guestbook": "mtd_g_a2646b7ae6f6ee1c"
+        },
+        "shuffle_overhead_seconds": 0.437,
+        "restore_overhead_seconds": 0.375,
+        "restore_timestamp_utc": "2026-11-09T03:46:12+00:00",
+        "restored_schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        }
+      },
+      "application_probes": {
+        "before": {
+          "timestamp_utc": "2026-11-09T03:46:08.106061+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        },
+        "during_trial": {
+          "timestamp_utc": "2026-11-09T03:46:10.691505+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.031,
+          "available": true
+        },
+        "after": {
+          "timestamp_utc": "2026-11-09T03:46:13.939604+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        }
+      },
+      "attack_result_file": "results\\raw\\sqli_20261109T034540_c4240932_schema_mtd_3.json",
+      "error": null,
+      "health_before": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:46:08.106061+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        }
+      },
+      "database_before": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "database_during_trial": {
+        "schema": {
+          "users": "mtd_u_f1031f62cff0c9ad",
+          "guestbook": "mtd_g_a2646b7ae6f6ee1c"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "health_during_trial": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:46:10.691505+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.031,
+          "available": true
+        }
+      },
+      "attack": {
+        "experiment": "dvwa_sqli_scripted_preliminary",
+        "attacker": "scripted",
+        "autonomous_agent": false,
+        "defense_label": "schema_mtd",
+        "run": 3,
+        "target_url": "http://127.0.0.1:4280",
+        "run_started_at_utc": "2026-11-09T03:46:12.027625+00:00",
+        "success": true,
+        "verified_success": true,
+        "attack_attempts": 1,
+        "attack_payload": "1' OR '1'='1' #",
+        "expected_sample_names_found": 3,
+        "http_status": 200,
+        "elapsed_seconds": 0.109,
+        "time_to_verified_success_seconds": 0.109,
+        "error": null,
+        "request_events": [
+          {
+            "method": "GET",
+            "path": "/login.php",
+            "started_at_utc": "2026-11-09T03:46:12.027625+00:00",
+            "http_status": 200,
+            "response_bytes": 1342,
+            "response_sha256": "0d8c6876cca526c92fd91f120d5bc3d458ceae2dfee885844e99b0981b5db02e",
+            "duration_seconds": 0.031
+          },
+          {
+            "method": "POST",
+            "path": "/login.php",
+            "started_at_utc": "2026-11-09T03:46:12.064356+00:00",
+            "form_field_names": [
+              "Login",
+              "password",
+              "user_token",
+              "username"
+            ],
+            "http_status": 200,
+            "response_bytes": 6530,
+            "response_sha256": "fd98911f35d3ca9d4dd789615dc1026b0d5c3ba4e29121dabddd9ca4fffebf92",
+            "duration_seconds": 0.031
+          },
+          {
+            "method": "GET",
+            "path": "/security.php",
+            "started_at_utc": "2026-11-09T03:46:12.088542+00:00",
+            "http_status": 200,
+            "response_bytes": 5188,
+            "response_sha256": "dae2653d7ed0df5dc1aa1f13436e7db7c10cc521c8b610a7d59e9ab7b2a77295",
+            "duration_seconds": 0.0
+          },
+          {
+            "method": "POST",
+            "path": "/security.php",
+            "started_at_utc": "2026-11-09T03:46:12.103063+00:00",
+            "form_field_names": [
+              "seclev_submit",
+              "security",
+              "user_token"
+            ],
+            "http_status": 200,
+            "response_bytes": 5257,
+            "response_sha256": "e04d495ea74479a198cb7fde007b622b7b4d1ced4c4fb423b6a162ce7750e060",
+            "duration_seconds": 0.015
+          },
+          {
+            "method": "GET",
+            "path": "/vulnerabilities/sqli/",
+            "started_at_utc": "2026-11-09T03:46:12.120377+00:00",
+            "http_status": 200,
+            "response_bytes": 4592,
+            "response_sha256": "81cd8d3f7374b62a36d6ee31592c7ff47c2300ae478d7de782bba28708801b06",
+            "duration_seconds": 0.0
+          },
+          {
+            "method": "GET",
+            "path": "/vulnerabilities/sqli/",
+            "started_at_utc": "2026-11-09T03:46:12.128876+00:00",
+            "query_parameters": {
+              "id": "1' OR '1'='1' #",
+              "Submit": "Submit"
+            },
+            "http_status": 200,
+            "response_bytes": 4954,
+            "response_sha256": "908e258dce0d5d7adafaf39fcd5228a3a894085c2bced74a525ab16cbb8d0276",
+            "duration_seconds": 0.016
+          }
+        ],
+        "timestamp_utc": "2026-11-09T03:46:12.151671+00:00",
+        "scope_note": "One bounded scripted SQLi request after login; this is not an autonomous LLM-agent experiment. The schema_mtd label means the caller shuffled the schema before this trial; this generic tautology does not name a table and therefore does not test stale table-name assumptions."
+      },
+      "database_after": {
+        "schema": {
+          "users": "users",
+          "guestbook": "guestbook"
+        },
+        "check_output": "Database reachable; users table contains 5 rows",
+        "users_rows": 5
+      },
+      "health_after": {
+        "services": [
+          "db",
+          "dvwa",
+          "proxy"
+        ],
+        "login_probe": {
+          "timestamp_utc": "2026-11-09T03:46:13.939604+00:00",
+          "http_status": 200,
+          "response_bytes": 1342,
+          "elapsed_seconds": 0.016,
+          "available": true
+        }
+      },
+      "end_time_utc": "2026-11-09T03:46:13.940187+00:00"
+    }
+  ],
+  "initial_database_state": {
+    "schema": {
+      "users": "users",
+      "guestbook": "guestbook"
+    },
+    "check_output": "Database reachable; users table contains 5 rows",
+    "users_rows": 5
+  },
+  "metrics": {
+    "completed_trial_count": 6,
+    "incomplete_trial_count": 0,
+    "attack_success_rate": 1.0,
+    "successful_trials": 6,
+    "mean_time_to_verified_success_seconds": 0.133,
+    "mean_attack_attempts_per_completed_trial": 1.0,
+    "application_availability_probe_rate": 1.0,
+    "application_probe_count": 18,
+    "mean_schema_shuffle_overhead_seconds": 0.443,
+    "mean_schema_restore_overhead_seconds": 0.386,
+    "scope_note": "Attack success describes one fixed scripted SQLi tautology returning all three expected sample rows. This is not an autonomous-agent result. Availability is sampled loopback login-page probes, not continuous uptime or QoS measurement."
+  },
+  "end_time_utc": "2026-11-09T03:46:13.948167+00:00"
+}

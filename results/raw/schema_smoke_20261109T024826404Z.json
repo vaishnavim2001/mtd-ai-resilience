@@ -1,0 +1,42 @@
+{
+    "experiment":  "schema_mtd_functional_smoke",
+    "status":  "passed",
+    "start_time_utc":  "2026-11-09T02:48:23.6689318Z",
+    "end_time_utc":  "2026-11-09T02:48:26.3898793Z",
+    "target_url":  "http://127.0.0.1:4280",
+    "before_schema":  {
+                          "users":  "users",
+                          "guestbook":  "guestbook"
+                      },
+    "before_check":  "Database reachable; users table contains 5 rows",
+    "before_application":  {
+                               "login_http_status":  200,
+                               "query_http_status":  200,
+                               "query_record":  "ID: 2 First name: Gordon Surname: Brown"
+                           },
+    "shuffle":  {
+                    "action":  "shuffle",
+                    "timestamp_utc":  "2026-11-09T02:48:24+00:00",
+                    "before":  {
+                                   "users":  "users",
+                                   "guestbook":  "guestbook"
+                               },
+                    "after":  {
+                                  "users":  "mtd_u_565f8d2b685fa8dc",
+                                  "guestbook":  "mtd_g_8cdcc05cfa68e173"
+                              }
+                },
+    "after_check":  "Database reachable; users table contains 5 rows",
+    "after_application":  {
+                              "login_http_status":  200,
+                              "query_http_status":  200,
+                              "query_record":  "ID: 2 First name: Gordon Surname: Brown"
+                          },
+    "restored_schema":  {
+                            "users":  "users",
+                            "guestbook":  "guestbook"
+                        },
+    "restored_check":  "Database reachable; users table contains 5 rows",
+    "schema_restored":  true,
+    "scope_note":  "Validates schema rename and normal DVWA behavior with a benign ID=2 query. It does not evaluate SQL injection success or attacker adaptation."
+}

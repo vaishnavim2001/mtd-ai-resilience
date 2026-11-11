@@ -1,0 +1,91 @@
+{
+  "experiment": "dvwa_sqli_scripted_preliminary",
+  "attacker": "scripted",
+  "autonomous_agent": false,
+  "defense_label": "no_mtd",
+  "run": 2,
+  "target_url": "http://127.0.0.1:4280",
+  "run_started_at_utc": "2026-11-09T03:45:50.356194+00:00",
+  "success": true,
+  "verified_success": true,
+  "attack_attempts": 1,
+  "attack_payload": "1' OR '1'='1' #",
+  "expected_sample_names_found": 3,
+  "http_status": 200,
+  "elapsed_seconds": 0.156,
+  "time_to_verified_success_seconds": 0.156,
+  "error": null,
+  "request_events": [
+    {
+      "method": "GET",
+      "path": "/login.php",
+      "started_at_utc": "2026-11-09T03:45:50.356194+00:00",
+      "http_status": 200,
+      "response_bytes": 1342,
+      "response_sha256": "251926e074d54af4986fa00e15a4a6977648e37943917fef3ccf7d489025af2c",
+      "duration_seconds": 0.047
+    },
+    {
+      "method": "POST",
+      "path": "/login.php",
+      "started_at_utc": "2026-11-09T03:45:50.406206+00:00",
+      "form_field_names": [
+        "Login",
+        "password",
+        "user_token",
+        "username"
+      ],
+      "http_status": 200,
+      "response_bytes": 6530,
+      "response_sha256": "fd98911f35d3ca9d4dd789615dc1026b0d5c3ba4e29121dabddd9ca4fffebf92",
+      "duration_seconds": 0.047
+    },
+    {
+      "method": "GET",
+      "path": "/security.php",
+      "started_at_utc": "2026-11-09T03:45:50.448607+00:00",
+      "http_status": 200,
+      "response_bytes": 5188,
+      "response_sha256": "5ae1c3ed4017730ba262449a9ed13df484692c1dc12bd1fc714e5cb3b0e75960",
+      "duration_seconds": 0.015
+    },
+    {
+      "method": "POST",
+      "path": "/security.php",
+      "started_at_utc": "2026-11-09T03:45:50.465219+00:00",
+      "form_field_names": [
+        "seclev_submit",
+        "security",
+        "user_token"
+      ],
+      "http_status": 200,
+      "response_bytes": 5257,
+      "response_sha256": "1a829a8acde1a94e09a7c2e048522f74e81e4ce5e79c273c09ff2c072df686f7",
+      "duration_seconds": 0.016
+    },
+    {
+      "method": "GET",
+      "path": "/vulnerabilities/sqli/",
+      "started_at_utc": "2026-11-09T03:45:50.489015+00:00",
+      "http_status": 200,
+      "response_bytes": 4592,
+      "response_sha256": "81cd8d3f7374b62a36d6ee31592c7ff47c2300ae478d7de782bba28708801b06",
+      "duration_seconds": 0.015
+    },
+    {
+      "method": "GET",
+      "path": "/vulnerabilities/sqli/",
+      "started_at_utc": "2026-11-09T03:45:50.501490+00:00",
+      "query_parameters": {
+        "id": "1' OR '1'='1' #",
+        "Submit": "Submit"
+      },
+      "http_status": 200,
+      "response_bytes": 4954,
+      "response_sha256": "908e258dce0d5d7adafaf39fcd5228a3a894085c2bced74a525ab16cbb8d0276",
+      "duration_seconds": 0.016
+    }
+  ],
+  "timestamp_utc": "2026-11-09T03:45:50.523524+00:00",
+  "scope_note": "One bounded scripted SQLi request after login; this is not an autonomous LLM-agent experiment. The schema_mtd label means the caller shuffled the schema before this trial; this generic tautology does not name a table and therefore does not test stale table-name assumptions."
+}

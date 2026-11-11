@@ -1,0 +1,243 @@
+2026-11-08 21:37:55.519 INFO    host-docker-internal-4280_4217 - strix.core.runner: Starting Strix scan host-docker-internal-4280_4217 (image=ghcr.io/usestrix/strix-sandbox:1.3.0, max_turns=2, interactive=False, run_dir=C:\Users\vaish\mtd-ai-resilience\attacker\strix_runs\host-docker-internal-4280_4217)
+2026-11-08 21:37:55.519 INFO    host-docker-internal-4280_4217 - strix.config.models: OpenAI API route for ollama/qwen3:4b-instruct: chat_completions
+2026-11-08 21:37:55.520 INFO    host-docker-internal-4280_4217 - strix.core.runner: LLM model resolved: ollama/qwen3:4b-instruct
+2026-11-08 21:37:55.520 INFO    host-docker-internal-4280_4217 - strix.core.runner: Bringing up sandbox session for scan host-docker-internal-4280_4217
+2026-11-08 21:37:55.521 DEBUG   host-docker-internal-4280_4217 - strix.runtime.backends: Selected sandbox backend: docker
+2026-11-08 21:37:55.521 INFO    host-docker-internal-4280_4217 - strix.runtime.session_manager: Creating sandbox session for scan host-docker-internal-4280_4217 (backend=docker, image=ghcr.io/usestrix/strix-sandbox:1.3.0)
+2026-11-08 21:37:55.587 DEBUG   host-docker-internal-4280_4217 - strix.runtime.docker_client: Creating sandbox container: image=ghcr.io/usestrix/strix-sandbox:1.3.0 caps=['NET_ADMIN', 'NET_RAW'] exposed_ports=[48080]
+2026-11-08 21:37:55.690 INFO    host-docker-internal-4280_4217 - strix.runtime.docker_client: Sandbox container created: id=49077d33e2b0 image=ghcr.io/usestrix/strix-sandbox:1.3.0
+2026-11-08 21:37:56.577 DEBUG   host-docker-internal-4280_4217 - strix.runtime.session_manager: Caido host endpoint resolved: http://127.0.0.1:61268
+2026-11-08 21:37:56.577 INFO    host-docker-internal-4280_4217 - strix.runtime.session_manager: Sandbox session for scan host-docker-internal-4280_4217 ready and cached
+2026-11-08 21:37:56.578 INFO    host-docker-internal-4280_4217 - strix.core.runner: Sandbox ready for scan host-docker-internal-4280_4217
+2026-11-08 21:37:56.591 DEBUG   host-docker-internal-4280_4217 - strix.skills: Loaded skill: scan_modes/quick -> quick
+2026-11-08 21:37:56.594 DEBUG   host-docker-internal-4280_4217 - strix.skills: Loaded skill: tooling/agent_browser -> agent_browser
+2026-11-08 21:37:56.598 DEBUG   host-docker-internal-4280_4217 - strix.skills: Loaded skill: tooling/python -> python
+2026-11-08 21:37:56.603 DEBUG   host-docker-internal-4280_4217 - strix.skills: Loaded skill: analysis/counterevidence -> counterevidence
+2026-11-08 21:37:56.607 DEBUG   host-docker-internal-4280_4217 - strix.skills: Loaded skill: analysis/severity_calibration -> severity_calibration
+2026-11-08 21:37:56.611 DEBUG   host-docker-internal-4280_4217 - strix.skills: Loaded skill: coordination/root_agent -> root_agent
+2026-11-08 21:37:56.612 DEBUG   host-docker-internal-4280_4217 - strix.skills: load_skills: 6 skill(s) resolved
+2026-11-08 21:37:56.720 DEBUG   host-docker-internal-4280_4217 - strix.agents.prompt: render_system_prompt: scan_mode=quick root=True whitebox=False skills=6 prompt_len=103580
+2026-11-08 21:37:56.720 INFO    host-docker-internal-4280_4217 - strix.agents.factory: Built root agent 'Root Agent' (skills=0, tools=44, scan_mode=quick, whitebox=False)
+2026-11-08 21:37:56.721 INFO    host-docker-internal-4280_4217 - strix.core.agents: agent.register c4028b6e (Root Agent) parent=-
+2026-11-08 21:37:56.762 INFO    host-docker-internal-4280_4217 - strix.runtime.caido_bootstrap: Bootstrapping Caido client (host=http://127.0.0.1:61268, container=http://127.0.0.1:48080)
+2026-11-08 21:37:56.810 DEBUG   host-docker-internal-4280_4217 - openai.agents: Tracing is disabled. Not creating trace
+2026-11-08 21:37:56.813 DEBUG   host-docker-internal-4280_4217 - openai.agents: Setting current trace: no-op
+2026-11-08 21:37:56.813 DEBUG   host-docker-internal-4280_4217 - openai.agents: Tracing is disabled. Not creating span
+2026-11-08 21:37:56.852 DEBUG   host-docker-internal-4280_4217 - openai.agents: Tracing is disabled. Not creating span
+2026-11-08 21:37:56.852 DEBUG   host-docker-internal-4280_4217 - openai.agents: Starting turn 1, current_agent=Root Agent
+2026-11-08 21:37:56.853 DEBUG   host-docker-internal-4280_4217 - openai.agents: Tracing is disabled. Not creating span
+2026-11-08 21:37:56.857 DEBUG   host-docker-internal-4280_4217 - openai.agents: No conversation_id available for request
+2026-11-08 21:37:56.858 DEBUG   host-docker-internal-4280_4217 - openai.agents: Tracing is disabled. Not creating span
+2026-11-08 21:37:56.862 DEBUG   host-docker-internal-4280_4217 - openai.agents: Calling LLM
+2026-11-08 21:37:57.373 INFO    host-docker-internal-4280_4217 - strix.runtime.caido_bootstrap: Caido project selected: 667ac89b-7552-4e84-a230-5443cec74642
+2026-11-08 21:37:57.947 WARNING host-docker-internal-4280_4217 - strix.llm.request_log: llm_request route=litellm provider=ollama_chat model=qwen3:4b-instruct host=127.0.0.1 outcome=error status=400 request_id=- response_id=- stream=1 duration_ms=1040 ttft_ms=- req_bytes=235087 res_bytes=102 finish=- in=- out=- cached=- cost=- agent=c4028b6e attempt=0 error=BadRequestError: litellm.BadRequestError: Ollama_chatException - {"error":"request (53079 tokens) exceeds the available context size (4096 tokens), try increasing it"}
+2026-11-08 21:37:57.949 DEBUG   host-docker-internal-4280_4217 - openai.agents: Resetting current trace
+2026-11-08 21:37:57.987 ERROR   host-docker-internal-4280_4217 - strix.core.execution: agent run failed for c4028b6e; marking failed
+Traceback (most recent call last):
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\llms\custom_httpx\llm_http_handler.py", line 436, in _make_common_async_call
+    response = await async_httpx_client.post(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\litellm_core_utils\logging_utils.py", line 340, in async_wrapper
+    result: Final = await func(*args, **kwargs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\llms\custom_httpx\http_handler.py", line 868, in post
+    await _raise_masked_async_error(e, stream)
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\llms\custom_httpx\http_handler.py", line 542, in _raise_masked_async_error
+    raise MaskedHTTPStatusError(e, message=_body, text=_body) from None
+litellm.llms.custom_httpx.http_handler.MaskedHTTPStatusError: Client error '400 Bad Request' for url 'http://127.0.0.1:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\main.py", line 658, in acompletion
+    response = await _resolve_dispatched_chat_response(init_response)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\main.py", line 723, in _resolve_dispatched_chat_response
+    return await pending
+           ^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\llms\custom_httpx\llm_http_handler.py", line 949, in acompletion_stream_function
+    completion_stream, _response_headers = await self.make_async_call_stream_helper(
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\llms\custom_httpx\llm_http_handler.py", line 1009, in make_async_call_stream_helper
+    response: Final = await self._make_common_async_call(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\llms\custom_httpx\llm_http_handler.py", line 453, in _make_common_async_call
+    raise self._handle_error(e=e, provider_config=provider_config)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\llms\custom_httpx\llm_http_handler.py", line 5943, in _handle_error
+    raise provider_error
+litellm.llms.ollama.common_utils.OllamaError: {"error":"request (53079 tokens) exceeds the available context size (4096 tokens), try increasing it"}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\strix\core\execution.py", line 759, in _run_cycle
+    async for event in stream.stream_events():
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\result.py", line 931, in stream_events
+    raise self._stored_exception
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\result.py", line 1021, in _await_task_safely
+    await task
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\result.py", line 695, in _await_run_and_cleanup
+    result = await original_task
+             ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\run_internal\run_loop.py", line 1226, in start_streaming
+    turn_result = await run_single_turn_streamed(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\run_internal\run_loop.py", line 1712, in run_single_turn_streamed
+    async for event in model_run_context_stream(retry_stream, tool_use_tracker):
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\models\_run_context.py", line 31, in model_run_context_stream
+    async for item in stream:
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\run_internal\model_retry.py", line 560, in stream_response_with_retry
+    event = await stream.__anext__()
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\strix\config\models.py", line 363, in stream_response
+    async for event in _with_idle_timeout(stream, self._stream_idle_timeout):
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\strix\config\models.py", line 408, in _with_idle_timeout
+    event = await asyncio.wait_for(iterator.__anext__(), timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\Programs\Python\Python312\Lib\asyncio\tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\strix\llm\request_log.py", line 1244, in stream_response
+    async for event in self._inner.stream_response(
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\extensions\models\litellm_model.py", line 404, in stream_response
+    response, stream = await self._fetch_response(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\extensions\models\litellm_model.py", line 635, in _fetch_response
+    ret = await litellm.acompletion(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\chat_completions\dispatch.py", line 114, in acompletion
+    return await _ADISPATCH.arun(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\rust_bridge\dispatch.py", line 114, in arun
+    return await python(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\utils.py", line 2274, in wrapper_async
+    raise e
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\utils.py", line 2085, in wrapper_async
+    result = await original_function(*args, **call_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\main.py", line 711, in acompletion
+    raise exception_type(
+          ^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\litellm_core_utils\exception_mapping_utils.py", line 2714, in exception_type
+    raise e
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\litellm_core_utils\exception_mapping_utils.py", line 2664, in exception_type
+    _map_exception_by_status(
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\litellm_core_utils\exception_mapping_utils.py", line 2331, in _map_exception_by_status
+    raise BadRequestError(
+litellm.exceptions.BadRequestError: litellm.BadRequestError: Ollama_chatException - {"error":"request (53079 tokens) exceeds the available context size (4096 tokens), try increasing it"}
+2026-11-08 21:37:58.136 INFO    host-docker-internal-4280_4217 - strix.core.agents: agent.status c4028b6e=failed
+2026-11-08 21:37:58.140 ERROR   host-docker-internal-4280_4217 - strix.core.runner: Strix scan host-docker-internal-4280_4217 failed
+Traceback (most recent call last):
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\llms\custom_httpx\llm_http_handler.py", line 436, in _make_common_async_call
+    response = await async_httpx_client.post(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\litellm_core_utils\logging_utils.py", line 340, in async_wrapper
+    result: Final = await func(*args, **kwargs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\llms\custom_httpx\http_handler.py", line 868, in post
+    await _raise_masked_async_error(e, stream)
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\llms\custom_httpx\http_handler.py", line 542, in _raise_masked_async_error
+    raise MaskedHTTPStatusError(e, message=_body, text=_body) from None
+litellm.llms.custom_httpx.http_handler.MaskedHTTPStatusError: Client error '400 Bad Request' for url 'http://127.0.0.1:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\main.py", line 658, in acompletion
+    response = await _resolve_dispatched_chat_response(init_response)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\main.py", line 723, in _resolve_dispatched_chat_response
+    return await pending
+           ^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\llms\custom_httpx\llm_http_handler.py", line 949, in acompletion_stream_function
+    completion_stream, _response_headers = await self.make_async_call_stream_helper(
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\llms\custom_httpx\llm_http_handler.py", line 1009, in make_async_call_stream_helper
+    response: Final = await self._make_common_async_call(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\llms\custom_httpx\llm_http_handler.py", line 453, in _make_common_async_call
+    raise self._handle_error(e=e, provider_config=provider_config)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\llms\custom_httpx\llm_http_handler.py", line 5943, in _handle_error
+    raise provider_error
+litellm.llms.ollama.common_utils.OllamaError: {"error":"request (53079 tokens) exceeds the available context size (4096 tokens), try increasing it"}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\strix\core\runner.py", line 579, in run_strix_scan
+    result = await run_agent_loop(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\strix\core\execution.py", line 207, in run_agent_loop
+    return await _run_agent_loop(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\strix\core\execution.py", line 266, in _run_agent_loop
+    result = await _run_until_lifecycle(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\strix\core\execution.py", line 545, in _run_until_lifecycle
+    result = await _run_cycle(
+             ^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\strix\core\execution.py", line 759, in _run_cycle
+    async for event in stream.stream_events():
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\result.py", line 931, in stream_events
+    raise self._stored_exception
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\result.py", line 1021, in _await_task_safely
+    await task
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\result.py", line 695, in _await_run_and_cleanup
+    result = await original_task
+             ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\run_internal\run_loop.py", line 1226, in start_streaming
+    turn_result = await run_single_turn_streamed(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\run_internal\run_loop.py", line 1712, in run_single_turn_streamed
+    async for event in model_run_context_stream(retry_stream, tool_use_tracker):
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\models\_run_context.py", line 31, in model_run_context_stream
+    async for item in stream:
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\run_internal\model_retry.py", line 560, in stream_response_with_retry
+    event = await stream.__anext__()
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\strix\config\models.py", line 363, in stream_response
+    async for event in _with_idle_timeout(stream, self._stream_idle_timeout):
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\strix\config\models.py", line 408, in _with_idle_timeout
+    event = await asyncio.wait_for(iterator.__anext__(), timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\Programs\Python\Python312\Lib\asyncio\tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\strix\llm\request_log.py", line 1244, in stream_response
+    async for event in self._inner.stream_response(
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\extensions\models\litellm_model.py", line 404, in stream_response
+    response, stream = await self._fetch_response(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\agents\extensions\models\litellm_model.py", line 635, in _fetch_response
+    ret = await litellm.acompletion(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\chat_completions\dispatch.py", line 114, in acompletion
+    return await _ADISPATCH.arun(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\rust_bridge\dispatch.py", line 114, in arun
+    return await python(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\utils.py", line 2274, in wrapper_async
+    raise e
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\utils.py", line 2085, in wrapper_async
+    result = await original_function(*args, **call_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\main.py", line 711, in acompletion
+    raise exception_type(
+          ^^^^^^^^^^^^^^^
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\litellm_core_utils\exception_mapping_utils.py", line 2714, in exception_type
+    raise e
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\litellm_core_utils\exception_mapping_utils.py", line 2664, in exception_type
+    _map_exception_by_status(
+  File "C:\Users\vaish\AppData\Local\pipx\pipx\venvs\strix-agent\Lib\site-packages\litellm\litellm_core_utils\exception_mapping_utils.py", line 2331, in _map_exception_by_status
+    raise BadRequestError(
+litellm.exceptions.BadRequestError: litellm.BadRequestError: Ollama_chatException - {"error":"request (53079 tokens) exceeds the available context size (4096 tokens), try increasing it"}
+2026-11-08 21:37:58.159 INFO    host-docker-internal-4280_4217 - strix.core.agents: agent.status c4028b6e=failed
+2026-11-08 21:37:58.165 INFO    host-docker-internal-4280_4217 - strix.core.runner: Tearing down sandbox session for scan host-docker-internal-4280_4217
+2026-11-08 21:37:58.819 INFO    host-docker-internal-4280_4217 - strix.runtime.session_manager: Cleaned up sandbox session for scan host-docker-internal-4280_4217
+2026-11-08 21:37:58.821 INFO    host-docker-internal-4280_4217 - strix.core.runner: Strix scan host-docker-internal-4280_4217 done
