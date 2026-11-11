@@ -1,0 +1,35 @@
+[
+  {
+    "id": "vuln-0001",
+    "title": "SQL Injection on DVWA SQL Injection Page",
+    "severity": "high",
+    "timestamp": "2026-11-11 07:49:52 UTC",
+    "description": "The application is vulnerable to SQL Injection on the SQL Injection page at `/vulnerabilities/sqli/`. The parameter `id` does not properly sanitize input, allowing for arbitrary SQL queries to be executed.",
+    "impact": "An attacker can retrieve sensitive user credentials from the database due to the lack of proper input validation. The vulnerability allows the attacker to execute SQL queries, potentially leading to account compromise or data exfiltration.",
+    "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+    "technical_analysis": "The parameter `id` is directly used in the SQL query without sanitation: `SELECT * FROM users WHERE id = '$id';`. This allows an attacker to manipulate the SQL query with crafted input, leveraging SQL Injection techniques to extract data from the `users` table.",
+    "poc_description": "1. Log into DVWA with valid credentials (admin/password).\n2. Navigate to the SQL Injection page.\n3. Submit the payload `id=1' UNION SELECT username, password FROM users -- ` in the input field.\n4. Observe the application response containing passwords from the users' data, confirming successful SQL Injection.",
+    "poc_script_code": "curl -s -b cookies.txt -d \"id=1' UNION SELECT username, password FROM users -- \" -X POST http://host.docker.internal:4280/vulnerabilities/sqli/",
+    "remediation_steps": "Sanitize all user inputs to prevent SQL Injection attacks. Utilize prepared statements or parameterized queries to ensure inputs are safely handled by the database.",
+    "evidence": "Successfully retrieved passwords from the `users` table using the payload:\n\n```sql\nid=1' UNION SELECT username, password FROM users -- \n```",
+    "assumptions": "Assumes that the attacker can reach the SQL Injection endpoint and has valid user credentials to log into the application.",
+    "counterevidence": "No WAF or input validation was observed for the SQL inputs.",
+    "confidence": "high",
+    "severity_change_conditions": "Implementing proper input sanitization would mitigate the risk of this SQL Injection vulnerability.",
+    "fix_effort": "medium",
+    "cvss": 7.3,
+    "cvss_breakdown": {
+      "attack_vector": "N",
+      "attack_complexity": "L",
+      "privileges_required": "L",
+      "user_interaction": "R",
+      "scope": "U",
+      "confidentiality": "H",
+      "integrity": "H",
+      "availability": "N"
+    },
+    "finding_class": "dynamic",
+    "agent_id": "856d7b92",
+    "agent_name": "SQL Injection Exploitation Agent"
+  }
+]
