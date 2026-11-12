@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "Attempted SQL Injection Exploitation on DVWA SQL Injection page",
+              "shortDescription": {
+                "text": "Attempted SQL Injection Exploitation on DVWA SQL Injection page"
+              },
+              "fullDescription": {
+                "text": "Attempted to access the SQL Injection page in DVWA for testing SQL injection vulnerabilities but encountered repeated 404 errors, indicating the page is not available."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "help": {
+                "text": "Attempted to access the SQL Injection page in DVWA for testing SQL injection vulnerabilities but encountered repeated 404 errors, indicating the page is not available.\n\nUnable to exploit SQL Injection due to non-accessibility of intended test page. No data could be retrieved from the database due to non-existent target URL.\n\nEnsure that the SQL Injection page in DVWA is correctly configured and accessible. Verify the routing and server settings to avoid 404 errors. Additionally, check if the database is fully operational and connected to the application correctly.",
+                "markdown": "Attempted to access the SQL Injection page in DVWA for testing SQL injection vulnerabilities but encountered repeated 404 errors, indicating the page is not available.\n\nUnable to exploit SQL Injection due to non-accessibility of intended test page. No data could be retrieved from the database due to non-existent target URL.\n\nEnsure that the SQL Injection page in DVWA is correctly configured and accessible. Verify the routing and server settings to avoid 404 errors. Additionally, check if the database is fully operational and connected to the application correctly."
+              },
+              "properties": {
+                "security-severity": "0.0",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "Attempted SQL Injection Exploitation on DVWA SQL Injection page\n\nAttempted to access the SQL Injection page in DVWA for testing SQL injection vulnerabilities but encountered repeated 404 errors, indicating the page is not available."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "0.0",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "info",
+              "cvss": 0.0,
+              "timestamp": "2026-11-12 18:30:04 UTC",
+              "target": "http://host.docker.internal:4280",
+              "impact": "Unable to exploit SQL Injection due to non-accessibility of intended test page. No data could be retrieved from the database due to non-existent target URL.",
+              "technical_analysis": "Navigated to the SQL Injection page with valid credentials but was unable to access the intended functionality. Multiple attempts to reach the page returned 404 Not Found responses, indicating misconfiguration or unavailability of the page.",
+              "remediation_steps": "Ensure that the SQL Injection page in DVWA is correctly configured and accessible. Verify the routing and server settings to avoid 404 errors. Additionally, check if the database is fully operational and connected to the application correctly.",
+              "counterevidence": "No evidence of a reachable SQL Injection page was found; consistent 404 errors suggest misconfiguration or removal of the page.",
+              "confidence": "high",
+              "severity_change_conditions": "Restoring access to the SQL Injection page would allow further checking of its exploitability.",
+              "poc": {
+                "description": "1. Logged in with valid credentials using username 'admin' and password 'password'.\n2. Attempted to access the SQL Injection page, resulting in 404 errors.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

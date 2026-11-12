@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA SQL Injection Page",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection Page"
+              },
+              "fullDescription": {
+                "text": "Exploiting the SQL Injection vulnerability on the DVWA SQL Injection page allows unauthorized access to user data."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "Exploiting the SQL Injection vulnerability on the DVWA SQL Injection page allows unauthorized access to user data.\n\nAn attacker can retrieve sensitive data from the `users` table, leading to potential data breaches.\n\nImplement parameterized queries or prepared statements to sanitize user inputs to prevent SQL injection vulnerabilities.",
+                "markdown": "Exploiting the SQL Injection vulnerability on the DVWA SQL Injection page allows unauthorized access to user data.\n\nAn attacker can retrieve sensitive data from the `users` table, leading to potential data breaches.\n\nImplement parameterized queries or prepared statements to sanitize user inputs to prevent SQL injection vulnerabilities."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection Page\n\nExploiting the SQL Injection vulnerability on the DVWA SQL Injection page allows unauthorized access to user data."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "7.5",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "high",
+              "cvss": 7.5,
+              "timestamp": "2026-11-12 03:17:24 UTC",
+              "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+              "impact": "An attacker can retrieve sensitive data from the `users` table, leading to potential data breaches.",
+              "technical_analysis": "The application fails to properly sanitize user input on the login form, allowing for SQL injection through the `username` parameter.",
+              "remediation_steps": "Implement parameterized queries or prepared statements to sanitize user inputs to prevent SQL injection vulnerabilities.",
+              "counterevidence": "No controls were found to prevent SQL injection in the input handling for the login form. The cookie `security=impossible` does not appear to mitigate SQL injection in this context.",
+              "confidence": "high",
+              "severity_change_conditions": "Confirmation of a WAF or rate-limiting mechanism could reduce this finding to medium due to exploitability constraints, blocking automated requests.",
+              "poc": {
+                "description": "1. Submit a POST request with the payload `username=admin' OR '1'='1' -- ` to the DVWA SQL Injection page.\n2. Observe the resulting redirection to a login page, indicating the potential for data retrieval.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}
