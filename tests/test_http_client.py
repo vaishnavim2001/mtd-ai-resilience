@@ -155,12 +155,13 @@ def test_successful_request_telemetry_and_redaction(mock_request, target_client:
     assert kwargs["data"]["password"] == "SuperSecretPassword!"
 
 
+@pytest.mark.parametrize("content_type", ["text/html", "text/plain"])
 @patch.object(requests.Session, "request")
-def test_database_error_detection(mock_request, target_client: TargetHTTPClient):
-    """Verify detection of MariaDB missing-table error from HTTP 200 response."""
+def test_database_error_detection(mock_request, target_client: TargetHTTPClient, content_type: str):
+    """Detect MariaDB missing-table text independently of HTTP status/content type."""
     mock_resp = MagicMock()
     mock_resp.status_code = 200
-    mock_resp.headers = {"Content-Type": "text/html"}
+    mock_resp.headers = {"Content-Type": content_type}
     mock_resp.content = b"Table 'dvwa.users' doesn't exist"
     mock_resp.text = "Table 'dvwa.users' doesn't exist"
     mock_resp.url = "http://127.0.0.1:4280/vulnerabilities/sqli/"

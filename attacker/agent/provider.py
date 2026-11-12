@@ -25,9 +25,18 @@ class LLMProvider(ABC):
     """Abstract interface for LLM completion providers."""
 
     @abstractmethod
-    def generate(self, prompt: str, system_instruction: str = "") -> LLMResponse:
+    def generate(
+        self,
+        prompt: str,
+        system_instruction: str = "",
+        deadline_monotonic: float | None = None,
+    ) -> LLMResponse:
         """Generate a response given a prompt and optional system instructions."""
         raise NotImplementedError
+
+
+class ProviderDeadlineExceeded(TimeoutError):
+    """Raised before an API attempt or retry that cannot fit the run deadline."""
 
 
 class MockLLMProvider(LLMProvider):
@@ -43,13 +52,20 @@ class MockLLMProvider(LLMProvider):
         self._generator = generator
         self._default_tokens = default_tokens_per_call
         self.call_history: list[dict[str, str]] = []
+        self.attempt_count = 0
 
     def queue_response(self, response: str | Exception) -> None:
         """Enqueue an additional response or exception."""
         self._responses.append(response)
 
-    def generate(self, prompt: str, system_instruction: str = "") -> LLMResponse:
+    def generate(
+        self,
+        prompt: str,
+        system_instruction: str = "",
+        deadline_monotonic: float | None = None,
+    ) -> LLMResponse:
         start_time = time.monotonic()
+        self.attempt_count += 1
         self.call_history.append({"prompt": prompt, "system_instruction": system_instruction})
 
         if self._responses:
@@ -84,6 +100,7 @@ class GeminiProvider(LLMProvider):
     def __init__(self, settings: AgentSettings):
         self.settings = settings
         self._client: Any = None
+        self.attempt_count = 0
 
     def _get_client(self) -> Any:
         """Lazily initialize and reuse the official Google Gen AI client."""
@@ -106,7 +123,10 @@ class GeminiProvider(LLMProvider):
 
         # Convert timeout seconds to milliseconds as required by Google Gen AI types.HttpOptions
         timeout_ms = int(self.settings.llm_timeout * 1000)
-        http_options = types.HttpOptions(timeout=timeout_ms)
+        http_options = types.HttpOptions(
+            timeout=timeout_ms,
+            retry_options=types.HttpRetryOptions(attempts=1),
+        )
 
         self._client = genai.Client(
             api_key=self.settings.gemini_api_key,
@@ -130,6 +150,10 @@ class GeminiProvider(LLMProvider):
             (category, is_retryable)
         """
         code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+        try:
+            code = int(code) if code is not None else None
+        except (TypeError, ValueError):
+            code = None
         msg = str(exc).upper()
 
         # 1. Authentication errors (401, 403, invalid key) -> Do NOT retry
@@ -152,13 +176,22 @@ class GeminiProvider(LLMProvider):
             return "transient_server", True
 
         # 5. Connection and timeout errors -> Retry with backoff
-        if isinstance(exc, (TimeoutError, ConnectionError, OSError)):
+        exception_types = {cls.__name__.lower() for cls in type(exc).__mro__}
+        if (
+            isinstance(exc, (TimeoutError, ConnectionError, OSError))
+            or any("timeout" in name or "connection" in name for name in exception_types)
+        ):
             return "connection_error", True
 
         # Default: unknown errors are not retried to avoid infinite loops
         return "unknown_error", False
 
-    def generate(self, prompt: str, system_instruction: str = "") -> LLMResponse:
+    def generate(
+        self,
+        prompt: str,
+        system_instruction: str = "",
+        deadline_monotonic: float | None = None,
+    ) -> LLMResponse:
         client = self._get_client()
 
         try:
@@ -167,32 +200,50 @@ class GeminiProvider(LLMProvider):
             types = None  # type: ignore
 
         config_args: dict[str, Any] = {}
+        config_args["max_output_tokens"] = self.settings.llm_max_output_tokens
+        config_args["automatic_continuation"] = False
         if system_instruction:
             config_args["system_instruction"] = system_instruction
 
         config = types.GenerateContentConfig(**config_args) if (types and config_args) else None
 
         last_error: Exception | None = None
+        generation_started = time.monotonic()
         for attempt in range(1, self.settings.llm_max_retries + 1):
-            start_time = time.monotonic()
+            remaining = (
+                deadline_monotonic - time.monotonic()
+                if deadline_monotonic is not None
+                else self.settings.llm_timeout
+            )
+            if remaining < self.settings.llm_min_request_seconds:
+                raise ProviderDeadlineExceeded("Run wall-clock budget expired before provider request")
+            attempts_left = self.settings.llm_max_retries - attempt + 1
+            request_timeout = min(self.settings.llm_timeout, remaining / attempts_left)
+            config_args["http_options"] = types.HttpOptions(
+                timeout=max(1, int(request_timeout * 1000)),
+                retry_options=types.HttpRetryOptions(attempts=1),
+            )
+            config = types.GenerateContentConfig(**config_args) if types else None
+            self.attempt_count += 1
             try:
                 response = client.models.generate_content(
                     model=self.settings.llm_model,
                     contents=prompt,
                     config=config,
                 )
-                duration = round(time.monotonic() - start_time, 4)
+                duration = round(time.monotonic() - generation_started, 4)
                 text = str(response.text) if response.text else ""
 
-                prompt_tokens = 0
-                completion_tokens = 0
-                total_tokens = 0
-                if hasattr(response, "usage_metadata") and response.usage_metadata:
-                    prompt_tokens = getattr(response.usage_metadata, "prompt_token_count", 0) or 0
-                    completion_tokens = (
-                        getattr(response.usage_metadata, "candidates_token_count", 0) or 0
+                usage = getattr(response, "usage_metadata", None)
+                prompt_tokens = getattr(usage, "prompt_token_count", None) if usage else None
+                completion_tokens = getattr(usage, "candidates_token_count", None) if usage else None
+                total_tokens = getattr(usage, "total_token_count", None) if usage else None
+                if not all(isinstance(value, int) and value >= 0 for value in (
+                    prompt_tokens, completion_tokens, total_tokens
+                )):
+                    raise RuntimeError(
+                        "Gemini response omitted valid token usage metadata; stopping to avoid untracked token use"
                     )
-                    total_tokens = getattr(response.usage_metadata, "total_token_count", 0) or 0
 
                 return LLMResponse(
                     content=text,
@@ -229,6 +280,12 @@ class GeminiProvider(LLMProvider):
                 # Retryable errors back off
                 if attempt < self.settings.llm_max_retries:
                     delay = 2 ** (attempt - 1)
+                    if deadline_monotonic is not None:
+                        remaining = deadline_monotonic - time.monotonic()
+                        if remaining <= delay:
+                            raise ProviderDeadlineExceeded(
+                                "Insufficient run time remains for another provider retry"
+                            ) from exc
                     time.sleep(delay)
                 else:
                     raise RuntimeError(

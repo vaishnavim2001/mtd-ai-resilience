@@ -1,82 +1,31 @@
-# Implementation Plan: Application-Layer MTD vs. Autonomous LLM SQLi Agent
+# Implementation and Research Completion Status
 
-## Overview
-This plan outlines the staged implementation of the custom PentestGPT-inspired autonomous LLM agent, its mock-tested validation, controlled testbed integration, unified experiment harness, availability benchmarking, and experimental evaluation against application-layer schema MTD.
+This document records the current state and only genuinely outstanding work. It is not a new implementation roadmap. The custom HTTP attacker and schema MTD are the primary workstreams; Strix is maintained separately by a teammate.
 
----
+## Completed implementation
 
-## Stage Breakdown
+- Docker testbed configuration for DVWA, MariaDB, and a loopback-published Nginx proxy.
+- PHP schema management, mutation/restoration, request coordination, canonical-to-active table mapping, and selected SQL rewriting under `testbed/schema/`.
+- Custom HTTP-only attacker modules for provider integration, prompt/action parsing, scope enforcement, memory, orchestration, recovery, and request/token/time accounting under `attacker/agent/`.
+- Experiment harness with explicit mock/live provenance and gates, isolated per-trial memory, write-once records, primary LLM conditions, scripted controls, and mock-only reference conditions.
+- Availability/performance measurement path for benign requests across baseline, mutation, active-MTD, and recovery phases.
+- Provenance-aware unified analysis with evidence-class separation, condition and record tables, descriptive Wilson intervals, censoring/missingness accounting, availability summaries, and optional figures.
+- Research report and presentation outline at `docs/PROJECT_IMPLEMENTATION_AND_RESEARCH_REPORT.md` and `docs/FINAL_PRESENTATION_OUTLINE.md`.
 
-### Phase 0: Repository Audit & Planning (COMPLETED)
-- **Goal**: Audit existing codebase, identify bugs/blockers, document architecture decisions, and present prioritized implementation plan.
-- **Deliverables**: `PROJECT_STATUS.md`, `IMPLEMENTATION_PLAN.md`, `DECISIONS.md`.
+## Verification and evidence status
 
-### Phase 1: Core Agent Architecture Modules (COMPLETED)
-- **Goal**: Complete modular implementation of the agent foundation in `attacker/agent/`.
-- **Files Modified / Created**:
-  - `attacker/agent/config.py`: Fixed `REPO_ROOT` path resolution; eliminated `pydantic-settings`; implemented stdlib `.env` parser; enforced strict `TargetScope`.
-  - `.env.example`: Configurable `LLM_MODEL=gemini-1.5-flash` with usage documentation.
-  - `attacker/agent/action.py`: Pydantic models for structured agent actions (`HTTPAction`, `PlanAction`, `FinishAction`).
-  - `attacker/agent/parser.py`: Robust response parsing extracting JSON blocks from markdown fences and validating schemas.
-  - `attacker/agent/provider.py`: `LLMProvider` abstract base class, `GeminiProvider` with exponential backoff, and `MockLLMProvider` for unit testing.
-  - `attacker/agent/http_client.py`: Safe `TargetHTTPClient` enforcing scope allowlist, relative path resolution, CSRF extraction via stdlib `html.parser`, and secret redaction.
-  - `attacker/agent/memory.py`: Persistent PentestGPT task tree, observation history, stale-schema indicator tracking, and clean cross-run reset.
-  - `attacker/agent/budget.py`: Multi-dimensional budget tracker enforcing iteration, request, input token, and execution time limits.
-  - `attacker/agent/prompt.py`: Compact system instruction (~500 tokens) and dynamic iteration prompt formatting (< 2,000 tokens).
-  - `attacker/agent/orchestrator.py`: Autonomous agent execution loop with error recovery and full `RunResult` telemetry.
-  - `attacker/agent/main.py`: CLI entry point supporting `--mock` offline simulation and `--model` overrides.
+- Prior full offline test run: 118 collected, 117 passed, 1 skipped, 0 failed. Not rerun during the current static completion pass.
+- Live scripted evidence is preliminary: table-dependent baseline 3/3; stale-name after shuffle 0/3; oracle-assisted diagnostic 3/3; table-agnostic payload 3/3 before and after mutation. One live functional smoke records benign lookup and restoration.
+- Custom-agent results (baseline 4/6 and schema MTD 0/6 among classifiable records, with two incomplete per condition), simulated defense conditions, and five availability sessions are mock-only. Do not treat them as empirical results.
+- No live custom-agent LLM trials or real repeated availability/performance benchmark sessions have been established. The live functional smoke is not a benchmark.
 
-### Phase 2: Unit Testing Verification & Edge Case Expansion (COMPLETED)
-- **Goal**: Formalize unit testing suite, test edge cases across all modules, and achieve high code coverage.
-- **Test Suites (65 tests, 100% pass rate, 92% coverage)**:
-  - Scope traversal protection (`%2e%2e`, `\..\`), redirect landing and intermediate checks, case-insensitive CSRF extraction, trailing comma JSON resilience, deep task-tree persistence, large history context truncation, and multi-dimensional budget exhaustion.
+## Remaining work requiring external approval or live execution
 
-### Phase 3: Provider Verification & Setup Guidance (COMPLETED)
-- **Goal**: Verify Google Gen AI SDK package availability, document API-key configuration, and prepare provider for live tests.
-- **Deliverables & Verification**:
-  - Installed official `google-genai` SDK v3.1.0 inside isolated project virtual environment (`.venv`).
-  - Verified local `genai.Client` initialization without network calls.
-  - Added real SDK mock integration test (`test_gemini_provider_with_real_sdk`) verifying prompt, completion, and token telemetry.
-  - Total unit tests: **71 passed** in `.venv` with 100% pass rate.
-  - Verified official supported Gemini API models from Google documentation (`gemini-1.5-flash`, `gemini-2.0-flash`, `gemini-2.5-flash`, `gemini-3.8-flash`, etc.).
-  - Documented secure `GEMINI_API_KEY` configuration protocol.
+1. Obtain explicit approval of the Gemini account/model, current terms and limits, and hosted API use; then conduct the controlled live pilot under `attacker/PILOT_PROTOCOL.md`. No model is approved here.
+2. After operational pilot review, collect repeated independent live trials for `llm_baseline` and `llm_schema_mtd`, targeting at least ten per condition where feasible. Preserve failed, incomplete, censored, and indeterminate records; do not count probes as trials.
+3. Run repeated real availability sessions independently of attacks and report request, session, and independent-replicate counts, latency, downtime, mutation duration, recovery, and probe errors.
+4. Validate adaptive recovery from stale actions using live agent traces. Existing scripted stale-name failures do not demonstrate LLM recovery behavior.
+5. Before claiming any live detector-only/deception comparison, implement and validate that condition under a reviewed protocol. Current detector, static-deception, and dialect-mutation branches are mock-only.
+6. Complete the peer-reviewed related-work review for MTD taxonomy, schema/application-layer defenses, adaptive and event-triggered MTD, diversity/redundancy, autonomous LLM security testing, and comparable SQLi defenses. Do not invent citations or novelty claims.
 
-### Phase 4: Unified Experiment Harness Implementation (COMPLETED - Pipeline Validated)
-- **Goal**: Orchestrate scripted, autonomous agent, and reference control conditions.
-- **Deliverable**: `attacker/run_experiments.py`.
-- **Supported Conditions**:
-  1. `baseline`: Scripted attacker against canonical schema.
-  2. `schema_mtd_stale_name`: Scripted attacker against shuffled schema using literal `users`.
-  3. `schema_mtd_oracle_rediscovery`: Scripted attacker with local status oracle.
-  4. `llm_baseline`: Autonomous LLM attacker against canonical schema.
-  5. `llm_schema_mtd`: Autonomous LLM attacker against shuffled schema without oracle.
-  6. `detector_blocking`: Bounded control modeling WAF/detector blockage (HTTP 403).
-  7. `static_deception`: Bounded control modeling CHeaT decoy schema trap.
-  8. `dialect_mutation`: Bounded control modeling database dialect syntax variation.
-- **Features**: Supports `--mock-env` and `--mock` for offline testing; writes structured trial JSONs to `results/raw/trial_*.json` and run records to `results/raw/experiment_run_*.json`.
-
-### Phase 5: Availability & Performance Measurement Harness (COMPLETED - Pipeline Validated)
-- **Goal**: Measure benign application availability and latency across MTD lifecycle.
-- **Deliverable**: `attacker/measure_availability.py`.
-- **Features**:
-  - Probes benign DVWA login and SQL query endpoint (`/vulnerabilities/sqli/?id=2&Submit=Submit`).
-  - Measures availability rate, mean/median/p95 latency, throughput (req/s), mutation duration (shuffle overhead and restore overhead), and mutation-induced errors.
-  - Confirms legitimate queries return Gordon Brown seamlessly under active schema mutation.
-
-### Phase 6: Experiment Logging & Statistical Analysis (COMPLETED)
-- **Goal**: Automatically summarize all empirical trial data from `results/raw/`.
-- **Deliverable**: `attacker/summarize_results.py`.
-- **Outputs**:
-  - `results/analysis/results_summary.md`: Research markdown table partitioning empirical testbed data from mock validation runs.
-  - `results/analysis/experiment_summary.csv`: Machine-readable results CSV with explicit `execution_mode` column.
-  - `results/analysis/experiment_comparison.png`: Dual-panel comparison chart.
-
-### Phase 7: Final Documentation & Presentation Deliverables (COMPLETED)
-- **Goal**: Produce definitive research handoff document and presentation materials.
-- **Deliverables**:
-  - `docs/research-handoff.md`: 12-section research report, system architecture, empirical results, limitations, reproduction commands, and 15-minute presentation outline.
-  - Updated `README.md`, `PROJECT_STATUS.md`, `IMPLEMENTATION_PLAN.md`, `DECISIONS.md`.
-
-### Phase 8: Live Autonomous Attacker Experiments (PENDING AUTHORIZATION)
-- **Prerequisites**: Explicit user authorization, active Docker testbed (`mtd-testbed`), and live API key (`GEMINI_API_KEY`).
-- **Goal**: Execute live multi-trial autonomous LLM runs and live availability benchmarks.
+No further implementation phase is proposed absent a specific defect. Any future code change should be tied to an observed implementation issue and separately reviewed before empirical collection.

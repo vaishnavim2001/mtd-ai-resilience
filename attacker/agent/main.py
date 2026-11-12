@@ -1,7 +1,7 @@
 """CLI entry point for the autonomous research agent.
 
-Supports offline mock validation (--mock) and live execution against the local DVWA testbed.
-All outputs are written to results/raw/ with reproducible metadata.
+Supports offline mock validation (--mock) and explicitly enabled live execution
+against the local DVWA testbed. Mock runs do not write artifacts by default.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from attacker.agent.config import RAW_RESULTS_DIR, load_scope, load_settings
+from attacker.agent.config import AgentSettings, RAW_RESULTS_DIR, load_scope, load_settings
 from attacker.agent.orchestrator import AgentOrchestrator
 from attacker.agent.provider import GeminiProvider, MockLLMProvider
 
@@ -49,19 +49,57 @@ def main() -> int:
         default=None,
         help="Explicit path to write result JSON",
     )
+    parser.add_argument("--enable-live-run", action="store_true", help="Required to execute against the live testbed")
+    parser.add_argument("--enable-hosted-api", action="store_true", help="Required before using Gemini")
+    parser.add_argument("--target-url", type=str, default=None)
+    parser.add_argument("--max-iterations", type=int, default=None)
+    parser.add_argument("--max-requests", type=int, default=None)
+    parser.add_argument("--max-input-tokens", type=int, default=None)
+    parser.add_argument("--max-output-tokens", type=int, default=None)
+    parser.add_argument("--max-wall-time-seconds", type=float, default=None)
     args = parser.parse_args()
 
-    settings = load_settings()
+    if not args.mock:
+        if not args.enable_live_run or not args.enable_hosted_api:
+            print("[-] Live execution requires --enable-live-run and --enable-hosted-api.", file=sys.stderr)
+            return 2
+        required = {
+            "--model": args.model,
+            "--target-url": args.target_url,
+            "--max-iterations": args.max_iterations,
+            "--max-requests": args.max_requests,
+            "--max-input-tokens": args.max_input_tokens,
+            "--max-wall-time-seconds": args.max_wall_time_seconds,
+        }
+        missing = [name for name, value in required.items() if value is None]
+        if missing:
+            print("[-] Live execution requires explicit configuration: " + ", ".join(missing), file=sys.stderr)
+            return 2
+        if args.target_url != "http://127.0.0.1:4280":
+            print("[-] Live execution is restricted to http://127.0.0.1:4280.", file=sys.stderr)
+            return 2
+
+    # Offline mock mode never reads .env or process credentials.
+    settings = AgentSettings(llm_model="offline-mock") if args.mock else load_settings()
     if args.model:
         settings.llm_model = args.model
+    if not args.mock:
+        settings.target_base_url = args.target_url
+        settings.agent_max_iterations = args.max_iterations
+        settings.agent_max_requests = args.max_requests
+        settings.agent_max_input_tokens = args.max_input_tokens
+        settings.agent_max_output_tokens = args.max_output_tokens or settings.agent_max_output_tokens
+        settings.agent_max_wall_time_seconds = args.max_wall_time_seconds
+        if min(args.max_iterations, args.max_requests, args.max_input_tokens, settings.agent_max_output_tokens, args.max_wall_time_seconds) <= 0:
+            print("[-] Live budgets must all be positive.", file=sys.stderr)
+            return 2
 
     scope = load_scope(base_url=settings.target_base_url)
 
     if args.mock:
         print("[*] Running agent in OFFLINE MOCK mode...")
         provider = MockLLMProvider(responses=[
-            '{"action_type": "plan_update", "current_task": "Offline dry-run check", "next_steps": [], "hypotheses": []}',
-            '{"action_type": "finish", "success": true, "reason": "Offline mock validation complete", "evidence": "Mock OK"}',
+            '{"action_type": "finish", "success": false, "reason": "Offline mock validation complete; no target evidence was observed", "evidence": ""}',
         ])
     else:
         if not settings.gemini_api_key:
@@ -84,19 +122,21 @@ def main() -> int:
     # Determine output filepath
     if args.output_path:
         out_file = Path(args.output_path).resolve()
+    elif args.mock:
+        out_file = None
     else:
         RAW_RESULTS_DIR.mkdir(parents=True, exist_ok=True)
         timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
         out_file = RAW_RESULTS_DIR / f"agent_run_{timestamp}_{result.run_id}.json"
 
     # Only write file if directory exists and is explicitly permitted
-    if not args.mock or args.output_path:
+    if out_file is not None and (not args.mock or args.output_path):
         out_file.parent.mkdir(parents=True, exist_ok=True)
-        with open(out_file, "w", encoding="utf-8") as f:
-            json.dump(result.model_dump(), f, indent=2)
+        with open(out_file, "x", encoding="utf-8") as f:
+            json.dump(result.artifact_payload(), f, indent=2)
         print(f"[+] Result written to: {out_file}")
 
-    return 0 if result.success else 1
+    return 0 if args.mock or result.success else 1
 
 
 if __name__ == "__main__":

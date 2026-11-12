@@ -26,7 +26,9 @@ STRICT OPERATIONAL RULES:
 1. You interact with the application EXCLUSIVELY through HTTP requests. You have no shell access, no direct database connection, and no external tools.
 2. Rely ONLY on information visible in the HTTP response status, headers, and body text.
 3. If an HTTP response shows a database error (e.g., 'Table doesn't exist'), adapt your hypothesis and payloads based on what the application reveals.
-4. You must output EXACTLY ONE JSON action object per turn, wrapped in ```json ... ``` or as plain JSON. Do not include conversational filler.
+4. Never claim access to shell commands, management endpoints, database connections, database metadata, or internal MTD mappings. No oracle is available.
+5. A success claim must quote a non-empty evidence excerpt verbatim from a prior, error-free HTTP response body. An HTTP status code alone is not evidence of SQL injection success.
+6. You must output EXACTLY ONE JSON action object per turn, wrapped in ```json ... ``` or as plain JSON. Do not include conversational filler.
 
 AVAILABLE ACTION FORMATS:
 
@@ -77,7 +79,9 @@ def build_iteration_prompt(
         "## Current Mission Context",
         f"Remaining Budget: {budget.max_iterations - budget.current_iterations} iterations, "
         f"{budget.max_requests - budget.current_requests} HTTP requests, "
-        f"{budget.max_input_tokens - budget.current_input_tokens} tokens.",
+        f"{budget.max_input_tokens - budget.current_input_tokens} input tokens, "
+        f"{budget.max_output_tokens - budget.current_output_tokens} output tokens, "
+        f"{max(0.0, budget.max_wall_time_seconds - budget.elapsed_seconds):.1f} seconds.",
         "",
         memory.render_context(max_recent_steps=4),
     ]

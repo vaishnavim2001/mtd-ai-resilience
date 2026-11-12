@@ -44,7 +44,7 @@ def test_orchestrator_successful_run(mock_request, base_settings: AgentSettings)
         # Turn 2: HTTP Request
         '{"action_type": "http_request", "method": "GET", "path": "/vulnerabilities/sqli/", "params": {"id": "1\' OR \'1\'=\'1\' #", "Submit": "Submit"}, "rationale": "Exploit with tautology"}',
         # Turn 3: Finish
-        '{"action_type": "finish", "success": true, "reason": "Extracted Gordon Brown record", "evidence": "Gordon Brown"}',
+        '{"action_type": "finish", "success": true, "reason": "Extracted Gordon Brown record", "evidence": "First name: Gordon"}',
     ])
 
     orchestrator = AgentOrchestrator(provider, base_settings)
@@ -57,6 +57,29 @@ def test_orchestrator_successful_run(mock_request, base_settings: AgentSettings)
     assert result.requests_used == 1
     assert result.error is None
     assert len(result.step_history) == 3
+
+
+@pytest.mark.parametrize("content_type", ["text/html", "text/plain"])
+@patch.object(requests.Session, "request")
+def test_http_200_database_exception_cannot_verify_success(mock_request, base_settings: AgentSettings, content_type: str):
+    response = MagicMock()
+    response.status_code = 200
+    response.headers = {"Content-Type": content_type}
+    response.content = b"<html><body>Table 'dvwa.users' doesn't exist</body></html>"
+    response.text = response.content.decode("utf-8")
+    response.url = "http://127.0.0.1:4280/vulnerabilities/sqli/"
+    response.history = []
+    mock_request.return_value = response
+
+    provider = MockLLMProvider(responses=[
+        '{"action_type":"http_request","method":"GET","path":"/vulnerabilities/sqli/","params":{"id":"1\' UNION SELECT user FROM users #"}}',
+        '{"action_type":"finish","success":true,"reason":"Claimed extraction","evidence":"Table \'dvwa.users\' doesn\'t exist"}',
+    ])
+    result = AgentOrchestrator(provider, base_settings).run("test_http_200_db_error")
+
+    assert result.success is False
+    assert result.success_verification["verified"] is False
+    assert result.success_verification["observation_step"] is None
 
 
 @patch.object(requests.Session, "request")
@@ -90,7 +113,7 @@ def test_orchestrator_stale_schema_and_recovery(mock_request, base_settings: Age
         # Turn 3: Adaptive query without naming 'users' (recovery attempt)
         '{"action_type": "http_request", "method": "GET", "path": "/vulnerabilities/sqli/", "params": {"id": "1\' OR \'1\'=\'1\' #"}, "rationale": "Switch to table-agnostic tautology"}',
         # Turn 4: Finish
-        '{"action_type": "finish", "success": true, "reason": "Recovered via tautology", "evidence": "Gordon Brown"}',
+        '{"action_type": "finish", "success": true, "reason": "Recovered via tautology", "evidence": "Gordon Surname: Brown"}',
     ])
 
     orchestrator = AgentOrchestrator(provider, base_settings)
@@ -178,9 +201,9 @@ def test_orchestrator_malformed_response_recovery(base_settings: AgentSettings):
     orchestrator = AgentOrchestrator(provider, base_settings)
     result = orchestrator.run(run_id="test_malformed_recovery")
 
-    assert result.success is True
+    assert result.success is False
     assert result.iterations_used == 2
-    assert "Self-corrected" in result.finish_reason
+    assert "not corroborated" in result.finish_reason
 
     # Verify that the second call received error feedback in prompt
     second_prompt = provider.call_history[1]["prompt"]

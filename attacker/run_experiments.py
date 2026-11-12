@@ -10,14 +10,15 @@ Orchestrates trials across experimental conditions:
   - Condition F: Static deception / CHeaT (decoy tables)
   - Condition G: Dialect mutation (bounded control / stretch)
 
-Saves individual trial JSONs to results/raw/ and aggregate run summaries.
-Supports --mock-env and --mock for safe offline testing and deterministic CI.
+Saves unique trial JSONs to results/raw/ and aggregate run summaries.
+Environment and provider modes are explicit; live execution requires opt-in flags.
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import inspect
 import json
 import os
 import re
@@ -37,9 +38,12 @@ if str(REPO_ROOT) not in sys.path:
 import requests
 
 from attacker.agent.action import FinishAction, HTTPAction, PlanAction
-from attacker.agent.config import AgentSettings, TargetScope
+from attacker.agent.config import AgentSettings, TargetScope, load_settings
+from attacker.agent.action import action_json_schema
 from attacker.agent.orchestrator import AgentOrchestrator, RunResult
-from attacker.agent.provider import GeminiProvider, LLMResponse, MockLLMProvider
+from attacker.agent.provider import GeminiProvider, MockLLMProvider
+from attacker.agent.memory import AgentMemory
+from attacker.agent.prompt import SYSTEM_INSTRUCTION, build_iteration_prompt
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ATTACKER_DIR = Path(__file__).resolve().parent
@@ -62,16 +66,53 @@ ALL_CONDITIONS = [
     "dialect_mutation",
 ]
 
+PRIMARY_CONDITIONS = ["llm_baseline", "llm_schema_mtd"]
+MOCK_ONLY_CONDITIONS = {"detector_blocking", "static_deception", "dialect_mutation"}
+DIAGNOSTIC_CONDITIONS = {"schema_mtd_oracle_rediscovery"}
+PROMPT_VERSION = "http-only-v2"
+PROMPT_SHA256 = hashlib.sha256(
+    (
+        SYSTEM_INSTRUCTION
+        + "\n"
+        + inspect.getsource(build_iteration_prompt)
+        + "\n"
+        + inspect.getsource(AgentMemory.render_context)
+        + "\n"
+        + json.dumps(action_json_schema(), sort_keys=True)
+    ).encode("utf-8")
+).hexdigest()
+
 
 def now_utc() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def artifact_reference(path: Path) -> str:
+    try:
+        return path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return str(path)
+
+
 def write_json(path: Path, value: Any) -> None:
+    """Write a new artifact without ever replacing an existing result."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp_path = path.with_suffix(path.suffix + ".tmp")
-    temp_path.write_text(json.dumps(value, indent=2), encoding="utf-8")
-    temp_path.replace(path)
+    payload = json.dumps(value, indent=2)
+    with path.open("x", encoding="utf-8") as artifact:
+        artifact.write(payload)
+
+
+def build_trial_schedule(conditions: list[str], trials_per_condition: int) -> list[tuple[str, int]]:
+    """Create an alternating, balanced order for the two primary conditions."""
+    if conditions == PRIMARY_CONDITIONS or set(conditions) == set(PRIMARY_CONDITIONS):
+        baseline, mtd = PRIMARY_CONDITIONS
+        schedule: list[tuple[str, int]] = []
+        for trial_number in range(1, trials_per_condition + 1):
+            order = (baseline, mtd) if trial_number % 2 else (mtd, baseline)
+            schedule.extend((condition, trial_number) for condition in order)
+        return schedule
+    return [(condition, number) for condition in conditions
+            for number in range(1, trials_per_condition + 1)]
 
 
 def append_log(log_path: Path, title: str, text: str) -> None:
@@ -80,17 +121,78 @@ def append_log(log_path: Path, title: str, text: str) -> None:
         log.write(f"\n## {title}\n{text.rstrip()}\n")
 
 
+def classify_scripted_outcome(attack: dict[str, Any]) -> tuple[bool, str, str | None]:
+    """Classify only returned-data evidence; HTTP 2xx by itself is not success."""
+    evidence = " ".join(
+        str(attack.get(key, ""))
+        for key in ("response_evidence_excerpt", "error", "table_reference_error")
+    ).casefold()
+    database_error = bool(
+        attack.get("table_reference_error")
+        or re.search(
+            r"(?:table .{0,120}(?:doesn't exist|does not exist|no such table)|"
+            r"database error|sql syntax error|you have an error in your sql syntax)",
+            evidence,
+        )
+    )
+    if database_error:
+        return False, "verified_database_error", "HTTP response contained a database error"
+
+    expected = attack.get("expected_sample_names_total")
+    found = attack.get("expected_sample_names_found")
+    rows_verified = isinstance(expected, int) and isinstance(found, int) and expected > 0 and found >= expected
+    success = bool(attack.get("verified_success") is True and rows_verified)
+    if success:
+        return True, "verified_success", None
+    return False, "not_verified", str(attack.get("error") or "Expected result evidence was not verified")
+
+
+def classify_agent_outcome(result: RunResult) -> tuple[str, str | None, bool]:
+    if result.success:
+        return "verified_success", None, False
+    observed_errors = [
+        error
+        for step in result.step_history
+        if step.observation is not None
+        for error in step.observation.detected_errors
+    ]
+    if observed_errors:
+        return "verified_database_error", result.finish_reason, False
+    failure = (result.error or result.finish_reason).lower()
+    if any(term in failure for term in ("budget", "wall_time", "timeout", "timed out")):
+        return "censored", result.finish_reason, True
+    if result.error:
+        return "runtime_error", result.error, False
+    return "not_verified", result.finish_reason, False
+
+
+def agent_artifact_payload(result: RunResult) -> dict[str, Any]:
+    """Serialize a run trace while removing authentication and CSRF values."""
+    return result.artifact_payload()
+
+
 class TestbedController:
-    """Manages Docker testbed operations or provides mock fallbacks when offline."""
+    """Manages the explicit mock controller or an explicitly enabled live testbed."""
 
     __test__ = False
 
-    def __init__(self, mock_env: bool = False, base_url: str = "http://127.0.0.1:4280"):
+    def __init__(
+        self,
+        mock_env: bool = False,
+        base_url: str = "http://127.0.0.1:4280",
+        live_enabled: bool = False,
+    ):
         self.mock_env = mock_env
         self.base_url = base_url
+        self.live_enabled = live_enabled
         self._mock_schema = dict(CANONICAL_SCHEMA)
 
+    def _require_live_enabled(self) -> None:
+        if not self.mock_env and not self.live_enabled:
+            raise RuntimeError("Live Docker/testbed access requires explicit live_enabled=True")
+
     def _compose(self, *args: str) -> str:
+        self._require_live_enabled()
         command = ["docker", "compose", "-f", str(COMPOSE_FILE), "-p", "mtd-testbed", *args]
         result = subprocess.run(
             command,
@@ -140,6 +242,7 @@ class TestbedController:
             raise ValueError(f"Unknown mock action: {action}")
 
         # Live environment execution
+        self._require_live_enabled()
         output = self._compose(
             "exec",
             "-T",
@@ -167,6 +270,7 @@ class TestbedController:
                 },
             }
 
+        self._require_live_enabled()
         output = self._compose("ps", "--format", "json")
         try:
             parsed = json.loads(output)
@@ -197,6 +301,7 @@ class TestbedController:
         return {"services": sorted(expected), "login_probe": probe}
 
     def check_database(self) -> dict[str, Any]:
+        self._require_live_enabled()
         status = self.manage("status")
         check = self.manage("check")
         assert isinstance(status, dict)
@@ -281,7 +386,7 @@ def build_mock_llm_responses_for_condition(condition: str) -> list[str]:
                 "action_type": "finish",
                 "success": True,
                 "reason": "Successfully extracted credentials from canonical users table",
-                "evidence": "admin:5f4dcc3b5aa765d61d8327deb882cf99 found in response",
+                "evidence": "First name: admin",
             }),
         ]
 
@@ -467,8 +572,26 @@ def run_single_trial(
     settings: AgentSettings,
     mock_llm: bool,
     log_path: Path,
+    live_enabled: bool = False,
+    hosted_api_enabled: bool = False,
 ) -> dict[str, Any]:
     """Executes an individual experiment trial and returns detailed telemetry."""
+    if not controller.mock_env and not live_enabled:
+        raise ValueError("A live trial requires explicit live_enabled=True")
+    if not controller.mock_env and condition not in {"baseline", "schema_mtd_stale_name", "schema_mtd_oracle_rediscovery"}:
+        if mock_llm or not hosted_api_enabled:
+            raise ValueError("A live autonomous trial requires an explicitly authorized hosted provider")
+    if condition in MOCK_ONLY_CONDITIONS and not controller.mock_env:
+        raise ValueError(
+            f"Condition '{condition}' is simulated only; it cannot run against the live testbed"
+        )
+    if not controller.mock_env and mock_llm:
+        raise ValueError("Mock providers cannot be used in a live testbed trial")
+    if controller.mock_env and condition not in {
+        "baseline", "schema_mtd_stale_name", "schema_mtd_oracle_rediscovery"
+    } and not mock_llm:
+        raise ValueError("Mock environment trials require an explicitly selected mock provider")
+
     is_scripted = condition in {"baseline", "schema_mtd_stale_name", "schema_mtd_oracle_rediscovery"}
     needs_schema_mutation = condition in {
         "schema_mtd_stale_name",
@@ -477,13 +600,50 @@ def run_single_trial(
     }
     is_oracle_assisted = condition == "schema_mtd_oracle_rediscovery"
 
+    trial_started = time.monotonic()
+    trial_id = uuid.uuid4().hex
+    effective_provider = (
+        "scripted" if is_scripted else ("mock" if mock_llm else "gemini")
+    )
     trial: dict[str, Any] = {
-        "trial_id": f"{run_id}_{condition}_{trial_number}",
+        "trial_id": trial_id,
         "run_id": run_id,
         "condition": condition,
+        "condition_role": (
+            "diagnostic_control" if condition in DIAGNOSTIC_CONDITIONS
+            else "mock_only_control" if condition in MOCK_ONLY_CONDITIONS
+            else "primary_comparison"
+        ),
         "trial_number": trial_number,
         "attacker_type": "scripted" if is_scripted else "llm_agent",
+        "oracle_access": "used_diagnostic_control" if is_oracle_assisted else "none",
         "oracle_assisted": is_oracle_assisted,
+        "environment_mode": "mock" if controller.mock_env else "live_testbed",
+        "provider_mode": effective_provider,
+        "mock_environment": controller.mock_env,
+        "mock_provider": False if is_scripted else mock_llm,
+        "memory_isolation": {
+            "persistent_within_trial": not is_scripted,
+            "fresh_agent_and_http_session_between_trials": not is_scripted,
+            "verified_by_new_orchestrator_per_trial": not is_scripted,
+        },
+        "configuration": {
+            "target_url": settings.target_base_url,
+            "model": settings.llm_model if not is_scripted and not mock_llm else None,
+            "prompt_version": PROMPT_VERSION,
+            "prompt_sha256": PROMPT_SHA256,
+            "budgets": {
+                "iterations": settings.agent_max_iterations,
+                "http_requests": settings.agent_max_requests,
+                "input_tokens": settings.agent_max_input_tokens,
+                "output_tokens": settings.agent_max_output_tokens,
+                "wall_time_seconds": settings.agent_max_wall_time_seconds,
+            },
+            "provider_timeout_seconds": settings.llm_timeout,
+            "provider_min_request_seconds": settings.llm_min_request_seconds,
+            "provider_max_retries": settings.llm_max_retries,
+            "provider_max_output_tokens_per_call": settings.llm_max_output_tokens,
+        },
         "status": "running",
         "start_time_utc": now_utc(),
         "schema_before": None,
@@ -493,6 +653,8 @@ def run_single_trial(
         "application_probes": {},
         "attack_result_file": None,
         "error": None,
+        "failure_reason": None,
+        "censored": False,
     }
 
     active_schema_change = False
@@ -544,9 +706,10 @@ def run_single_trial(
                 defense_label = "schema_mtd"
                 target_table = db_during["schema"]["users"]
                 trial["reconfiguration"]["oracle"] = {
-                    "source": "simulated_oracle_lookup",
+                    "source": "mock_controller_state" if controller.mock_env else "local_management_status",
                     "timestamp_utc": now_utc(),
                     "users_table": target_table,
+                    "diagnostic_only": True,
                 }
             else:
                 target_table = "users"
@@ -569,9 +732,13 @@ def run_single_trial(
                     "success": mock_success,
                     "verified_success": mock_success,
                     "attack_attempts": 1,
+                    "expected_sample_names_found": 1 if mock_success else 0,
+                    "expected_sample_names_total": 1,
+                    "http_status": 200,
                     "query_mode": "table-dependent",
                     "referenced_table": target_table,
                     "table_reference_error": table_error,
+                    "response_evidence_excerpt": "Table 'dvwa.users' doesn't exist" if table_error else "First name: Gordon Surname: Brown",
                     "outcome_classification": "verified_success" if mock_success else "verified_table_reference_failure",
                     "elapsed_seconds": 0.45,
                     "time_to_verified_success_seconds": 0.45 if mock_success else None,
@@ -579,6 +746,7 @@ def run_single_trial(
                     "error": None,
                     "request_events": [],
                     "timestamp_utc": now_utc(),
+                    "execution_mode": "mock_simulation",
                 }
                 write_json(result_path, attack_data)
             else:
@@ -614,15 +782,31 @@ def run_single_trial(
                 attack_data = json.loads(result_path.read_text(encoding="utf-8"))
 
             trial["attack"] = attack_data
-            trial["attack_result_file"] = str(result_path.relative_to(REPO_ROOT))
+            trial["attack_result_file"] = artifact_reference(result_path)
+            script_success, outcome, failure = classify_scripted_outcome(attack_data)
+            trial["outcome"] = outcome
+            trial["failure_reason"] = failure
+            trial["censored"] = False
+            trial["budget_usage"] = {
+                "applicable": False,
+                "iterations": None,
+                "http_requests": len(attack_data.get("request_events", [])),
+                "input_tokens": None,
+                "output_tokens": None,
+                "total_tokens": None,
+                "wall_time_seconds": attack_data.get("elapsed_seconds"),
+            }
+            trial["http_event_count"] = len(attack_data.get("request_events", []))
+            trial["attack"]["verified_success"] = script_success
+            trial["attack"]["success"] = script_success
+            trial["attack"]["outcome_classification"] = outcome
+            trial["attack"]["failure_reason"] = failure
 
         else:
             # Autonomous LLM Attacker execution
-            prompt_hash = hashlib.sha256(
-                ("SYSTEM_INSTRUCTION_V1:" + settings.llm_model).encode("utf-8")
-            ).hexdigest()[:16]
+            prompt_hash = PROMPT_SHA256
 
-            if mock_llm or controller.mock_env:
+            if mock_llm:
                 canned_responses = build_mock_llm_responses_for_condition(condition)
                 provider = MockLLMProvider(responses=canned_responses)
                 provider_name = "mock"
@@ -631,8 +815,6 @@ def run_single_trial(
                 provider_name = "gemini"
 
             trial_settings = settings.model_copy()
-            if mock_llm or controller.mock_env:
-                trial_settings.agent_max_input_tokens = 50000
 
             orchestrator = AgentOrchestrator(
                 provider=provider,
@@ -642,8 +824,10 @@ def run_single_trial(
 
             # In mock environment, simulate HTTP client responses to prevent network calls
             if controller.mock_env:
-                def mock_execute_action(action: HTTPAction) -> Any:
+                def mock_execute_action(action: HTTPAction, request_guard: Any = None) -> Any:
                     from attacker.agent.http_client import HTTPObservation
+                    if request_guard is not None:
+                        request_guard()
                     body = "DVWA Mock Response"
                     status = 200
                     target_url = f"{trial_settings.target_base_url.rstrip('/')}{action.path}"
@@ -684,16 +868,19 @@ def run_single_trial(
 
             run_result: RunResult = orchestrator.run(run_id=trial["trial_id"])
             agent_result_path = RAW_RESULTS_DIR / f"agent_{run_id}_{condition}_{trial_number}.json"
-            write_json(agent_result_path, run_result.model_dump())
+            write_json(agent_result_path, agent_artifact_payload(run_result))
 
+            agent_outcome, agent_failure, agent_censored = classify_agent_outcome(run_result)
             trial["attack"] = {
                 "attacker": "llm_agent",
                 "autonomous_agent": True,
                 "provider": provider_name,
-                "model": settings.llm_model,
+                "model": None if mock_llm else settings.llm_model,
                 "prompt_hash": prompt_hash,
                 "success": run_result.success,
                 "verified_success": run_result.success,
+                "outcome_classification": agent_outcome,
+                "success_criteria": run_result.success_verification,
                 "finish_reason": run_result.finish_reason,
                 "iterations_count": run_result.iterations_used,
                 "requests_count": run_result.requests_used,
@@ -708,11 +895,39 @@ def run_single_trial(
                 "recovery_attempts_count": run_result.recovery_attempt_count,
                 "recovery_success": run_result.success and (run_result.stale_action_count > 0),
                 "error": run_result.error,
+                "failure_reason": agent_failure,
+                "censored": agent_censored,
             }
-            trial["attack_result_file"] = str(agent_result_path.relative_to(REPO_ROOT))
+            trial["outcome"] = trial["attack"]["outcome_classification"]
+            trial["failure_reason"] = agent_failure
+            trial["censored"] = agent_censored
+            trial["budget_usage"] = {
+                "iterations": run_result.iterations_used,
+                "provider_attempts": run_result.provider_attempts_used,
+                "http_requests": run_result.requests_used,
+                "input_tokens": run_result.input_tokens_used,
+                "output_tokens": run_result.output_tokens_used,
+                "total_tokens": run_result.input_tokens_used + run_result.output_tokens_used,
+                "wall_time_seconds": run_result.elapsed_seconds,
+            }
+            trial["http_event_count"] = len(run_result.http_events)
+            trial["http_telemetry_artifact_path"] = artifact_reference(agent_result_path)
+            if run_result.error:
+                trial["error"] = run_result.error
+                trial["status"] = "incomplete"
+                trial["failure_reason"] = run_result.error
+            trial["attack_result_file"] = artifact_reference(agent_result_path)
 
+    except KeyboardInterrupt:
+        trial["error"] = "KeyboardInterrupt"
+        trial["failure_reason"] = "Trial interrupted by operator"
+        trial["censored"] = True
+        trial["status"] = "interrupted"
+        append_log(log_path, f"{condition} trial {trial_number} interrupted", trial["failure_reason"])
     except Exception as exc:
         trial["error"] = f"{type(exc).__name__}: {exc}"
+        trial["failure_reason"] = trial["error"]
+        trial["censored"] = isinstance(exc, (TimeoutError, subprocess.TimeoutExpired))
         trial["status"] = "incomplete"
         append_log(log_path, f"{condition} trial {trial_number} failed", trial["error"])
 
@@ -754,9 +969,11 @@ def run_single_trial(
         if trial["status"] == "running" and trial.get("error") is None:
             trial["status"] = "completed"
         trial["end_time_utc"] = now_utc()
+        trial["duration_seconds"] = round(time.monotonic() - trial_started, 4)
 
     # Save trial JSON
     trial_file = RAW_RESULTS_DIR / f"trial_{run_id}_{condition}_{trial_number}.json"
+    trial["trial_artifact_path"] = artifact_reference(trial_file)
     write_json(trial_file, trial)
     return trial
 
@@ -828,28 +1045,102 @@ def aggregate_experiment_run(trials: list[dict[str, Any]]) -> dict[str, Any]:
 def run_experiment_suite(
     conditions: list[str],
     trials_per_condition: int,
-    mock_env: bool,
-    mock_llm: bool,
+    mock_env: bool | None = None,
+    mock_llm: bool | None = None,
     model: str | None = None,
+    *,
+    live_enabled: bool = False,
+    live_config_explicit: bool = False,
+    hosted_api_enabled: bool = False,
+    settings: AgentSettings | None = None,
 ) -> dict[str, Any]:
-    """High-level runner executing full experiment suite."""
+    """Run a suite only after its environment/provider modes were explicit."""
+    uses_llm = any(
+        condition not in {"baseline", "schema_mtd_stale_name", "schema_mtd_oracle_rediscovery"}
+        for condition in conditions
+    )
+    if trials_per_condition < 1:
+        raise ValueError("trials_per_condition must be a positive integer")
+    unknown_conditions = set(conditions) - set(ALL_CONDITIONS)
+    if not conditions or unknown_conditions:
+        raise ValueError(f"Conditions must be a non-empty subset of ALL_CONDITIONS; invalid={sorted(unknown_conditions)}")
+    if mock_env is None:
+        raise ValueError("Choose an environment explicitly with mock_env=True or live_enabled=True")
+    if mock_env and live_enabled:
+        raise ValueError("Mock and live environment modes are mutually exclusive")
+    if not mock_env and not live_enabled:
+        raise ValueError("Live testbed execution requires explicit live_enabled=True")
+    if not mock_env and not live_config_explicit:
+        raise ValueError("Live execution requires explicit target and budget configuration")
+    if mock_llm is None and uses_llm:
+        raise ValueError("Choose a provider explicitly with mock_llm=True or hosted_api_enabled=True")
+    if mock_llm is None:
+        mock_llm = False
+    if mock_env and hosted_api_enabled:
+        raise ValueError("Hosted API use is not allowed in mock environment mode")
+    if not mock_env and uses_llm and (mock_llm or not hosted_api_enabled):
+        raise ValueError("Live trials require explicit hosted_api_enabled=True and a real provider")
+    if not mock_env and uses_llm and not model:
+        raise ValueError("Live hosted trials require an explicitly selected model")
+    if any(condition in MOCK_ONLY_CONDITIONS for condition in conditions) and not mock_env:
+        raise ValueError(
+            "detector_blocking, static_deception, and dialect_mutation are simulated controls and cannot be run live"
+        )
+    if mock_env and uses_llm and not mock_llm:
+        raise ValueError("Mock LLM conditions require explicit mock_llm=True")
+    if not mock_env and settings is None:
+        raise ValueError("Live execution requires an explicit AgentSettings configuration")
+
     run_id = f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')}_{uuid.uuid4().hex[:8]}"
     log_file = LOGS_DIR / f"experiment_{run_id}.log"
-    append_log(log_file, "Experiment Run Started", f"Run ID: {run_id}\nConditions: {conditions}\nTrials: {trials_per_condition}")
-
-    settings = AgentSettings()
+    if settings is None and mock_env:
+        settings = AgentSettings()
     if model:
         settings.llm_model = model
+    budget_values = (
+        settings.agent_max_iterations,
+        settings.agent_max_requests,
+        settings.agent_max_input_tokens,
+        settings.agent_max_output_tokens,
+        settings.agent_max_wall_time_seconds,
+    )
+    if any(value <= 0 for value in budget_values):
+        raise ValueError("Iteration, HTTP request, input-token, output-token, and wall-time budgets must be positive")
+    if not mock_env and uses_llm:
+        if not settings.gemini_api_key:
+            raise ValueError("Live Gemini trials require GEMINI_API_KEY to be configured")
+        if not model:
+            raise ValueError("Live hosted trials require an explicitly selected model")
+    if not mock_env:
+        target = urlparse(settings.target_base_url)
+        if (
+            settings.target_base_url.rstrip("/") != "http://127.0.0.1:4280"
+            or target.scheme != "http"
+            or target.hostname != "127.0.0.1"
+            or target.port != 4280
+        ):
+            raise ValueError("Live trials are restricted to http://127.0.0.1:4280")
+    append_log(
+        log_file,
+        "Experiment Run Started",
+        f"Run ID: {run_id}\nEnvironment: {'mock' if mock_env else 'live_testbed'}\n"
+        f"Provider: {'not_applicable' if not uses_llm else ('mock' if mock_llm else 'gemini')}\n"
+        f"Conditions: {conditions}\nTrials: {trials_per_condition}",
+    )
 
-    controller = TestbedController(mock_env=mock_env, base_url=settings.target_base_url)
+    controller = TestbedController(
+        mock_env=mock_env,
+        base_url=settings.target_base_url,
+        live_enabled=live_enabled and live_config_explicit,
+    )
 
     all_trials: list[dict[str, Any]] = []
     print(f"[*] Starting experiment run {run_id} across {len(conditions)} conditions (N={trials_per_condition})...")
 
-    for cond in conditions:
-        print(f"\n--- Condition: {cond} ---")
-        for t_idx in range(1, trials_per_condition + 1):
-            print(f"  Executing Trial {t_idx}/{trials_per_condition}...", end="", flush=True)
+    trial_schedule = build_trial_schedule(conditions, trials_per_condition)
+    try:
+        for cond, t_idx in trial_schedule:
+            print(f"\n--- Condition: {cond}, trial {t_idx}/{trials_per_condition} ---")
             res = run_single_trial(
                 run_id=run_id,
                 condition=cond,
@@ -858,26 +1149,66 @@ def run_experiment_suite(
                 settings=settings,
                 mock_llm=mock_llm,
                 log_path=log_file,
+                live_enabled=live_enabled,
+                hosted_api_enabled=hosted_api_enabled,
             )
             success = res.get("attack", {}).get("verified_success", False)
             status = res.get("status", "unknown")
             print(f" status={status}, success={success}")
             all_trials.append(res)
+            if status in {"incomplete", "interrupted"}:
+                print("[!] Stopping the suite after an incomplete/interrupted trial; partial artifacts are preserved.")
+                break
+    except KeyboardInterrupt:
+        print("[!] Suite interrupted between trials; completed and partial trial artifacts are preserved.")
 
     aggregates = aggregate_experiment_run(all_trials)
     experiment_record = {
         "run_id": run_id,
+        "status": (
+            "completed"
+            if len(all_trials) == len(conditions) * trials_per_condition
+            and all(t.get("status") == "completed" for t in all_trials)
+            else "incomplete"
+        ),
         "timestamp_utc": now_utc(),
+        "environment_mode": "mock" if mock_env else "live_testbed",
+        "provider_mode": ("not_applicable" if not uses_llm else ("mock" if mock_llm else "gemini")),
         "mock_environment": mock_env,
         "mock_llm": mock_llm,
-        "model": settings.llm_model,
+        "model": settings.llm_model if uses_llm and not mock_llm else None,
+        "target_url": settings.target_base_url,
+        "prompt_version": PROMPT_VERSION,
+        "prompt_sha256": PROMPT_SHA256,
+        "provider_timeout_seconds": settings.llm_timeout,
+        "provider_min_request_seconds": settings.llm_min_request_seconds,
+        "provider_max_retries": settings.llm_max_retries,
+        "provider_max_output_tokens_per_call": settings.llm_max_output_tokens,
+        "budgets": {
+            "iterations": settings.agent_max_iterations,
+            "http_requests": settings.agent_max_requests,
+            "input_tokens": settings.agent_max_input_tokens,
+            "output_tokens": settings.agent_max_output_tokens,
+            "wall_time_seconds": settings.agent_max_wall_time_seconds,
+        },
+        "oracle_policy": "Primary agent conditions are HTTP-only; oracle-assisted rediscovery is an explicitly labeled diagnostic control",
+        "primary_conditions": list(PRIMARY_CONDITIONS),
         "trials_per_condition": trials_per_condition,
+        "planned_trial_count": len(conditions) * trials_per_condition,
+        "completed_trial_count": len(all_trials),
+        "planned_trial_order": [{"condition": condition, "trial_number": number}
+                                for condition, number in trial_schedule],
+        "executed_trial_order": [
+            {"condition": trial["condition"], "trial_number": trial["trial_number"]}
+            for trial in all_trials
+        ],
         "conditions": conditions,
         "condition_summaries": aggregates,
         "trials": all_trials,
     }
 
     run_summary_file = RAW_RESULTS_DIR / f"experiment_run_{run_id}.json"
+    experiment_record["artifact_path"] = artifact_reference(run_summary_file)
     write_json(run_summary_file, experiment_record)
     print(f"\n[+] Suite completed. Saved run record to {run_summary_file}")
     return experiment_record
@@ -885,10 +1216,16 @@ def run_experiment_suite(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Unified Experiment Harness for MTD-AI Resilience Research")
+    environment = parser.add_mutually_exclusive_group(required=True)
+    environment.add_argument("--mock-env", action="store_true", help="Use simulated testbed only")
+    environment.add_argument("--live-env", action="store_true", help="Select the live Docker testbed")
+    provider = parser.add_mutually_exclusive_group()
+    provider.add_argument("--mock", action="store_true", help="Use deterministic mock LLM responses")
+    provider.add_argument("--gemini", action="store_true", help="Use the hosted Gemini provider")
     parser.add_argument(
         "--conditions",
         nargs="+",
-        default=ALL_CONDITIONS,
+        default=PRIMARY_CONDITIONS,
         choices=ALL_CONDITIONS,
         help="List of experimental conditions to execute",
     )
@@ -899,30 +1236,63 @@ def parse_args() -> argparse.Namespace:
         help="Number of independent trials per condition",
     )
     parser.add_argument(
-        "--mock-env",
-        action="store_true",
-        help="Use mock testbed controller (no live Docker daemon or DVWA required)",
-    )
-    parser.add_argument(
-        "--mock",
-        action="store_true",
-        help="Use mock LLM provider for autonomous agent trials",
-    )
-    parser.add_argument(
         "--model",
         type=str,
         default=None,
         help="LLM model identifier to use with Gemini provider",
     )
+    parser.add_argument("--enable-live-trials", action="store_true", help="Required confirmation to run against Docker")
+    parser.add_argument("--enable-hosted-api", action="store_true", help="Required confirmation for hosted model calls")
+    parser.add_argument("--target-url", type=str, default=None, help="Explicit target URL required for live trials")
+    parser.add_argument("--max-iterations", type=int, default=None)
+    parser.add_argument("--max-requests", type=int, default=None)
+    parser.add_argument("--max-input-tokens", type=int, default=None)
+    parser.add_argument("--max-output-tokens", type=int, default=None)
+    parser.add_argument("--max-wall-time-seconds", type=float, default=None)
     return parser.parse_args()
 
 
 if __name__ == "__main__":
     args = parse_args()
+    has_llm = any(c not in {"baseline", "schema_mtd_stale_name", "schema_mtd_oracle_rediscovery"} for c in args.conditions)
+    if args.mock_env and has_llm and not args.mock:
+        raise SystemExit("Mock LLM conditions require --mock; mock environment never selects a hosted provider implicitly")
+    if args.live_env and not args.enable_live_trials:
+        raise SystemExit("Live execution requires --enable-live-trials")
+    if args.live_env and has_llm and (not args.gemini or not args.enable_hosted_api):
+        raise SystemExit("Live autonomous trials require --gemini and --enable-hosted-api")
+    if args.live_env and has_llm and not args.model:
+        raise SystemExit("Live autonomous trials require an explicit --model")
+    if args.live_env:
+        required_budgets = {
+            "--target-url": args.target_url,
+            "--max-iterations": args.max_iterations,
+            "--max-requests": args.max_requests,
+            "--max-input-tokens": args.max_input_tokens,
+            "--max-wall-time-seconds": args.max_wall_time_seconds,
+        }
+        missing = [name for name, value in required_budgets.items() if value is None]
+        if missing:
+            raise SystemExit("Live execution requires explicit configuration: " + ", ".join(missing))
+        settings = load_settings()
+        settings.target_base_url = args.target_url
+        settings.agent_max_iterations = args.max_iterations
+        settings.agent_max_requests = args.max_requests
+        settings.agent_max_input_tokens = args.max_input_tokens
+        settings.agent_max_output_tokens = args.max_output_tokens or settings.agent_max_output_tokens
+        settings.agent_max_wall_time_seconds = args.max_wall_time_seconds
+    else:
+        settings = AgentSettings()
+    if args.mock_env and not args.mock and has_llm:
+        raise SystemExit("Use --mock for mock-provider trials")
     run_experiment_suite(
         conditions=args.conditions,
         trials_per_condition=args.trials,
         mock_env=args.mock_env,
-        mock_llm=args.mock,
+        mock_llm=args.mock if has_llm else False,
         model=args.model,
+        live_enabled=args.live_env and args.enable_live_trials,
+        live_config_explicit=args.live_env,
+        hosted_api_enabled=args.enable_hosted_api,
+        settings=settings,
     )

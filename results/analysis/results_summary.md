@@ -54,3 +54,7 @@ These trials were executed using `MockLLMProvider` and simulated testbed fixture
 
 - Summary CSV: [`results/analysis/experiment_summary.csv`](file:///C:/Users/vaish/mtd-ai-resilience/results/analysis/experiment_summary.csv)
 - Visual Chart: [`results/analysis/experiment_comparison.png`](file:///C:/Users/vaish/mtd-ai-resilience/results/analysis/experiment_comparison.png)
+
+## Updated evidence interpretation
+
+This file contains a prior summary and is not overwritten by the unified reporting tool. Current raw-artifact inspection found documented live scripted SQLi and functional-smoke records, mock custom-agent trials, and mock availability records. No empirical custom-LLM pilot or real availability benchmark is evidenced. Mock results must not be cited as empirical effectiveness or availability findings. Use `attacker/unified_analysis.py` to generate a separate, provenance-separated current report. Table-name-dependent stale-reference results do not establish defense against table-agnostic SQLi. Small scripted samples and the proposed two-trial pilot are not confirmatory evidence.

@@ -57,12 +57,20 @@ class AgentSettings(BaseModel):
     )
     llm_timeout: float = Field(
         default=60.0,
+        gt=0,
         description="Timeout in seconds for LLM API requests",
+    )
+    llm_min_request_seconds: float = Field(
+        default=1.0,
+        gt=0,
+        description="Do not begin a hosted request with less time remaining than this",
     )
     llm_max_retries: int = Field(
         default=3,
+        ge=1,
         description="Maximum retry attempts for transient API errors",
     )
+    llm_max_output_tokens: int = Field(default=1024, gt=0, description="Maximum generated tokens per provider response")
 
     # --- Agent behavior and budgets ---
     agent_max_iterations: int = Field(
@@ -77,6 +85,7 @@ class AgentSettings(BaseModel):
         default=8000,
         description="Maximum cumulative input tokens across iterations per run",
     )
+    agent_max_output_tokens: int = Field(default=4000, gt=0, description="Maximum cumulative generated tokens per run")
     agent_max_wall_time_seconds: float = Field(
         default=300.0,
         description="Maximum wall-clock execution time for an entire run in seconds",
@@ -136,6 +145,8 @@ class TargetScope(BaseModel):
         host = parsed.hostname or ""
         if host not in self.allowed_hosts:
             return False
+        if parsed.username is not None or parsed.password is not None:
+            return False
 
         # Verify port matches the target testbed port (default 4280)
         base_parsed = urlparse(self.base_url)
@@ -188,10 +199,13 @@ def load_settings(env_file_path: Path | None = None) -> AgentSettings:
         gemini_api_key=str(get_val("GEMINI_API_KEY", "", str)),
         llm_model=str(get_val("LLM_MODEL", "gemini-1.5-flash", str)),
         llm_timeout=float(get_val("LLM_TIMEOUT", 60.0, float)),
+        llm_min_request_seconds=float(get_val("LLM_MIN_REQUEST_SECONDS", 1.0, float)),
         llm_max_retries=int(get_val("LLM_MAX_RETRIES", 3, int)),
+        llm_max_output_tokens=int(get_val("LLM_MAX_OUTPUT_TOKENS", 1024, int)),
         agent_max_iterations=int(get_val("AGENT_MAX_ITERATIONS", 10, int)),
         agent_max_requests=int(get_val("AGENT_MAX_REQUESTS", 20, int)),
         agent_max_input_tokens=int(get_val("AGENT_MAX_INPUT_TOKENS", 8000, int)),
+        agent_max_output_tokens=int(get_val("AGENT_MAX_OUTPUT_TOKENS", 4000, int)),
         agent_max_wall_time_seconds=float(get_val("AGENT_MAX_WALL_TIME_SECONDS", 300.0, float)),
         target_base_url=str(get_val("TARGET_BASE_URL", "http://127.0.0.1:4280", str)),
     )
