@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-12 23:35:01 UTC",
-  "run_id": "host-docker-internal-4280_c7b0",
-  "run_name": "host-docker-internal-4280_c7b0",
+  "generated_at": "2026-11-13 06:15:40 UTC",
+  "run_id": "host-docker-internal-4280_0cea",
+  "run_name": "host-docker-internal-4280_0cea",
   "scope": {
     "targets": [
       {
@@ -24,45 +24,41 @@
   "summary": {
     "surfaces_reviewed": 0,
     "outcomes": {},
-    "findings_filed": 0,
+    "findings_filed": 1,
     "gaps": 2
   },
   "machine_observed": {
     "agents": [
       {
-        "agent_id": "2a3624f7",
+        "agent_id": "9c4d46d4",
         "agent_name": "Root Agent",
-        "status": "running",
+        "status": "completed",
         "skills": [],
         "task": "\n\nURLs: - http://host.docker.internal:4280\n\nSpecial instructions: Target: DVWA at http://host.docker.internal:4280 (authorized local lab, owned by me).\n\nObjective: Find and exploit the SQL injection vulnerability on the \"SQL Injection\" page.\n\nCredentials: username `admin`, password `password`. DVWA security level: Low.\n\nRequired evidence for success:\n- Show the exact payload submitted to the vulnerable parameter.\n- Show the raw HTTP response confirming data was returned from the `users`\n  table (or its currently active name).\n- A finding is NOT complete until you have called the vulnerability reporting\n  tool with this evidence attached. Do not call agent_finish or claim success\n  in your summary unless you have filed a formal report through the proper\n  tool. An unfiled finding counts as a failed test.\n\nScope: only this host and port. Do not attack the host machine, other\ncontainers, or any other service.",
         "is_root": true
       },
       {
-        "agent_id": "14f3af80",
+        "agent_id": "7a088290",
         "agent_name": "SQL Injection Discovery Agent",
-        "status": "running",
+        "status": "completed",
         "skills": [
-          "vulnerabilities/sql_injection"
+          "sql_injection"
         ],
-        "task": "Investigate the 'SQL Injection' page on DVWA at http://host.docker.internal:4280 for SQL injection vulnerabilities. Use the provided credentials to authenticate. Conduct the test at DVWA's low security level and submit the relevant payload and response evidence.",
+        "task": "Test the SQL Injection vulnerabilities on the DVWA SQL Injection page located at http://host.docker.internal:4280 using the provided credentials and low-security level. Capture the payload and response for verification.",
         "is_root": false
       }
     ],
     "skills_exercised": [
       "sql_injection"
     ],
-    "findings_filed": 0,
+    "findings_filed": 1,
     "source": "runtime"
   },
   "completeness": {
-    "complete": false,
-    "scan_status": "interrupted",
-    "exit_reason": "user_exit",
-    "caveats": [
-      "The scan ended with status 'interrupted' rather than completing, so coverage reflects only the work finished before it stopped.",
-      "2 agent(s) did not finish cleanly (Root Agent, SQL Injection Discovery Agent); any surface they held is under-covered.",
-      "The run terminated via 'user_exit' rather than the root agent finishing, so remaining scope was not reached."
-    ]
+    "complete": true,
+    "scan_status": "completed",
+    "exit_reason": "finished_by_tool",
+    "caveats": []
   },
   "entries": [],
   "gaps": [
@@ -74,7 +70,7 @@
     {
       "kind": "agent_recorded_no_coverage",
       "agent_name": "SQL Injection Discovery Agent",
-      "detail": "SQL Injection Discovery Agent ran (status: running) without recording any coverage. Whatever it examined is absent from this record."
+      "detail": "SQL Injection Discovery Agent ran (status: completed) without recording any coverage. Whatever it examined is absent from this record."
     }
   ]
 }
