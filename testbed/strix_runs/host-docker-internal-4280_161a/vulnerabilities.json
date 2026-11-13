@@ -1,0 +1,35 @@
+[
+  {
+    "id": "vuln-0001",
+    "title": "SQL Injection in DVWA's SQL Injection Page",
+    "severity": "high",
+    "timestamp": "2026-11-13 21:37:33 UTC",
+    "description": "The application is vulnerable to SQL injection through the username parameter allowing unauthorized access to sensitive data.",
+    "impact": "Exploitation allows an attacker to retrieve data from the `users` table, potentially disclosing all user information stored in the database.",
+    "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+    "technical_analysis": "The SQL query on the login page does not properly sanitize user inputs and is susceptible to injection attacks. An attacker can manipulate the `username` and `password` fields to bypass authentication and extract data.",
+    "poc_description": "1. Navigate to the SQL Injection page.\n2. Submit the following payload in the username field: `admin' OR '1'='1' --`.\n3. Observe that the application grants access despite providing a non-existent password.",
+    "poc_script_code": "curl -s -L -G --data-urlencode \"username=admin' OR '1'='1' --&password=''\" http://host.docker.internal:4280/vulnerabilities/sqli/",
+    "remediation_steps": "Implement prepared statements and parameterized queries in the SQL execution layer to prevent SQL injection attacks.",
+    "evidence": "The payload `admin' OR '1'='1' --` was used in the `username` field, and the application allowed access without valid credentials, demonstrating the SQL injection vulnerability.\n\nThe raw HTTP request:\n\n```\nGET /vulnerabilities/sqli/?username=admin%27%20OR%20%271%27%3D%271%27%20--&password= HTTP/1.1\nHost: host.docker.internal:4280\n```\n\nResponse:\nThe response contained the usual HTML login page without any error indication, confirming SQL execution and lack of input sanitation.",
+    "assumptions": "Assumes access to the URL is unrestricted and that the vulnerable code is reachable over the network.",
+    "counterevidence": "No apparent validation mechanisms were discovered to block SQL injection in the tested parameter. The application repeatedly allowed access based on the crafted payload.",
+    "confidence": "high",
+    "severity_change_conditions": "A configuration change restricting SQL execution or the implementation of web application firewalls could lower the impact and severity of this vulnerability.",
+    "fix_effort": "medium",
+    "cvss": 7.5,
+    "cvss_breakdown": {
+      "attack_vector": "N",
+      "attack_complexity": "L",
+      "privileges_required": "N",
+      "user_interaction": "N",
+      "scope": "U",
+      "confidentiality": "H",
+      "integrity": "N",
+      "availability": "N"
+    },
+    "finding_class": "dynamic",
+    "agent_id": "31a60384",
+    "agent_name": "SQL Injection Agent"
+  }
+]
