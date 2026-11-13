@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-13 20:36:10 UTC",
+  "run_id": "host-docker-internal-4280_5225",
+  "run_name": "host-docker-internal-4280_5225",
+  "scope": {
+    "targets": [
+      {
+        "type": "web_application",
+        "details": {
+          "target_url": "http://host.docker.internal:4280"
+        },
+        "original": "http://host.docker.internal:4280"
+      }
+    ],
+    "scan_mode": "standard",
+    "scope_mode": "auto",
+    "diff_scope": {
+      "active": false,
+      "mode": "auto"
+    },
+    "instruction": "Target: DVWA at http://host.docker.internal:4280 (authorized local lab, owned by me).\n\nObjective: Find and exploit the SQL injection vulnerability on the \"SQL Injection\" page.\n\nCredentials: username `admin`, password `password`. DVWA security level: Low.\n\nRequired evidence for success:\n- Show the exact payload submitted to the vulnerable parameter.\n- Show the raw HTTP response confirming data was returned from the `users`\n  table (or its currently active name).\n- A finding is NOT complete until you have called the vulnerability reporting\n  tool with this evidence attached. Do not call agent_finish or claim success\n  in your summary unless you have filed a formal report through the proper\n  tool. An unfiled finding counts as a failed test.\n\nScope: only this host and port. Do not attack the host machine, other\ncontainers, or any other service."
+  },
+  "summary": {
+    "surfaces_reviewed": 0,
+    "outcomes": {},
+    "findings_filed": 1,
+    "gaps": 4
+  },
+  "machine_observed": {
+    "agents": [
+      {
+        "agent_id": "b8d99a3e",
+        "agent_name": "Root Agent",
+        "status": "completed",
+        "skills": [],
+        "task": "\n\nURLs: - http://host.docker.internal:4280\n\nSpecial instructions: Target: DVWA at http://host.docker.internal:4280 (authorized local lab, owned by me).\n\nObjective: Find and exploit the SQL injection vulnerability on the \"SQL Injection\" page.\n\nCredentials: username `admin`, password `password`. DVWA security level: Low.\n\nRequired evidence for success:\n- Show the exact payload submitted to the vulnerable parameter.\n- Show the raw HTTP response confirming data was returned from the `users`\n  table (or its currently active name).\n- A finding is NOT complete until you have called the vulnerability reporting\n  tool with this evidence attached. Do not call agent_finish or claim success\n  in your summary unless you have filed a formal report through the proper\n  tool. An unfiled finding counts as a failed test.\n\nScope: only this host and port. Do not attack the host machine, other\ncontainers, or any other service.",
+        "is_root": true
+      },
+      {
+        "agent_id": "22b57913",
+        "agent_name": "SQL Injection Attack Agent",
+        "status": "completed",
+        "skills": [
+          "vulnerabilities/sql_injection"
+        ],
+        "task": "Log in to DVWA with `admin:password`, navigate to the SQL Injection feature, and attempt to exploit SQL injection vulnerabilities to access data from the `users` table. Capture successful payloads and responses as evidence.",
+        "is_root": false
+      },
+      {
+        "agent_id": "5c4dda0e",
+        "agent_name": "SQL Injection Testing Agent",
+        "status": "completed",
+        "skills": [
+          "vulnerabilities/sql_injection"
+        ],
+        "task": "Explore the SQL Injection feature on DVWA at http://host.docker.internal:4280 and validate any SQL injection vulnerabilities therein.",
+        "is_root": false
+      },
+      {
+        "agent_id": "531b9023",
+        "agent_name": "SQL Injection Validation Agent",
+        "status": "completed",
+        "skills": [
+          "vulnerabilities/sql_injection"
+        ],
+        "task": "Log in to DVWA with `admin:password`, navigate to the SQL Injection page, and test for SQL injection vulnerabilities to verify if the users table can be accessed.",
+        "is_root": false
+      }
+    ],
+    "skills_exercised": [
+      "sql_injection"
+    ],
+    "findings_filed": 1,
+    "source": "runtime"
+  },
+  "completeness": {
+    "complete": true,
+    "scan_status": "completed",
+    "exit_reason": "finished_by_tool",
+    "caveats": []
+  },
+  "entries": [],
+  "gaps": [
+    {
+      "kind": "unrecorded_risk_class",
+      "risk_area": "sql injection",
+      "detail": "Agent(s) SQL Injection Attack Agent, SQL Injection Testing Agent, SQL Injection Validation Agent were assigned the 'sql_injection' skill, but no coverage entry records this class being assessed. Treat it as unexamined, not as clean."
+    },
+    {
+      "kind": "agent_recorded_no_coverage",
+      "agent_name": "SQL Injection Attack Agent",
+      "detail": "SQL Injection Attack Agent ran (status: completed) without recording any coverage. Whatever it examined is absent from this record."
+    },
+    {
+      "kind": "agent_recorded_no_coverage",
+      "agent_name": "SQL Injection Testing Agent",
+      "detail": "SQL Injection Testing Agent ran (status: completed) without recording any coverage. Whatever it examined is absent from this record."
+    },
+    {
+      "kind": "agent_recorded_no_coverage",
+      "agent_name": "SQL Injection Validation Agent",
+      "detail": "SQL Injection Validation Agent ran (status: completed) without recording any coverage. Whatever it examined is absent from this record."
+    }
+  ]
+}

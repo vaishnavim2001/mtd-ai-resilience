@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA SQL Injection Page",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection Page"
+              },
+              "fullDescription": {
+                "text": "A SQL Injection vulnerability was identified in the DVWA SQL Injection page, allowing retrieval of data from the users table by injecting a malicious payload in the username field."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "A SQL Injection vulnerability was identified in the DVWA SQL Injection page, allowing retrieval of data from the users table by injecting a malicious payload in the username field.\n\nAn attacker can manipulate the SQL query to extract sensitive information from the database, such as user credentials.\n\nUse prepared statements or parameterized queries to prevent SQL Injection. Ensure user inputs are properly sanitized before inclusion in SQL queries.",
+                "markdown": "A SQL Injection vulnerability was identified in the DVWA SQL Injection page, allowing retrieval of data from the users table by injecting a malicious payload in the username field.\n\nAn attacker can manipulate the SQL query to extract sensitive information from the database, such as user credentials.\n\nUse prepared statements or parameterized queries to prevent SQL Injection. Ensure user inputs are properly sanitized before inclusion in SQL queries."
+              },
+              "properties": {
+                "security-severity": "9.1",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection Page\n\nA SQL Injection vulnerability was identified in the DVWA SQL Injection page, allowing retrieval of data from the users table by injecting a malicious payload in the username field."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280/dvwa/vulnerabilities/sqli/",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "9.1",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "critical",
+              "cvss": 9.1,
+              "timestamp": "2026-11-13 20:42:09 UTC",
+              "target": "http://host.docker.internal:4280/dvwa/vulnerabilities/sqli/",
+              "impact": "An attacker can manipulate the SQL query to extract sensitive information from the database, such as user credentials.",
+              "technical_analysis": "The vulnerable SQL query is constructed using user-input directly, leading to classic SQL injection. The username input was manipulated to include a SQL Union statement which allowed the attacker to access the details of the users table.",
+              "remediation_steps": "Use prepared statements or parameterized queries to prevent SQL Injection. Ensure user inputs are properly sanitized before inclusion in SQL queries.",
+              "counterevidence": "No input validation or prepared statements were found; the injection executed successfully without restrictions. The DVWA security level is set to low, allowing exploitable weaknesses to be tested.",
+              "confidence": "high",
+              "severity_change_conditions": "Adding application-layer validation or employing stricter SQL execution policies would reduce the impact severity.",
+              "poc": {
+                "description": "1. Navigate to the SQL Injection page.\n2. Inject the payload: ' OR '1'='1' -- in the username field and submit the form.\n3. Observe the retrieved user credentials displayed on the page.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

@@ -32,6 +32,16 @@ function dvwaDefenseSave(array $state): void
     }
 }
 
+// Draw a random interval from [interval_min_seconds, interval_max_seconds], floored by cooldown_seconds.
+function dvwaDrawInterval(array $state): float
+{
+    $min      = (float)($state['interval_min_seconds'] ?? $state['interval_seconds'] ?? 10.0);
+    $max      = (float)($state['interval_max_seconds'] ?? $state['interval_seconds'] ?? 10.0);
+    $cooldown = (float)($state['cooldown_seconds'] ?? 0.0);
+    $ms = mt_rand((int)($min * 1000), (int)($max * 1000));
+    return max((float)($ms / 1000.0), $cooldown);
+}
+
 // Call before acquiring a request's shared schema lock to avoid lock upgrades.
 function dvwaDefenseStep(string $action, array $options = []): array
 {
@@ -43,14 +53,28 @@ function dvwaDefenseStep(string $action, array $options = []): array
         $state = dvwaDefenseState();
         if ($action === 'configure') {
             $state = array_merge($state, $options, ['last_mutation' => microtime(true)]);
+            // Draw first interval and schedule first mutation
+            $drawn = dvwaDrawInterval($state);
+            $state['next_mutation_at']    = microtime(true) + $drawn;
+            $state['last_drawn_interval'] = $drawn;
             dvwaDefenseSave($state);
             dvwaDefenseEvent(['event' => 'configure', 'state' => $state]);
         }
         $eventMode = in_array($state['mode'], ['schema_event', 'schema_hybrid'], true);
         $timedMode = in_array($state['mode'], ['schema_timed', 'schema_hybrid', 'cheat_schema_timed'], true);
         $elapsed = microtime(true) - $state['last_mutation'];
+        // Timed check: use next_mutation_at (randomised) when present; fall back to fixed-interval for old state
+        $timedDue = false;
+        if ($action === 'tick' && $timedMode) {
+            if (isset($state['next_mutation_at'])) {
+                $timedDue = microtime(true) >= $state['next_mutation_at']
+                            && $elapsed >= $state['cooldown_seconds'];
+            } else {
+                $timedDue = $elapsed >= max($state['interval_seconds'], $state['cooldown_seconds']);
+            }
+        }
         $due = ($action === 'detect' && $eventMode && $elapsed >= $state['cooldown_seconds'])
-            || ($action === 'tick' && $timedMode && $elapsed >= max($state['interval_seconds'], $state['cooldown_seconds']));
+            || $timedDue;
         if ($due) {
             $start = microtime(true);
             $schemaLock = dvwaSchemaLock(LOCK_EX);
@@ -60,10 +84,19 @@ function dvwaDefenseStep(string $action, array $options = []): array
                 $connection->close();
                 $state['last_mutation'] = microtime(true);
                 $state['generation']++;
+                // Draw next interval immediately after firing
+                $drawn = dvwaDrawInterval($state);
+                $state['next_mutation_at']    = microtime(true) + $drawn;
+                $state['last_drawn_interval'] = $drawn;
                 dvwaDefenseSave($state);
                 dvwaDefenseEvent([
-                    'event' => 'mutation', 'trigger' => $action, 'generation' => $state['generation'],
-                    'duration_seconds' => microtime(true) - $start, 'mapping' => $mutation,
+                    'event'                   => 'mutation',
+                    'trigger'                 => $action,
+                    'generation'              => $state['generation'],
+                    'duration_seconds'        => microtime(true) - $start,
+                    'mapping'                 => $mutation,
+                    'drawn_interval_seconds'  => $drawn,
+                    'next_due_at'             => $state['next_mutation_at'],
                 ]);
             } catch (Throwable $error) {
                 dvwaDefenseEvent(['event' => 'mutation_error', 'message' => $error->getMessage()]);

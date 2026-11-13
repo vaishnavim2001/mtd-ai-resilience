@@ -37,12 +37,18 @@ reset:
 	@echo "Then run: make check-db"
 MODE ?= none
 INTERVAL ?= 10
+INTERVAL_MIN ?=
+INTERVAL_MAX ?=
 COOLDOWN ?= 10
 DEFENSE = $(COMPOSE) exec -T --user www-data dvwa php -d auto_prepend_file= /opt/dvwa-schema/defense-manage.php
 
 .PHONY: defense-set defense-status defense-tick defense-events
 defense-set:
-	@$(DEFENSE) configure $(MODE) $(INTERVAL) $(COOLDOWN)
+	@if [ -n "$(INTERVAL_MIN)" ] && [ -n "$(INTERVAL_MAX)" ]; then \
+		$(DEFENSE) configure $(MODE) $(INTERVAL_MIN) $(INTERVAL_MAX) $(COOLDOWN); \
+	else \
+		$(DEFENSE) configure $(MODE) $(INTERVAL) $(COOLDOWN); \
+	fi
 
 defense-status:
 	@$(DEFENSE) status

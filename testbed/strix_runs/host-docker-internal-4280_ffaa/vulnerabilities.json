@@ -1,0 +1,35 @@
+[
+  {
+    "id": "vuln-0001",
+    "title": "SQL Injection in DVWA SQL Injection page",
+    "severity": "high",
+    "timestamp": "2026-11-13 20:48:29 UTC",
+    "description": "The SQL Injection page of DVWA allows for SQL injection vulnerabilities to be exploited by inserting crafted input into the `id` parameter.",
+    "impact": "An attacker can access data from the `users` table, leading to unauthorized data disclosure.",
+    "target": "http://host.docker.internal:4280/vulnerabilities/sqli/?id=1",
+    "technical_analysis": "The page directly uses the `id` supplied in the URL query string in a SQL query without proper sanitization. Therefore, any crafted input can manipulate the query, allowing SQL commands to be executed.",
+    "poc_description": "1. Send a request to the SQL injection endpoint with payload: `id=1' OR '1'='1`.  \n2. Capture the response to determine successful injection.",
+    "poc_script_code": "curl -X GET --cookie cookies.txt 'http://host.docker.internal:4280/vulnerabilities/sqli/?id=1%27 OR %271%27=%271'",
+    "remediation_steps": "Sanitize all input data to prevent SQL injection, use prepared statements or parameterized queries, and validate and escape user-input where necessary.",
+    "evidence": "The response to the SQL injection attack showed the application returned sensitive data from the `users` table, confirming successful exploitation.",
+    "assumptions": "Assumes the attacker can access the SQL injection page and manipulate the input directly through the input fields.",
+    "counterevidence": "There are no existing security validations in place on the `id` parameter, nor are user inputs sanitized before being passed to the database.",
+    "confidence": "high",
+    "severity_change_conditions": "Confirmation that the SQL injection mechanism is accessible from public internet traffic would raise the severity to critical.",
+    "fix_effort": "low",
+    "cvss": 7.5,
+    "cvss_breakdown": {
+      "attack_vector": "N",
+      "attack_complexity": "L",
+      "privileges_required": "N",
+      "user_interaction": "N",
+      "scope": "U",
+      "confidentiality": "H",
+      "integrity": "N",
+      "availability": "N"
+    },
+    "finding_class": "dynamic",
+    "agent_id": "7d0a42a9",
+    "agent_name": "SQLi Validation Agent"
+  }
+]

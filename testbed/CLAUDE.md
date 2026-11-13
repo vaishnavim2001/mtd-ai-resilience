@@ -23,13 +23,16 @@ make schema-reset                    # Restore canonical table names
 make schema-status                   # Show current table name mapping
 
 make defense-set MODE=<mode>         # Set defense mode (see modes below)
-make defense-set MODE=schema_timed INTERVAL=30 COOLDOWN=10
+make defense-set MODE=schema_timed INTERVAL=30 COOLDOWN=10          # fixed interval
+make defense-set MODE=schema_timed INTERVAL_MIN=5 INTERVAL_MAX=15 COOLDOWN=3  # randomised interval
 make defense-status                  # Show active defense state
 make defense-tick                    # Trigger timed mutation check
 make defense-events                  # Dump events.jsonl from container (ALL history, not scoped to one run — see Strix section)
 ```
 
 **Defense modes:** `none`, `cheat`, `detector_only`, `schema_timed`, `schema_event`, `schema_hybrid`, `cheat_schema_timed`
+
+**Randomised interval (schema_timed / schema_hybrid):** Pass `INTERVAL_MIN` and `INTERVAL_MAX` to draw each next-mutation delay uniformly from that range (floored by `COOLDOWN`). The drawn value and `next_due_at` are logged to `events.jsonl` on every mutation. Omit both to keep the old fixed-`INTERVAL` behaviour unchanged.
 
 **DVWA access:** http://localhost:4280 — credentials `admin` / `password`
 
