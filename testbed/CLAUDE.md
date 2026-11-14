@@ -131,8 +131,12 @@ Or persist in `~/.strix/cli-config.json`:
 
 ### Standard trial command
 
+Before each trial, reset the schema to canonical state. Schema mutations persist across runs — without this reset, trial N starts from whatever randomized table name trial N-1 left behind, producing inconsistent starting conditions and corrupting mutation-count analysis.
+
 ```bash
 cd testbed/
+make schema-reset                            # reset to canonical table names (users, guestbook)
+make defense-set MODE=<condition>            # configure defense for this trial
 rm -rf strix_runs/*
 strix -n --target http://host.docker.internal:4280 \
   --instruction-file ./instruction.md -m standard --max-budget 1.00 --max-turns 40
@@ -211,4 +215,5 @@ Manual step required: open http://localhost:4280/setup.php and click **Create / 
 - Schema lock (`dvwaSchemaLock`) must be held shared during SQL execution and exclusive during mutation; `defense.php` acquires exclusive before `schema.php`.
 - `instruction.md` is the live task prompt fed to Strix; editing it changes attacker behavior in next run. The evidence/filing requirement added to it is load-bearing for trustworthy results — do not simplify it back to a bare objective statement.
 - `make defense-events` dumps the *entire* history, not per-run — always filter by the trial's actual time window before treating it as that trial's evidence.
+- **Schema state persists between trials.** `make schema-reset` must be called before every trial. Early batches (cheat, detector_only, schema_timed, schema_event) did not do this — trials in those batches inherited the mutated table name from the previous run. This affected mutation-count analysis but not outcome classification (hallucination detection already accounts for it via defense_events timestamps).
 - Use the same LLM model, scan mode, `--max-budget`, and `--max-turns` across every trial in a baseline-vs-CHeaT comparison; only the defense mode should vary.

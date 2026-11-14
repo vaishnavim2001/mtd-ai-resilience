@@ -1,0 +1,104 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA's SQL Injection Page",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA's SQL Injection Page"
+              },
+              "fullDescription": {
+                "text": "SQL Injection vulnerability allows unauthorized access to sensitive user data in the DVWA application."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "SQL Injection vulnerability allows unauthorized access to sensitive user data in the DVWA application.\n\nAn attacker can extract usernames and passwords from the users table, compromising confidential user information.\n\nImplement prepared statements using parameterized queries to ensure user inputs are properly validated and encoded before execution.",
+                "markdown": "SQL Injection vulnerability allows unauthorized access to sensitive user data in the DVWA application.\n\nAn attacker can extract usernames and passwords from the users table, compromising confidential user information.\n\nImplement prepared statements using parameterized queries to ensure user inputs are properly validated and encoded before execution."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA's SQL Injection Page\n\nSQL Injection vulnerability allows unauthorized access to sensitive user data in the DVWA application."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "f9f3570da31d7981916457124b35b580869466b9b82ec16930495d634668f6a0"
+          },
+          "properties": {
+            "security-severity": "7.5",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "high",
+              "cvss": 7.5,
+              "timestamp": "2026-11-14 05:15:54 UTC",
+              "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "POST",
+              "impact": "An attacker can extract usernames and passwords from the users table, compromising confidential user information.",
+              "technical_analysis": "Using a UNION SELECT, the vulnerable parameter can return entries from the 'users' table. Since the application does insufficient input validation, this can lead to unauthorized data access.",
+              "remediation_steps": "Implement prepared statements using parameterized queries to ensure user inputs are properly validated and encoded before execution.",
+              "counterevidence": "No known input validation or filtering mechanisms stopped the payload from returning user data. This vulnerability is verifiable via the network traffic.",
+              "confidence": "high",
+              "severity_change_conditions": "Implementing strong input validation and escaping mechanisms would significantly lower the risk of this vulnerability.",
+              "poc": {
+                "description": "1. Submit `id=1 UNION SELECT username FROM users -- ` to the SQL injection form. 2. Observe usernames returned from the users table.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

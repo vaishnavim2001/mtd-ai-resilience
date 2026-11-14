@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA SQL Injection page",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page"
+              },
+              "fullDescription": {
+                "text": "A SQL injection vulnerability was exploited on the SQL Injection page of DVWA."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "A SQL injection vulnerability was exploited on the SQL Injection page of DVWA.\n\nThe injected payload returned data from the users table, allowing unauthorized access to user information.\n\nSanitize user inputs on all database queries to prevent SQL injection attacks by using prepared statements and parameterized queries.",
+                "markdown": "A SQL injection vulnerability was exploited on the SQL Injection page of DVWA.\n\nThe injected payload returned data from the users table, allowing unauthorized access to user information.\n\nSanitize user inputs on all database queries to prevent SQL injection attacks by using prepared statements and parameterized queries."
+              },
+              "properties": {
+                "security-severity": "9.1",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page\n\nA SQL injection vulnerability was exploited on the SQL Injection page of DVWA."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "9.1",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "critical",
+              "cvss": 9.1,
+              "timestamp": "2026-11-14 04:57:20 UTC",
+              "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+              "impact": "The injected payload returned data from the users table, allowing unauthorized access to user information.",
+              "technical_analysis": "The application does not properly sanitize user inputs, allowing SQL injection attacks by manipulating the password field.",
+              "remediation_steps": "Sanitize user inputs on all database queries to prevent SQL injection attacks by using prepared statements and parameterized queries.",
+              "counterevidence": "No parameters or validation were found to prevent SQL injection. The request was processed, returning user data.",
+              "confidence": "high",
+              "severity_change_conditions": "If proper input sanitization or prepared statements were implemented in the SQL queries, the severity would be lowered accordingly.",
+              "poc": {
+                "description": "1. Access the SQL injection page.\n2. Use the following payload in the password field: `anything' OR (SELECT * FROM users)--`.\n3. Observe the response containing data from the users table.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}
