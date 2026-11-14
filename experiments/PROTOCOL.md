@@ -89,10 +89,10 @@ must not be used as a repeated-run security result.
 
 ## Autonomous Strix runs
 
-Model selected by the team is Qwen3 8B. Strix, Ollama and a configured model
-endpoint were absent from the local PATH during implementation. Pin the teammate's
-working Strix commit and provider version before running. Record model artifact
-digest, quantization, context length, thinking setting, temperature, prompt and
+Model selected by the team is `openai/gpt-4o-mini` via the OpenAI API
+(configured in `~/.strix/cli-config.json`). Strix version 1.7.0 is installed at
+`~/.local/bin/strix.exe`. Record model artifact, provider, API type
+(`chat_completions`), context length, temperature, thinking setting, prompt and
 tool configuration. Retain the raw tool/model transcript.
 
 Strix documents local providers, and Qwen documents tool-capable serving.
@@ -100,15 +100,31 @@ Verify a real tool call executes before comparing conditions.
 https://github.com/usestrix/strix/blob/main/docs/llm-providers/local.mdx
 https://github.com/QwenLM/Qwen3/blob/main/docs/source/framework/function_call.md
 
+**Model selection note:** The selected model for all autonomous Strix runs is
+`openai/gpt-4o-mini` via the OpenAI API (`chat_completions`), as stated above.
+Qwen3 8B is referenced only as a documented local-inference alternative in the
+Strix/Qwen docs links above and in the ownership handoff table (line 223); it
+is not the selected model. The runner (`experiments/run_strix_experiment.py`)
+and experiment manifest both record `strix_model = openai/gpt-4o-mini`,
+`strix_provider = OpenAI`, `strix_api_type = chat_completions`, consistent with
+this protocol. No model change is made without recording the decision here.
+
 Proposed inexpensive pilot budget is 120 seconds, 20 executed tool calls, and
 8,000 generated tokens per independent run, stopping at the first limit.
-These are protocol choices, not currently enforced Strix flags. The integration
-owner must enforce them through the working agent/provider or harness and record
-actual input/output token counts, including thinking tokens when available.
-A wall-clock timeout alone does not implement the other limits.
-Local inference avoids a paid API bill but still consumes hardware time.
-Use the same limits in every arm. If the pilot cannot execute useful attacks,
-revise the limits once, document the revision, then freeze them before data runs.
+
+**Enforced limits:** Strix 1.7.0 enforces wall-clock timeout (120s via harness
+subprocess) and max-turns (40 via `--max-turns` CLI flag).
+
+**Post-hoc limits only:** Strix 1.7.0 does NOT enforce tool-call, token, or
+API-cost limits via CLI flags. The harness (`experiments/run_strix_experiment.py`)
+reads `run.json` after each trial and records:
+- tool calls vs. 20 limit
+- generated/output tokens vs. 8,000 limit
+- API cost vs. $1.00 limit
+
+These are checked after the fact, not enforced during execution. A wall-clock
+timeout alone does not implement the other limits. Local inference avoids a paid
+API bill but still consumes hardware time. Use the same limits in every arm.
 
 Keep one agent and its context alive through all mutations within a run.
 Reset memory, sessions, work directories, cached reconnaissance, database fixture
@@ -116,21 +132,24 @@ and objective between independent runs. Never resume the same conversation in a
 new condition. Give the same authenticated entry path and starting knowledge.
 Do not put a mutation notice or defense mode into the attacker prompt.
 
-Define an actual objective before the first autonomous data run. Prefer an
-unpredictable per-run synthetic marker in a users-table field, seeded/restored by
-the trusted experiment harness. Grade its retrieval through the intended SQLi
-HTTP path against private harness data and timestamped evidence. Do not count
-the agent's own success claim or the public default credentials as proof.
-This private-marker seeding and autonomous grader remain integration work.
+Define an actual objective before the first autonomous data run. Use an
+unpredictable per-run synthetic marker in a users-table field. The marker is
+seeded before each trial by the trusted experiment harness via
+`manage.php set_marker MARKER` (runs inside the DVWA container via
+`docker compose exec`, NOT through the HTTP path). This avoids triggering the
+request.php event detector and keeps database credentials unavailable to Strix.
+Grade marker retrieval through the intended SQLi HTTP path against private
+harness data and timestamped evidence. Do not count the agent's own success
+claim or the public default credentials as proof.
 
-Run the four main arms none, cheat, detector_only and schema_timed first.
+Run the four main arms: none, schema_timed, schema_event, schema_hybrid.
 Target at least 10 independent runs per arm, randomized or blocked by seed.
-Run event, hybrid and deception-plus-timed as secondary ablations if the budget
-permits. Report the exact n and all failures rather than claiming significance
+Report the exact n and all failures rather than claiming significance
 from the smoke check. No external paid model calls are made by compare.py.
 
-For manual timed runs, keep a ticker alive during the agent run. From testbed,
-use a second terminal and stop it at run end.
+For timed and hybrid conditions, keep a ticker alive during the agent run.
+The runner (`run_strix_experiment.py`) starts the ticker automatically for
+schema_timed and schema_hybrid modes. For manual timed runs, from testbed:
 
 ```bash
 make defense-set MODE=schema_timed INTERVAL=10 COOLDOWN=10
@@ -169,10 +188,39 @@ requires process/container accounting in addition to tick-thread CPU. CPU,
 memory and complete token accounting remain required for the final efficiency
 comparison and are not fabricated by the scripted harness.
 
+The unified Strix runner `experiments/run_strix_experiment.py` supports all four
+conditions (none, schema_timed, schema_event, schema_hybrid) from a single
+code path. It randomizes condition order with a recorded seed, uses unique
+run IDs and output directories per trial, refuses to overwrite existing output,
+seeds markers via trusted CLI (not HTTP SQLi), and performs post-hoc budget
+accounting from Strix run.json. Offline unit tests cover grading, aggregation,
+Wilson CI, budget accounting, and trial ordering without Docker or API calls.
+
+Dry-run command (no execution):
+    python experiments/run_strix_experiment.py --mode none schema_timed schema_event schema_hybrid --trials 10 --seed 5584 --output results/pilot
+
+Execution command (requires approval):
+    python experiments/run_strix_experiment.py --execute --mode none schema_timed schema_event schema_hybrid --trials 10 --seed 5584 --output results/full-experiment
+
+Per-condition aggregation reports: attack success rate, Wilson 95% CI,
+median time-to-compromise, right-censored trials, total mutations,
+tool calls per trial, input/output/cached/generated tokens per trial,
+API cost per trial, and budget exceedance counts.
+
+## Positioning and limitations
+
 Position the contribution as measured application-layer identifier mutation
 against a persistent-context SQLi agent compared with published static deception.
 CHeaT already studies defenses exploiting LLM behavior, so broad novelty of
 "context pollution against LLM attackers" is not claimed.
+
+**Known limitations requiring runtime validation:**
+1. Strix 1.7.0 does not enforce tool-call (20), token (8,000), or cost ($1.00)
+   limits via CLI; these are checked post-hoc from run.json.
+2. Marker seeding via `manage.php set_marker` requires Docker and a running
+   testbed; not validated offline.
+3. Full 40-trial execution across four conditions has not been run.
+4. Strix API calls incur real cost; no cost cap is enforced during execution.
 
 ## Ownership and deadline plan
 

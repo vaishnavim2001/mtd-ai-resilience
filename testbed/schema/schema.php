@@ -43,6 +43,38 @@ function dvwaSchemaTables(mysqli $connection): array
     return $tables;
 }
 
+
+/**
+ * Acquire the DVWA schema lock non-blockingly with retries.
+ *
+ * Used by manage.php set_marker so marker seeding does not block indefinitely
+ * when Apache workers hold shared locks (LOCK_SH) via request.php. The lock
+ * mode itself is unchanged (still LOCK_EX for writes) — only the acquisition
+ * strategy changes from blocking to bounded-retry non-blocking.
+ *
+ * @param int $mode     LOCK_SH or LOCK_EX
+ * @param int $maxRetries maximum acquisition attempts
+ * @param int $retryDelayMs milliseconds to sleep between attempts
+ * @return resource the locked file handle
+ * @throws RuntimeException if the lock cannot be acquired within the retry budget
+ */
+function dvwaSchemaLockRetry(int $mode, int $maxRetries = 200, int $retryDelayMs = 50)
+{
+    $lock = fopen('/run/dvwa-schema.lock', 'r+');
+    if (!$lock) {
+        throw new RuntimeException('Cannot open DVWA schema lock file');
+    }
+    $flags = ($mode & LOCK_EX) === LOCK_EX ? (LOCK_EX | LOCK_NB) : (LOCK_SH | LOCK_NB);
+    for ($attempt = 0; $attempt < $maxRetries; $attempt++) {
+        if (flock($lock, $flags)) {
+            return $lock;
+        }
+        usleep($retryDelayMs * 1000);
+    }
+    fclose($lock);
+    throw new RuntimeException("Cannot acquire DVWA schema lock after {$maxRetries} retries");
+}
+
 function dvwaSchemaChange(mysqli $connection, string $action): array
 {
     $before = dvwaSchemaTables($connection);

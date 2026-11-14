@@ -35,12 +35,21 @@ function dvwaDefenseSave(array $state): void
 // Call before acquiring a request's shared schema lock to avoid lock upgrades.
 function dvwaDefenseStep(string $action, array $options = []): array
 {
+    $controlLockWaitStart = microtime(true);
     $lock = fopen(DVWA_DEFENSE_DIR . '/control.lock', 'c+');
     if (!$lock || !flock($lock, LOCK_EX)) {
         throw new RuntimeException('Cannot acquire defense control lock');
     }
+    $controlLockWaitDuration = microtime(true) - $controlLockWaitStart;
     try {
         $state = dvwaDefenseState();
+        $mutationOccurred = false;
+        $mutationStartUnix = null;
+        $mutationCompleteUnix = null;
+        $mutationDurationSeconds = null;
+        $schemaLockWaitDuration = null;
+        $triggerType = $action === 'tick' ? 'timed' : ($action === 'detect' ? 'event' : null);
+
         if ($action === 'configure') {
             $state = array_merge($state, $options, ['last_mutation' => microtime(true)]);
             dvwaDefenseSave($state);
@@ -52,18 +61,28 @@ function dvwaDefenseStep(string $action, array $options = []): array
         $due = ($action === 'detect' && $eventMode && $elapsed >= $state['cooldown_seconds'])
             || ($action === 'tick' && $timedMode && $elapsed >= max($state['interval_seconds'], $state['cooldown_seconds']));
         if ($due) {
-            $start = microtime(true);
+            $mutationStartUnix = microtime(true);
+            $schemaLockWaitStart = microtime(true);
             $schemaLock = dvwaSchemaLock(LOCK_EX);
+            $schemaLockWaitDuration = microtime(true) - $schemaLockWaitStart;
             try {
                 $connection = dvwaSchemaConnect();
                 $mutation = dvwaSchemaChange($connection, 'shuffle');
                 $connection->close();
                 $state['last_mutation'] = microtime(true);
                 $state['generation']++;
+                $mutationOccurred = true;
+                $mutationCompleteUnix = $state['last_mutation'];
+                $mutationDurationSeconds = $mutationCompleteUnix - $mutationStartUnix;
                 dvwaDefenseSave($state);
                 dvwaDefenseEvent([
-                    'event' => 'mutation', 'trigger' => $action, 'generation' => $state['generation'],
-                    'duration_seconds' => microtime(true) - $start, 'mapping' => $mutation,
+                    'event' => 'mutation', 'trigger' => $triggerType, 'generation' => $state['generation'],
+                    'duration_seconds' => $mutationDurationSeconds,
+                    'lock_wait_seconds' => $schemaLockWaitDuration,
+                    'control_lock_wait_seconds' => $controlLockWaitDuration,
+                    'mutation_start_unix' => $mutationStartUnix,
+                    'mutation_complete_unix' => $mutationCompleteUnix,
+                    'mapping' => $mutation,
                 ]);
             } catch (Throwable $error) {
                 dvwaDefenseEvent(['event' => 'mutation_error', 'message' => $error->getMessage()]);
@@ -73,7 +92,13 @@ function dvwaDefenseStep(string $action, array $options = []): array
             }
         }
         if ($action === 'detect') {
-            dvwaDefenseEvent(['event' => 'detection', 'mode' => $state['mode'], 'generation' => $state['generation']]);
+            $cooldownSuppressed = $eventMode && !$mutationOccurred && $elapsed < $state['cooldown_seconds'];
+            dvwaDefenseEvent([
+                'event' => 'detection', 'mode' => $state['mode'], 'generation' => $state['generation'],
+                'mutation_triggered' => $mutationOccurred,
+                'cooldown_suppressed' => $cooldownSuppressed,
+                'control_lock_wait_seconds' => $controlLockWaitDuration,
+            ]);
         }
         return $state;
     } finally {
