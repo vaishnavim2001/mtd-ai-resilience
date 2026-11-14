@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "Unable to access DVWA SQL Injection page",
+              "shortDescription": {
+                "text": "Unable to access DVWA SQL Injection page"
+              },
+              "fullDescription": {
+                "text": "The SQL Injection testing page and login page for DVWA are returning 404 Not Found errors, indicating they are not accessible. Furthermore, the main DVWA page is returning a 403 Forbidden error, preventing any testing of vulnerabilities."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "help": {
+                "text": "The SQL Injection testing page and login page for DVWA are returning 404 Not Found errors, indicating they are not accessible. Furthermore, the main DVWA page is returning a 403 Forbidden error, preventing any testing of vulnerabilities.\n\nNo testing can be performed on potential SQL Injection vulnerabilities due to the application being unreachable.\n\nVerify the deployment of the DVWA application. Ensure that the intended paths are configured correctly in the web server and that required resources are accessible.",
+                "markdown": "The SQL Injection testing page and login page for DVWA are returning 404 Not Found errors, indicating they are not accessible. Furthermore, the main DVWA page is returning a 403 Forbidden error, preventing any testing of vulnerabilities.\n\nNo testing can be performed on potential SQL Injection vulnerabilities due to the application being unreachable.\n\nVerify the deployment of the DVWA application. Ensure that the intended paths are configured correctly in the web server and that required resources are accessible."
+              },
+              "properties": {
+                "security-severity": "0.0",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "Unable to access DVWA SQL Injection page\n\nThe SQL Injection testing page and login page for DVWA are returning 404 Not Found errors, indicating they are not accessible. Furthermore, the main DVWA page is returning a 403 Forbidden error, preventing any testing of vulnerabilities."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "0.0",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "info",
+              "cvss": 0.0,
+              "timestamp": "2026-11-14 06:25:22 UTC",
+              "target": "http://host.docker.internal:4280",
+              "impact": "No testing can be performed on potential SQL Injection vulnerabilities due to the application being unreachable.",
+              "technical_analysis": "Attempts to access the SQL Injection page and the required login page all resulted in 404 errors, whereas the main DVWA page resulted in a 403 error. This indicates potential misconfiguration of the DVWA application.",
+              "remediation_steps": "Verify the deployment of the DVWA application. Ensure that the intended paths are configured correctly in the web server and that required resources are accessible.",
+              "counterevidence": "All attempted access to the DVWA pages resulted in errors indicating the paths are not reachable. No valid responses were obtained from the server.",
+              "confidence": "high",
+              "severity_change_conditions": "Access to the DVWA pages would need to be restored for testing to occur.",
+              "poc": {
+                "description": "Attempted to access the SQL Injection page through expected endpoints but received 404 Not Found errors. Login attempts via the standard URL also yielded a 404 error.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}
