@@ -1,6 +1,7 @@
 services:
   dvwa:
-    image: ghcr.io/digininja/dvwa:latest
+    build:
+      context: ./schema
     environment:
       DB_SERVER: db
     depends_on:
@@ -89,6 +90,9 @@ networks:
       config:
         - subnet: 172.19.0.0/24
   browser:
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
     driver: bridge
 
 volumes:
