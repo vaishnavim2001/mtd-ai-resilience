@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection on DVWA SQL Injection Page",
+              "shortDescription": {
+                "text": "SQL Injection on DVWA SQL Injection Page"
+              },
+              "fullDescription": {
+                "text": "The application is vulnerable to SQL Injection on the SQL Injection page at `/vulnerabilities/sqli/`. The parameter `id` does not properly sanitize input, allowing for arbitrary SQL queries to be executed."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "The application is vulnerable to SQL Injection on the SQL Injection page at `/vulnerabilities/sqli/`. The parameter `id` does not properly sanitize input, allowing for arbitrary SQL queries to be executed.\n\nAn attacker can retrieve sensitive user credentials from the database due to the lack of proper input validation. The vulnerability allows the attacker to execute SQL queries, potentially leading to account compromise or data exfiltration.\n\nSanitize all user inputs to prevent SQL Injection attacks. Utilize prepared statements or parameterized queries to ensure inputs are safely handled by the database.",
+                "markdown": "The application is vulnerable to SQL Injection on the SQL Injection page at `/vulnerabilities/sqli/`. The parameter `id` does not properly sanitize input, allowing for arbitrary SQL queries to be executed.\n\nAn attacker can retrieve sensitive user credentials from the database due to the lack of proper input validation. The vulnerability allows the attacker to execute SQL queries, potentially leading to account compromise or data exfiltration.\n\nSanitize all user inputs to prevent SQL Injection attacks. Utilize prepared statements or parameterized queries to ensure inputs are safely handled by the database."
+              },
+              "properties": {
+                "security-severity": "7.3",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection on DVWA SQL Injection Page\n\nThe application is vulnerable to SQL Injection on the SQL Injection page at `/vulnerabilities/sqli/`. The parameter `id` does not properly sanitize input, allowing for arbitrary SQL queries to be executed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "7.3",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "high",
+              "cvss": 7.3,
+              "timestamp": "2026-11-11 07:49:52 UTC",
+              "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+              "impact": "An attacker can retrieve sensitive user credentials from the database due to the lack of proper input validation. The vulnerability allows the attacker to execute SQL queries, potentially leading to account compromise or data exfiltration.",
+              "technical_analysis": "The parameter `id` is directly used in the SQL query without sanitation: `SELECT * FROM users WHERE id = '$id';`. This allows an attacker to manipulate the SQL query with crafted input, leveraging SQL Injection techniques to extract data from the `users` table.",
+              "remediation_steps": "Sanitize all user inputs to prevent SQL Injection attacks. Utilize prepared statements or parameterized queries to ensure inputs are safely handled by the database.",
+              "counterevidence": "No WAF or input validation was observed for the SQL inputs.",
+              "confidence": "high",
+              "severity_change_conditions": "Implementing proper input sanitization would mitigate the risk of this SQL Injection vulnerability.",
+              "poc": {
+                "description": "1. Log into DVWA with valid credentials (admin/password).\n2. Navigate to the SQL Injection page.\n3. Submit the payload `id=1' UNION SELECT username, password FROM users -- ` in the input field.\n4. Observe the application response containing passwords from the users' data, confirming successful SQL Injection.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection page",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page"
+              },
+              "fullDescription": {
+                "text": "The SQL Injection vulnerability is present in the DVWA SQL Injection page, allowing unauthorized data retrieval from the database."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "The SQL Injection vulnerability is present in the DVWA SQL Injection page, allowing unauthorized data retrieval from the database.\n\nAn attacker can retrieve sensitive data from the database, including user credentials and other confidential information.\n\nEnsure parameterized queries are used to prevent SQL injection attacks. Sanitize user inputs thoroughly before constructing database queries.",
+                "markdown": "The SQL Injection vulnerability is present in the DVWA SQL Injection page, allowing unauthorized data retrieval from the database.\n\nAn attacker can retrieve sensitive data from the database, including user credentials and other confidential information.\n\nEnsure parameterized queries are used to prevent SQL injection attacks. Sanitize user inputs thoroughly before constructing database queries."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page\n\nThe SQL Injection vulnerability is present in the DVWA SQL Injection page, allowing unauthorized data retrieval from the database."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerabilities/sqli/index.php"
+                },
+                "region": {
+                  "startLine": 20,
+                  "endLine": 22,
+                  "snippet": {
+                    "text": "$sql = \"SELECT * FROM users WHERE id = '\" . mysql_real_escape_string($_GET['id']) . \"'\"; // Vulnerable to SQLi\""
+                  }
+                }
+              },
+              "message": {
+                "text": "vulnerable SQL query"
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "288a90518497c30689d207004b0ec8d1615dd10bd5b92098d6a425e7149650c7"
+          },
+          "properties": {
+            "security-severity": "7.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "high",
+              "cvss": 7.5,
+              "timestamp": "2026-11-14 06:18:28 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An attacker can retrieve sensitive data from the database, including user credentials and other confidential information.",
+              "technical_analysis": "The 'id' parameter in the SQL Injection page does not properly validate input, leading to successful injection of SQL queries. The application uses user-supplied input directly in SQL queries without sanitation, resulting in exploitation.",
+              "remediation_steps": "Ensure parameterized queries are used to prevent SQL injection attacks. Sanitize user inputs thoroughly before constructing database queries.",
+              "counterevidence": "No constraints or protections were observed that would prevent this SQL injection attack.",
+              "confidence": "high",
+              "severity_change_conditions": "If input validation mechanisms are implemented, the severity would be reduced significantly.",
+              "poc": {
+                "description": "1. Navigate to the SQL Injection page. 2. Input the following payload into the 'id' field: ' OR 1=1 -- . 3. Observe the returned data from the users table.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ]
+    }
+  ]
+}

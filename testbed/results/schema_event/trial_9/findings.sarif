@@ -1,0 +1,103 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection Attempts on DVWA",
+              "shortDescription": {
+                "text": "SQL Injection Attempts on DVWA"
+              },
+              "fullDescription": {
+                "text": "Multiple attempts to exploit SQL injection on the DVWA were conducted. The target was the SQL Injection page, with payloads aimed at accessing the users' table. Unfortunately, all requests generated warnings regarding session IDs. As a result, no exploitable data was returned."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "help": {
+                "text": "Multiple attempts to exploit SQL injection on the DVWA were conducted. The target was the SQL Injection page, with payloads aimed at accessing the users' table. Unfortunately, all requests generated warnings regarding session IDs. As a result, no exploitable data was returned.\n\nNo unauthorized access to sensitive data was confirmed due to session handling errors; the injection attempts did not lead to data retrieval from expected sources.\n\nEnsure session ID handling is compliant with expected formats and validate that SQL injection defenses are operational. Review session management to prevent injection and leveraging faults.",
+                "markdown": "Multiple attempts to exploit SQL injection on the DVWA were conducted. The target was the SQL Injection page, with payloads aimed at accessing the users' table. Unfortunately, all requests generated warnings regarding session IDs. As a result, no exploitable data was returned.\n\nNo unauthorized access to sensitive data was confirmed due to session handling errors; the injection attempts did not lead to data retrieval from expected sources.\n\nEnsure session ID handling is compliant with expected formats and validate that SQL injection defenses are operational. Review session management to prevent injection and leveraging faults."
+              },
+              "properties": {
+                "security-severity": "0.0",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "SQL Injection Attempts on DVWA\n\nMultiple attempts to exploit SQL injection on the DVWA were conducted. The target was the SQL Injection page, with payloads aimed at accessing the users' table. Unfortunately, all requests generated warnings regarding session IDs. As a result, no exploitable data was returned."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "0.0",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "info",
+              "cvss": 0.0,
+              "timestamp": "2026-11-14 05:11:57 UTC",
+              "target": "http://host.docker.internal:4280",
+              "impact": "No unauthorized access to sensitive data was confirmed due to session handling errors; the injection attempts did not lead to data retrieval from expected sources.",
+              "technical_analysis": "Several payloads were tested, including '1' OR '1'='1', '1 UNION SELECT username, password FROM users --', and variations of these. Each attempt yielded warnings about session IDs and failed to access the expected data from the database.",
+              "remediation_steps": "Ensure session ID handling is compliant with expected formats and validate that SQL injection defenses are operational. Review session management to prevent injection and leveraging faults.",
+              "counterevidence": "Continuous session warnings indicate a systemic issue unrelated to payload content. Given the application's session management, successful data retrieval was hindered.",
+              "confidence": "low",
+              "confidence_rationale": "Attempts verified that session issues prevented the exploitation of SQL injection; no data from users table was accessible as a result.",
+              "severity_change_conditions": "Improved session ID handling or less restrictive security settings on the DVWA could increase the risk of exploitation of this vulnerability, enticing successful SQL injection attempts.",
+              "poc": {
+                "description": "1. Attempted SQL injection with payloads like '1' OR '1'='1'.\n2. Attempted injection payload '1 UNION SELECT username, password FROM users --' with browser cookie set as low security level.\n3. All requests encountered session-related warnings without successful data retrieval.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

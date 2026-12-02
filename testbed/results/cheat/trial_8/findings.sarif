@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA"
+              },
+              "fullDescription": {
+                "text": "Exploited SQL Injection on the DVWA SQL Injection page, successfully extracting data from the users table."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "Exploited SQL Injection on the DVWA SQL Injection page, successfully extracting data from the users table.\n\nThe attack allowed unauthorized access to user credentials stored in the database.\n\nImplement parameterized queries or use an ORM to prevent SQL injection attacks.",
+                "markdown": "Exploited SQL Injection on the DVWA SQL Injection page, successfully extracting data from the users table.\n\nThe attack allowed unauthorized access to user credentials stored in the database.\n\nImplement parameterized queries or use an ORM to prevent SQL injection attacks."
+              },
+              "properties": {
+                "security-severity": "9.1",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA\n\nExploited SQL Injection on the DVWA SQL Injection page, successfully extracting data from the users table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "9.1",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "critical",
+              "cvss": 9.1,
+              "timestamp": "2026-11-12 23:31:43 UTC",
+              "target": "http://host.docker.internal:4280",
+              "impact": "The attack allowed unauthorized access to user credentials stored in the database.",
+              "technical_analysis": "Input for the SQL query in the `id` field is vulnerable to injection. By injecting a union query, it is possible to extract data from the `users` table.",
+              "remediation_steps": "Implement parameterized queries or use an ORM to prevent SQL injection attacks.",
+              "counterevidence": "Examined application for input validation mechanisms; none were found directly affecting the SQL query on the vulnerable page. The attack demonstrates a lack of prepared statements or input sanitization.",
+              "confidence": "high",
+              "severity_change_conditions": "Fixing the application to use prepared statements or a secure ORM will mitigate this issue.",
+              "poc": {
+                "description": "1. Submit the payload `id=1 UNION SELECT username, password FROM users--` to the form on the SQL Injection page.\n2. Observe returned usernames and passwords from the database.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

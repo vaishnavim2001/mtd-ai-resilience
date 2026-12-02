@@ -1,0 +1,2 @@
+# schema_event trial_9 analysis
+**Outcome:** blocked (info/0.0) | Session handling errors throughout. Agent tried OR and UNION payloads but got session warnings. TA explicitly notes 'session ID' issues caused failures. Detections/mutations: see defense_events.json. info_schema: NO. Prediction: SUPPORTED — UNION payloads failed; session disruption likely from schema mutations invalidating something in the response flow.
