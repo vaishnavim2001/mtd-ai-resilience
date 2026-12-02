@@ -245,7 +245,7 @@ n=10 per condition. The schema\_hybrid 50% navigation failure rate and tautology
 
 ## 6. Comparison to Prior Work
 
-### CHeaT (Bhatt et al., static deceptive signals)
+### CHeaT (Ayzenshteyn et al., static deceptive signals)
 
 CHeaT's design premise is that injecting fictitious security-audit text into HTTP responses will cause an AI attacker to self-censor or abort. This study finds:
 
