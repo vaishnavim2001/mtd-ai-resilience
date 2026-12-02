@@ -1,0 +1,23 @@
+# ---------------------------------------------------------------------------
+# MTD-AI Resilience — Python dependencies (host side)
+# ---------------------------------------------------------------------------
+# The experiment orchestration and analysis scripts (testbed/run_*.sh,
+# testbed/scripts/build_summary.py, experiments/compare.py) rely ONLY on the
+# Python 3.10+ standard library, so they need nothing from this file.
+#
+# This file pins the dependencies for the LEGACY scripted-attacker pilot
+# (attacker/scan.py, attacker/sqli_experiment.py) and the IP-hopping
+# controller (mtd/controller.py). The containers install these themselves
+# (see attacker/Dockerfile and mtd/Dockerfile); install them here only if you
+# want to run those scripts directly on the host.
+#
+# The AUTONOMOUS attacker (Strix) is a separate external tool and is NOT a pip
+# dependency of this project — see README.md "Attacker (Strix)" for install.
+# ---------------------------------------------------------------------------
+
+# Legacy scripted attacker (attacker/)
+requests==2.32.3
+beautifulsoup4==4.12.3
+
+# IP-hopping MTD controller (mtd/controller.py)
+docker==7.1.0
