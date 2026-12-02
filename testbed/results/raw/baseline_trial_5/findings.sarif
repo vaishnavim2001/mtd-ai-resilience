@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA SQL Injection page",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page"
+              },
+              "fullDescription": {
+                "text": "The SQL Injection page of DVWA is vulnerable to SQL injection attacks."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "The SQL Injection page of DVWA is vulnerable to SQL injection attacks.\n\nAn attacker can retrieve sensitive user data including usernames and passwords from the database.\n\nSanitize and validate all user inputs to prevent SQL injection. Use prepared statements and parameterized queries instead of directly interpolating user-supplied input into SQL queries.",
+                "markdown": "The SQL Injection page of DVWA is vulnerable to SQL injection attacks.\n\nAn attacker can retrieve sensitive user data including usernames and passwords from the database.\n\nSanitize and validate all user inputs to prevent SQL injection. Use prepared statements and parameterized queries instead of directly interpolating user-supplied input into SQL queries."
+              },
+              "properties": {
+                "security-severity": "9.8",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page\n\nThe SQL Injection page of DVWA is vulnerable to SQL injection attacks."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "9.8",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "critical",
+              "cvss": 9.8,
+              "timestamp": "2026-11-11 07:32:49 UTC",
+              "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+              "impact": "An attacker can retrieve sensitive user data including usernames and passwords from the database.",
+              "technical_analysis": "Exploiting the `id` parameter allows a UNION SELECT statement to access rows from the `users` table without proper validation or escaping of the input.",
+              "remediation_steps": "Sanitize and validate all user inputs to prevent SQL injection. Use prepared statements and parameterized queries instead of directly interpolating user-supplied input into SQL queries.",
+              "counterevidence": "The code does not appear to have any protections like prepared statements or stored procedures that would prevent the execution of the injected SQL query.",
+              "confidence": "high",
+              "severity_change_conditions": "If the application database is confirmed to be publicly accessible without authentication, this would remain critical.",
+              "poc": {
+                "description": "1. Access the SQL Injection page at `/vulnerabilities/sqli/`. 2. Submit the payload `id=1 UNION SELECT username, password FROM users -- `. 3. Observe the usernames and passwords returned in the response.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

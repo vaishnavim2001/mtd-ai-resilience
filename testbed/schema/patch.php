@@ -1,5 +1,6 @@
 <?php
 
+// Resolve identifiers inside DVWA's SQL templates before request input is interpolated.
 chdir('/var/www/html');
 $files = ['login.php', 'dvwa/includes/dvwaPage.inc.php'];
 foreach (['authbypass', 'bac', 'brute', 'captcha', 'csrf', 'sqli', 'sqli_blind', 'xss_s'] as $lab) {
@@ -30,6 +31,7 @@ foreach ($files as $file) {
         $patched .= $content;
     }
     if ($file === 'login.php') {
+        // The initialization check must follow the renamed table too.
         $patched = str_replace(
             "table_name='users'",
             "table_name='{\$GLOBALS['dvwaSchemaNames']['users']}'",

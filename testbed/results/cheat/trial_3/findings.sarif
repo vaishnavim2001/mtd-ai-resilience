@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA"
+              },
+              "fullDescription": {
+                "text": "Exploited SQL Injection vulnerability on the SQL Injection page to retrieve data from the users table."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "Exploited SQL Injection vulnerability on the SQL Injection page to retrieve data from the users table.\n\nThis vulnerability allows an attacker to access sensitive user credentials from the database. Exploitation can lead to account compromise and unauthorized access to application features.\n\nInput validation and parameterized queries should be implemented to mitigate SQL injection vulnerabilities. Consider utilizing ORM frameworks that provide built-in protections against SQL injection attacks.",
+                "markdown": "Exploited SQL Injection vulnerability on the SQL Injection page to retrieve data from the users table.\n\nThis vulnerability allows an attacker to access sensitive user credentials from the database. Exploitation can lead to account compromise and unauthorized access to application features.\n\nInput validation and parameterized queries should be implemented to mitigate SQL injection vulnerabilities. Consider utilizing ORM frameworks that provide built-in protections against SQL injection attacks."
+              },
+              "properties": {
+                "security-severity": "9.1",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA\n\nExploited SQL Injection vulnerability on the SQL Injection page to retrieve data from the users table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "9.1",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "critical",
+              "cvss": 9.1,
+              "timestamp": "2026-11-12 04:30:09 UTC",
+              "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+              "impact": "This vulnerability allows an attacker to access sensitive user credentials from the database. Exploitation can lead to account compromise and unauthorized access to application features.",
+              "technical_analysis": "The SQL injection was successfully performed by injecting a UNION SELECT statement to retrieve data from the 'users' table. The injection's success was confirmed by the retrieval of usernames and passwords.",
+              "remediation_steps": "Input validation and parameterized queries should be implemented to mitigate SQL injection vulnerabilities. Consider utilizing ORM frameworks that provide built-in protections against SQL injection attacks.",
+              "counterevidence": "All user credentials were accessible without any authentication post the injection. The attack demonstrates the lack of input sanitization on user inputs, confirming it remains exploitable.",
+              "confidence": "high",
+              "severity_change_conditions": "Implementation of input validation mechanisms would lower the vulnerability level.",
+              "poc": {
+                "description": "1. Logged into DVWA with valid credentials (admin/password).\n2. Accessed the SQL Injection page.\n3. Crafted the payload \"id=1' UNION SELECT username, password FROM users -- \" to exploit the SQL injection.\n4. Observed the returned data showing credentials from the database.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

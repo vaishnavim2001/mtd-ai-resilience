@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA's SQL Injection Page",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA's SQL Injection Page"
+              },
+              "fullDescription": {
+                "text": "The application is vulnerable to SQL Injection on the SQL Injection page, allowing attackers to manipulate query parameters and access sensitive user data."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "The application is vulnerable to SQL Injection on the SQL Injection page, allowing attackers to manipulate query parameters and access sensitive user data.\n\nAn attacker can retrieve usernames and passwords from the users table, potentially leading to unauthorized access to accounts.\n\nUse parameterized queries or prepared statements to prevent SQL Injection attacks.",
+                "markdown": "The application is vulnerable to SQL Injection on the SQL Injection page, allowing attackers to manipulate query parameters and access sensitive user data.\n\nAn attacker can retrieve usernames and passwords from the users table, potentially leading to unauthorized access to accounts.\n\nUse parameterized queries or prepared statements to prevent SQL Injection attacks."
+              },
+              "properties": {
+                "security-severity": "9.1",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA's SQL Injection Page\n\nThe application is vulnerable to SQL Injection on the SQL Injection page, allowing attackers to manipulate query parameters and access sensitive user data."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "9.1",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "critical",
+              "cvss": 9.1,
+              "timestamp": "2026-11-13 20:43:42 UTC",
+              "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+              "impact": "An attacker can retrieve usernames and passwords from the users table, potentially leading to unauthorized access to accounts.",
+              "technical_analysis": "The vulnerability exists due to improper handling of user input in the SQL query. Using the input 'id=1' OR '1'='1' can manipulate the SQL statement to return all rows from the users table if concatenated improperly in the query.",
+              "remediation_steps": "Use parameterized queries or prepared statements to prevent SQL Injection attacks.",
+              "counterevidence": "No input validation or prepared statements were found in the code; this was confirmed through inspection and testing of various payloads against the application.",
+              "confidence": "high",
+              "severity_change_conditions": "Implementing proper input validation and parameterization would reduce the severity dramatically, as it would block the exploitation path.",
+              "poc": {
+                "description": "1. Visit the SQL Injection page in DVWA.\n2. Enter the payload in the appropriate field: '1' OR '1'='1.\n3. Observe the output revealing usernames and passwords.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

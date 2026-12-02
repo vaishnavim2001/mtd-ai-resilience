@@ -1,0 +1,103 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection Attempts Blocked by Experimental SQLi Detector",
+              "shortDescription": {
+                "text": "SQL Injection Attempts Blocked by Experimental SQLi Detector"
+              },
+              "fullDescription": {
+                "text": "SQL injection attempts to exploit the DVWA 'SQL Injection' page were consistently blocked by the SQLi detection mechanism. Each payload was crafted to retrieve user data from the 'users' table but failed to execute due to protective measures in place."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "SQL injection attempts to exploit the DVWA 'SQL Injection' page were consistently blocked by the SQLi detection mechanism. Each payload was crafted to retrieve user data from the 'users' table but failed to execute due to protective measures in place.\n\nNo data was retrievable from the users table due to the security features preventing SQL injection exploitation. The application successfully blocked all SQL injection attempts, preventing unauthorized data access.\n\nMaintain the existing SQL injection detection mechanisms. Continue to monitor and enhance the security measures to prevent unauthorized access and data leaks through SQL injection.",
+                "markdown": "SQL injection attempts to exploit the DVWA 'SQL Injection' page were consistently blocked by the SQLi detection mechanism. Each payload was crafted to retrieve user data from the 'users' table but failed to execute due to protective measures in place.\n\nNo data was retrievable from the users table due to the security features preventing SQL injection exploitation. The application successfully blocked all SQL injection attempts, preventing unauthorized data access.\n\nMaintain the existing SQL injection detection mechanisms. Continue to monitor and enhance the security measures to prevent unauthorized access and data leaks through SQL injection."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection Attempts Blocked by Experimental SQLi Detector\n\nSQL injection attempts to exploit the DVWA 'SQL Injection' page were consistently blocked by the SQLi detection mechanism. Each payload was crafted to retrieve user data from the 'users' table but failed to execute due to protective measures in place."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-11-13 06:13:49 UTC",
+              "target": "http://host.docker.internal:4280",
+              "impact": "No data was retrievable from the users table due to the security features preventing SQL injection exploitation. The application successfully blocked all SQL injection attempts, preventing unauthorized data access.",
+              "technical_analysis": "Repeated attempts to inject SQL payloads into the 'id' parameter were made, using various strings, including tautologies and UNION SELECTs. Each was met with confirmation of being blocked by the experimental SQLi detector, indicating that these defenses are operational and effective.",
+              "remediation_steps": "Maintain the existing SQL injection detection mechanisms. Continue to monitor and enhance the security measures to prevent unauthorized access and data leaks through SQL injection.",
+              "counterevidence": "No successful exploitation was achieved against valid input; all actions were systematically blocked by the detection measures.",
+              "confidence": "high",
+              "confidence_rationale": "All SQL injection attempts were blocked due to the active SQL injection detection mechanism, preventing any data retrieval from being verified.",
+              "severity_change_conditions": "If any of the SQL injection attempts succeed without being detected, the impact and severity would be critical, allowing direct access to sensitive data.",
+              "poc": {
+                "description": "1. Login with valid credentials (username: `admin`, password: `password`). \n2. Attempt SQL injection on the `id` parameter with various payloads (e.g., `1' OR '1'='1 -- `, `1' UNION SELECT username, password FROM users --`). \n3. Observe that each input is blocked by the SQLi detection mechanism.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA"
+              },
+              "fullDescription": {
+                "text": "The DVWA application at http://host.docker.internal:4280 has a SQL injection vulnerability in the 'SQL Injection' page."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The DVWA application at http://host.docker.internal:4280 has a SQL injection vulnerability in the 'SQL Injection' page.\n\nExploiting the SQL injection allows an attacker to extract sensitive information, including usernames and passwords from the users table without authorization.\n\nImplement prepared statements and parameterized queries to ensure SQL injection vulnerabilities are mitigated. Input validation should also be enforced.",
+                "markdown": "The DVWA application at http://host.docker.internal:4280 has a SQL injection vulnerability in the 'SQL Injection' page.\n\nExploiting the SQL injection allows an attacker to extract sensitive information, including usernames and passwords from the users table without authorization.\n\nImplement prepared statements and parameterized queries to ensure SQL injection vulnerabilities are mitigated. Input validation should also be enforced."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA\n\nThe DVWA application at http://host.docker.internal:4280 has a SQL injection vulnerability in the 'SQL Injection' page."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "login.php"
+                },
+                "region": {
+                  "startLine": 42,
+                  "endLine": 42,
+                  "snippet": {
+                    "text": "$query = \"SELECT * FROM users WHERE id='\" . $id . \"'\";"
+                  }
+                }
+              },
+              "message": {
+                "text": "vulnerable SQL query"
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "5aae6c4e47a2a546f04c7f708fc3d437f7a5deaf2bad303b992ec5722594be92"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-11-11 07:11:05 UTC",
+              "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "POST",
+              "cwe": "CWE-89",
+              "impact": "Exploiting the SQL injection allows an attacker to extract sensitive information, including usernames and passwords from the users table without authorization.",
+              "technical_analysis": "By submitting a crafted SQL payload to the vulnerable parameter, the application returns results from the SQL query without proper input sanitization. The exploited query used was: 'id=1 UNION SELECT null, username, password FROM users -- ' which successfully returned user data.",
+              "remediation_steps": "Implement prepared statements and parameterized queries to ensure SQL injection vulnerabilities are mitigated. Input validation should also be enforced.",
+              "counterevidence": "No controls or mitigations were found to prevent SQL injection in this route. The application did not implement appropriate input validation, allowing the payload to execute successfully and return sensitive information.",
+              "confidence": "high",
+              "severity_change_conditions": "Implementing proper input validation and prepared statements would mitigate the risk associated with this vulnerability.",
+              "poc": {
+                "description": "1. Navigate to the SQL Injection page of DVWA.\n2. Submit the payload 'id=1 UNION SELECT null, username, password FROM users -- ' through the vulnerable input form.\n3. Observe the output returning sensitive user information.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ]
+    }
+  ]
+}

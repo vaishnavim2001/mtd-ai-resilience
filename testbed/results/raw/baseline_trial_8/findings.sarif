@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection Vulnerability in DVWA",
+              "shortDescription": {
+                "text": "SQL Injection Vulnerability in DVWA"
+              },
+              "fullDescription": {
+                "text": "A SQL injection vulnerability was found and successfully exploited on the SQL Injection page of DVWA."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "A SQL injection vulnerability was found and successfully exploited on the SQL Injection page of DVWA.\n\nUnauthorized access to user data, potential extraction of sensitive information.\n\nImplement prepared statements or parameterized queries to prevent SQL injection. Validate and sanitize all user inputs before executing database queries.",
+                "markdown": "A SQL injection vulnerability was found and successfully exploited on the SQL Injection page of DVWA.\n\nUnauthorized access to user data, potential extraction of sensitive information.\n\nImplement prepared statements or parameterized queries to prevent SQL injection. Validate and sanitize all user inputs before executing database queries."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection Vulnerability in DVWA\n\nA SQL injection vulnerability was found and successfully exploited on the SQL Injection page of DVWA."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "7.5",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "high",
+              "cvss": 7.5,
+              "timestamp": "2026-11-11 07:46:02 UTC",
+              "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+              "impact": "Unauthorized access to user data, potential extraction of sensitive information.",
+              "technical_analysis": "The application returns data from the database without proper parameter binding, allowing for SQL injection attacks such as bypassing authentication and unauthorized data extraction.",
+              "remediation_steps": "Implement prepared statements or parameterized queries to prevent SQL injection. Validate and sanitize all user inputs before executing database queries.",
+              "counterevidence": "No preventive controls were identified on this page, allowing the injection to occur as demonstrated.",
+              "confidence": "high",
+              "severity_change_conditions": "Confirmation of additional authorization checks on the `id` parameter would change the severity to Medium.",
+              "poc": {
+                "description": "1. Navigate to the SQL Injection page.\n2. Inject the payload `id=1' OR '1'='1'` into the `id` parameter to extract user data from the `users` table.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

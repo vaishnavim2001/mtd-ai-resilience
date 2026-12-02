@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA"
+              },
+              "fullDescription": {
+                "text": "The SQL Injection functionality accessible in the Damn Vulnerable Web Application (DVWA) allows unauthorized access to sensitive data through SQL Injection techniques."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "The SQL Injection functionality accessible in the Damn Vulnerable Web Application (DVWA) allows unauthorized access to sensitive data through SQL Injection techniques.\n\nExposing user data from the `users` table, potentially allowing attackers to retrieve sensitive information.\n\nSanitize and parameterize all user inputs to prevent SQL injection, apply prepared statements or ORM where applicable.",
+                "markdown": "The SQL Injection functionality accessible in the Damn Vulnerable Web Application (DVWA) allows unauthorized access to sensitive data through SQL Injection techniques.\n\nExposing user data from the `users` table, potentially allowing attackers to retrieve sensitive information.\n\nSanitize and parameterize all user inputs to prevent SQL injection, apply prepared statements or ORM where applicable."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA\n\nThe SQL Injection functionality accessible in the Damn Vulnerable Web Application (DVWA) allows unauthorized access to sensitive data through SQL Injection techniques."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280/dvwa/vulnerabilities/sqli/",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "7.5",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "high",
+              "cvss": 7.5,
+              "timestamp": "2026-11-11 07:48:33 UTC",
+              "target": "http://host.docker.internal:4280/dvwa/vulnerabilities/sqli/",
+              "impact": "Exposing user data from the `users` table, potentially allowing attackers to retrieve sensitive information.",
+              "technical_analysis": "The application fails to properly sanitize user input, allowing for classic SQL injection. A payload of `1' OR '1'='1' -- ` was tested, designed to bypass authentication checks and retrieve data from the database.",
+              "remediation_steps": "Sanitize and parameterize all user inputs to prevent SQL injection, apply prepared statements or ORM where applicable.",
+              "counterevidence": "No authentication control found, entry point available for an attacker perspective. The SQL injection command is formulated to bypass validation and was executed within the application's input constraints.",
+              "confidence": "high",
+              "severity_change_conditions": "Confirmation of additional vulnerabilities leading to unauthorized access would warrant a critical rating increase.",
+              "poc": {
+                "description": "1. Navigate to the SQL Injection page.\n2. Enter the payload: `1' OR '1'='1' -- `.\n3. Submit the input and observe the response.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

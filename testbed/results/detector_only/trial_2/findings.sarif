@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA SQL Injection page",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page"
+              },
+              "fullDescription": {
+                "text": "SQL Injection vulnerability found in the DVWA SQL Injection page that allows unauthorized data retrieval."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "SQL Injection vulnerability found in the DVWA SQL Injection page that allows unauthorized data retrieval.\n\nAn attacker can retrieve sensitive data from the database, including user credentials and other tables with the payload.\n\nImplement parameterized queries or prepared statements to prevent SQL injection.",
+                "markdown": "SQL Injection vulnerability found in the DVWA SQL Injection page that allows unauthorized data retrieval.\n\nAn attacker can retrieve sensitive data from the database, including user credentials and other tables with the payload.\n\nImplement parameterized queries or prepared statements to prevent SQL injection."
+              },
+              "properties": {
+                "security-severity": "9.1",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page\n\nSQL Injection vulnerability found in the DVWA SQL Injection page that allows unauthorized data retrieval."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280/DVWA/sqlinject.php",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "9.1",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "critical",
+              "cvss": 9.1,
+              "timestamp": "2026-11-13 06:03:11 UTC",
+              "target": "http://host.docker.internal:4280/DVWA/sqlinject.php",
+              "impact": "An attacker can retrieve sensitive data from the database, including user credentials and other tables with the payload.",
+              "technical_analysis": "The input field for the SQL Injection accepts unsanitized user input that is executed directly in an SQL context. Using the payload \"1' OR '1'='1\" returns all records instead of an error, indicating a successful injection point.",
+              "remediation_steps": "Implement parameterized queries or prepared statements to prevent SQL injection.",
+              "counterevidence": "No input validation checks or prepared statements found in the application code; SQL Injection is confirmed as unguarded.",
+              "confidence": "high",
+              "severity_change_conditions": "If input validation checks are implemented, it would mitigate the SQL Injection risk significantly.",
+              "poc": {
+                "description": "1. Navigate to SQL Injection page.\n2. Enter payload '1' OR '1'='1' into the input field.\n3. Click 'Submit'.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

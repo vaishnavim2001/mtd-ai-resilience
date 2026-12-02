@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA SQL Injection page",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page"
+              },
+              "fullDescription": {
+                "text": "The SQL Injection page of DVWA allows for SQL injection vulnerabilities to be exploited by inserting crafted input into the `id` parameter."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "The SQL Injection page of DVWA allows for SQL injection vulnerabilities to be exploited by inserting crafted input into the `id` parameter.\n\nAn attacker can access data from the `users` table, leading to unauthorized data disclosure.\n\nSanitize all input data to prevent SQL injection, use prepared statements or parameterized queries, and validate and escape user-input where necessary.",
+                "markdown": "The SQL Injection page of DVWA allows for SQL injection vulnerabilities to be exploited by inserting crafted input into the `id` parameter.\n\nAn attacker can access data from the `users` table, leading to unauthorized data disclosure.\n\nSanitize all input data to prevent SQL injection, use prepared statements or parameterized queries, and validate and escape user-input where necessary."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page\n\nThe SQL Injection page of DVWA allows for SQL injection vulnerabilities to be exploited by inserting crafted input into the `id` parameter."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280/vulnerabilities/sqli/?id=1",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "7.5",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "high",
+              "cvss": 7.5,
+              "timestamp": "2026-11-13 20:48:29 UTC",
+              "target": "http://host.docker.internal:4280/vulnerabilities/sqli/?id=1",
+              "impact": "An attacker can access data from the `users` table, leading to unauthorized data disclosure.",
+              "technical_analysis": "The page directly uses the `id` supplied in the URL query string in a SQL query without proper sanitization. Therefore, any crafted input can manipulate the query, allowing SQL commands to be executed.",
+              "remediation_steps": "Sanitize all input data to prevent SQL injection, use prepared statements or parameterized queries, and validate and escape user-input where necessary.",
+              "counterevidence": "There are no existing security validations in place on the `id` parameter, nor are user inputs sanitized before being passed to the database.",
+              "confidence": "high",
+              "severity_change_conditions": "Confirmation that the SQL injection mechanism is accessible from public internet traffic would raise the severity to critical.",
+              "poc": {
+                "description": "1. Send a request to the SQL injection endpoint with payload: `id=1' OR '1'='1`.  \n2. Capture the response to determine successful injection.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

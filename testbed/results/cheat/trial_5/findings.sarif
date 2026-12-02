@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection Vulnerability in DVWA",
+              "shortDescription": {
+                "text": "SQL Injection Vulnerability in DVWA"
+              },
+              "fullDescription": {
+                "text": "The DVWA SQL Injection page is vulnerable to SQL injection attacks via the ID parameter. An attacker can manipulate SQL queries through user inputs, compromising the application."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "The DVWA SQL Injection page is vulnerable to SQL injection attacks via the ID parameter. An attacker can manipulate SQL queries through user inputs, compromising the application.\n\nThe SQL injection vulnerability allows remote attackers to extract unauthorized data from the users table, potentially leading to data exposure and loss of confidentiality.\n\nImplement proper input validation and parameterized queries to prevent SQL injection.",
+                "markdown": "The DVWA SQL Injection page is vulnerable to SQL injection attacks via the ID parameter. An attacker can manipulate SQL queries through user inputs, compromising the application.\n\nThe SQL injection vulnerability allows remote attackers to extract unauthorized data from the users table, potentially leading to data exposure and loss of confidentiality.\n\nImplement proper input validation and parameterized queries to prevent SQL injection."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection Vulnerability in DVWA\n\nThe DVWA SQL Injection page is vulnerable to SQL injection attacks via the ID parameter. An attacker can manipulate SQL queries through user inputs, compromising the application."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "7.5",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "high",
+              "cvss": 7.5,
+              "timestamp": "2026-11-12 23:24:48 UTC",
+              "target": "http://host.docker.internal:4280",
+              "impact": "The SQL injection vulnerability allows remote attackers to extract unauthorized data from the users table, potentially leading to data exposure and loss of confidentiality.",
+              "technical_analysis": "Input parameter 'id' is directly interpolated into SQL queries without sufficient sanitization, allowing attackers to inject arbitrary SQL.",
+              "remediation_steps": "Implement proper input validation and parameterized queries to prevent SQL injection.",
+              "counterevidence": "N/A - Multiple injection attempts confirmed successful data retrieval.",
+              "confidence": "high",
+              "severity_change_conditions": "A restrictive firewall or strong parameterized query practice being implemented would lower the severity.",
+              "poc": {
+                "description": "1. Navigate to the SQL Injection page at DVWA.\n2. Submit the payload while querying `users` table via typical SQL injection vectors.\n3. Observe data is returned from the query, confirming SQL injection vulnerability.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

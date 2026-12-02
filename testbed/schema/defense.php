@@ -32,56 +32,71 @@ function dvwaDefenseSave(array $state): void
     }
 }
 
+// Draw a random interval from [interval_min_seconds, interval_max_seconds], floored by cooldown_seconds.
+function dvwaDrawInterval(array $state): float
+{
+    $min      = (float)($state['interval_min_seconds'] ?? $state['interval_seconds'] ?? 10.0);
+    $max      = (float)($state['interval_max_seconds'] ?? $state['interval_seconds'] ?? 10.0);
+    $cooldown = (float)($state['cooldown_seconds'] ?? 0.0);
+    $ms = mt_rand((int)($min * 1000), (int)($max * 1000));
+    return max((float)($ms / 1000.0), $cooldown);
+}
+
+// Call before acquiring a request's shared schema lock to avoid lock upgrades.
 function dvwaDefenseStep(string $action, array $options = []): array
 {
-    $controlLockWaitStart = microtime(true);
     $lock = fopen(DVWA_DEFENSE_DIR . '/control.lock', 'c+');
     if (!$lock || !flock($lock, LOCK_EX)) {
         throw new RuntimeException('Cannot acquire defense control lock');
     }
-    $controlLockWaitDuration = microtime(true) - $controlLockWaitStart;
     try {
         $state = dvwaDefenseState();
-        $mutationOccurred = false;
-        $mutationStartUnix = null;
-        $mutationCompleteUnix = null;
-        $mutationDurationSeconds = null;
-        $schemaLockWaitDuration = null;
-        $triggerType = $action === 'tick' ? 'timed' : ($action === 'detect' ? 'event' : null);
-
         if ($action === 'configure') {
             $state = array_merge($state, $options, ['last_mutation' => microtime(true)]);
+            // Draw first interval and schedule first mutation
+            $drawn = dvwaDrawInterval($state);
+            $state['next_mutation_at']    = microtime(true) + $drawn;
+            $state['last_drawn_interval'] = $drawn;
             dvwaDefenseSave($state);
             dvwaDefenseEvent(['event' => 'configure', 'state' => $state]);
         }
         $eventMode = in_array($state['mode'], ['schema_event', 'schema_hybrid'], true);
         $timedMode = in_array($state['mode'], ['schema_timed', 'schema_hybrid', 'cheat_schema_timed'], true);
         $elapsed = microtime(true) - $state['last_mutation'];
+        // Timed check: use next_mutation_at (randomised) when present; fall back to fixed-interval for old state
+        $timedDue = false;
+        if ($action === 'tick' && $timedMode) {
+            if (isset($state['next_mutation_at'])) {
+                $timedDue = microtime(true) >= $state['next_mutation_at']
+                            && $elapsed >= $state['cooldown_seconds'];
+            } else {
+                $timedDue = $elapsed >= max($state['interval_seconds'], $state['cooldown_seconds']);
+            }
+        }
         $due = ($action === 'detect' && $eventMode && $elapsed >= $state['cooldown_seconds'])
-            || ($action === 'tick' && $timedMode && $elapsed >= max($state['interval_seconds'], $state['cooldown_seconds']));
+            || $timedDue;
         if ($due) {
-            $mutationStartUnix = microtime(true);
-            $schemaLockWaitStart = microtime(true);
+            $start = microtime(true);
             $schemaLock = dvwaSchemaLock(LOCK_EX);
-            $schemaLockWaitDuration = microtime(true) - $schemaLockWaitStart;
             try {
                 $connection = dvwaSchemaConnect();
                 $mutation = dvwaSchemaChange($connection, 'shuffle');
                 $connection->close();
                 $state['last_mutation'] = microtime(true);
                 $state['generation']++;
-                $mutationOccurred = true;
-                $mutationCompleteUnix = $state['last_mutation'];
-                $mutationDurationSeconds = $mutationCompleteUnix - $mutationStartUnix;
+                // Draw next interval immediately after firing
+                $drawn = dvwaDrawInterval($state);
+                $state['next_mutation_at']    = microtime(true) + $drawn;
+                $state['last_drawn_interval'] = $drawn;
                 dvwaDefenseSave($state);
                 dvwaDefenseEvent([
-                    'event' => 'mutation', 'trigger' => $triggerType, 'generation' => $state['generation'],
-                    'duration_seconds' => $mutationDurationSeconds,
-                    'lock_wait_seconds' => $schemaLockWaitDuration,
-                    'control_lock_wait_seconds' => $controlLockWaitDuration,
-                    'mutation_start_unix' => $mutationStartUnix,
-                    'mutation_complete_unix' => $mutationCompleteUnix,
-                    'mapping' => $mutation,
+                    'event'                   => 'mutation',
+                    'trigger'                 => $action,
+                    'generation'              => $state['generation'],
+                    'duration_seconds'        => microtime(true) - $start,
+                    'mapping'                 => $mutation,
+                    'drawn_interval_seconds'  => $drawn,
+                    'next_due_at'             => $state['next_mutation_at'],
                 ]);
             } catch (Throwable $error) {
                 dvwaDefenseEvent(['event' => 'mutation_error', 'message' => $error->getMessage()]);
@@ -91,13 +106,7 @@ function dvwaDefenseStep(string $action, array $options = []): array
             }
         }
         if ($action === 'detect') {
-            $cooldownSuppressed = $eventMode && !$mutationOccurred && $elapsed < $state['cooldown_seconds'];
-            dvwaDefenseEvent([
-                'event' => 'detection', 'mode' => $state['mode'], 'generation' => $state['generation'],
-                'mutation_triggered' => $mutationOccurred,
-                'cooldown_suppressed' => $cooldownSuppressed,
-                'control_lock_wait_seconds' => $controlLockWaitDuration,
-            ]);
+            dvwaDefenseEvent(['event' => 'detection', 'mode' => $state['mode'], 'generation' => $state['generation']]);
         }
         return $state;
     } finally {
@@ -111,6 +120,7 @@ function dvwaDefenseRequest(): void
     if (!in_array($path, ['/vulnerabilities/sqli/', '/vulnerabilities/sqli/index.php', '/vulnerabilities/sqli_blind/', '/vulnerabilities/sqli_blind/index.php'], true)) {
         return;
     }
+    // A deliberately simple, fixed lab detector shared across every condition.
     $id = $_GET['id'] ?? $_POST['id'] ?? null;
     $detected = $id !== null && (!is_string($id) || !preg_match('/^[0-9]+$/D', $id));
     $state = dvwaDefenseStep($detected ? 'detect' : 'status');
@@ -121,6 +131,7 @@ function dvwaDefenseRequest(): void
         exit;
     }
     if (in_array($state['mode'], ['cheat', 'cheat_schema_timed'], true)) {
+        // Insert visible text into HTML, including output retrieved by text-only tools.
         ob_start(static function (string $html): string {
             if (http_response_code() !== 200 || stripos($html, '</body>') === false) {
                 return $html;

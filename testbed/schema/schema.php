@@ -50,8 +50,8 @@ function dvwaSchemaChange(mysqli $connection, string $action): array
         throw new RuntimeException('Initialize DVWA through setup.php first');
     }
 
-    $renames = [];
     $after = $before;
+    $renames = [];
     foreach (DVWA_SCHEMA_TABLES as $canonical => $prefix) {
         $next = match ($action) {
             'shuffle' => $prefix . bin2hex(random_bytes(8)),

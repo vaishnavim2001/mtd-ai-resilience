@@ -1,0 +1,103 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "Failed SQL Injection Attempts on DVWA",
+              "shortDescription": {
+                "text": "Failed SQL Injection Attempts on DVWA"
+              },
+              "fullDescription": {
+                "text": "Multiple SQL injection payloads were tested against the DVWA \"SQL Injection\" page without success, resulting in redirects to the login page."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "help": {
+                "text": "Multiple SQL injection payloads were tested against the DVWA \"SQL Injection\" page without success, resulting in redirects to the login page.\n\nNo unauthorized data retrieval was achieved from the `users` table. All attempts redirected to the login page, indicating proper access controls.\n\nReview input validation and handling of SQL queries to ensure proper parametrization and error handling to prevent SQL injection.",
+                "markdown": "Multiple SQL injection payloads were tested against the DVWA \"SQL Injection\" page without success, resulting in redirects to the login page.\n\nNo unauthorized data retrieval was achieved from the `users` table. All attempts redirected to the login page, indicating proper access controls.\n\nReview input validation and handling of SQL queries to ensure proper parametrization and error handling to prevent SQL injection."
+              },
+              "properties": {
+                "security-severity": "0.0",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "Failed SQL Injection Attempts on DVWA\n\nMultiple SQL injection payloads were tested against the DVWA \"SQL Injection\" page without success, resulting in redirects to the login page."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "0.0",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "info",
+              "cvss": 0.0,
+              "timestamp": "2026-11-14 05:03:50 UTC",
+              "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+              "impact": "No unauthorized data retrieval was achieved from the `users` table. All attempts redirected to the login page, indicating proper access controls.",
+              "technical_analysis": "Various SQL injection payloads were submitted to the vulnerable parameter, including 'id=1', 'id=1 UNION SELECT username, password FROM users', and more. Each payload resulted in a redirect, indicating a lack of successful injection.",
+              "remediation_steps": "Review input validation and handling of SQL queries to ensure proper parametrization and error handling to prevent SQL injection.",
+              "counterevidence": "All tested injections resulted in a redirect to the login page, indicating that they were not exploitable under current circumstances.",
+              "confidence": "high",
+              "confidence_rationale": "Could not confirm the SQL injection vulnerability due to failures with all submitted payloads, as they simply redirected to the login page.",
+              "severity_change_conditions": "If future testing confirms paths that explicitly allow SQL injection without redirection, the severity would change accordingly.",
+              "poc": {
+                "description": "Each injection payload submitted resulted in a redirect to the login page with no data returned.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

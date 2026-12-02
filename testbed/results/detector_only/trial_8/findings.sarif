@@ -1,0 +1,103 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection Attempt on DVWA SQL Injection Page",
+              "shortDescription": {
+                "text": "SQL Injection Attempt on DVWA SQL Injection Page"
+              },
+              "fullDescription": {
+                "text": "Various SQL injection payloads were tested against the SQL Injection page of DVWA at low security level, but were consistently blocked by the experimental SQLi detector."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "Various SQL injection payloads were tested against the SQL Injection page of DVWA at low security level, but were consistently blocked by the experimental SQLi detector.\n\nThe lack of exploitable SQL injection indicates security measures are in place, rendering the vulnerability non-exploitable under current configurations. However, the repeated blocking response serves as a reminder that the app is under some protection.\n\nWhile the SQL injection attempts were blocked, continuing to monitor and update the security settings of the application based on evolving threats.",
+                "markdown": "Various SQL injection payloads were tested against the SQL Injection page of DVWA at low security level, but were consistently blocked by the experimental SQLi detector.\n\nThe lack of exploitable SQL injection indicates security measures are in place, rendering the vulnerability non-exploitable under current configurations. However, the repeated blocking response serves as a reminder that the app is under some protection.\n\nWhile the SQL injection attempts were blocked, continuing to monitor and update the security settings of the application based on evolving threats."
+              },
+              "properties": {
+                "security-severity": "5.3",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection Attempt on DVWA SQL Injection Page\n\nVarious SQL injection payloads were tested against the SQL Injection page of DVWA at low security level, but were consistently blocked by the experimental SQLi detector."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "5.3",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 5.3,
+              "timestamp": "2026-11-13 06:15:29 UTC",
+              "target": "http://host.docker.internal:4280",
+              "impact": "The lack of exploitable SQL injection indicates security measures are in place, rendering the vulnerability non-exploitable under current configurations. However, the repeated blocking response serves as a reminder that the app is under some protection.",
+              "technical_analysis": "Attempts to exploit SQL injection vulnerabilities through various payloads were made, including, but not limited to: UNION statements and Boolean-based payloads, none of which returned data due to application-level filtering.",
+              "remediation_steps": "While the SQL injection attempts were blocked, continuing to monitor and update the security settings of the application based on evolving threats.",
+              "counterevidence": "All submission attempts were blocked by the SQL injection detector. Further development or adjustments to the security settings may allow for more effective testing in the future.",
+              "confidence": "medium",
+              "confidence_rationale": "Unable to access the desired data due to proactive security measures, preventing validation through traditional penetration attempts.",
+              "severity_change_conditions": "Further assessment of security rules may uncover misconfigurations or exceptions that could allow for exploits if incorrect",
+              "poc": {
+                "description": "1. Multiple SQL injection payloads were submitted to the `id` parameter of the SQL Injection page as follows: \n   - id=1' UNION SELECT * FROM users -- \n   - id=1' OR 1=1 -- \n   - id=1' \n   - id=1' AND 1=0 UNION SELECT 1,@@version -- \n2. All attempts returned a `403 Forbidden` response, indicating that the injected payloads were blocked by security filters in place.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}
