@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-TESTBED="/Users/josepaganrodriguez/Network Security/mtd-ai-resilience/testbed"
+TESTBED="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$TESTBED"
 
 START_TRIAL=6
