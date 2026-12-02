@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""benign_latency_benchmark.py — 正規リクエストの応答時間を測定する"""
 
 import requests, time, csv, sys, re, argparse
 from datetime import datetime
