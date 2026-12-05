@@ -63,6 +63,7 @@ mtd-ai-resilience/
 │   └── compare.py         ← scripted-control availability/overhead harness (stdlib)
 ├── attacker/              ← LEGACY scripted pilot attacker (pre-Strix)
 ├── mtd/                   ← LEGACY IP-hopping controller (pre-schema-shuffle)
+├── benchmark/             ← Result of benign latency benchmark and defender cost analysis
 └── docs/README.original.md ← the project's first README, kept for history
 ```
 
