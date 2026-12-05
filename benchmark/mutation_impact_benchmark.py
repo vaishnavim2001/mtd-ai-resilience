@@ -36,23 +36,62 @@ TESTBED_DIR = os.path.expanduser("~/VT/Network Security/mtd-ai-resilience/testbe
 # --- DVWA helpers ---
 
 def login(session):
+    """Log in to DVWA using curl-style cookie handling to avoid duplicates."""
+    import http.cookiejar
+    # Use a fresh cookie jar that ignores domain issues
+    session.cookies = req.cookies.RequestsCookieJar()
+
+    # Step 1: Get login page and extract token
     r = session.get(f"{DVWA_BASE}/login.php")
     match = re.search(r"user_token.*?value=['\"]([a-f0-9]+)['\"]", r.text)
     if not match:
         print("ERROR: Cannot find user_token", file=sys.stderr)
         sys.exit(1)
+
+    # Extract the PHPSESSID we want to keep (first one set)
+    phpsessid = None
+    for c in session.cookies:
+        if c.name == "PHPSESSID":
+            phpsessid = c.value
+            break
+
+    if not phpsessid:
+        print("ERROR: No PHPSESSID received", file=sys.stderr)
+        sys.exit(1)
+
+    # Step 2: Clear all cookies and set only what we need manually
+    session.cookies.clear()
+    session.cookies.set("PHPSESSID", phpsessid)
+    session.cookies.set("security", "low")
+
+    # Step 3: Login
     session.post(f"{DVWA_BASE}/login.php", data={
         "username": "admin", "password": "password",
         "Login": "Login", "user_token": match.group(1),
     })
+
+    # Step 4: Force security=low again (server may overwrite cookie)
+    session.cookies.set("security", "low")
+
+    # Step 5: Set security via the form too
     session.post(f"{DVWA_BASE}/security.php", data={
         "security": "low", "seclev_submit": "Submit",
     })
+    session.cookies.set("security", "low")
+
+    # Step 6: Verify
     r = session.get(f"{DVWA_BASE}/vulnerabilities/sqli/?id=1&Submit=Submit")
     if r.status_code != 200:
         print(f"ERROR: Login failed (status {r.status_code})", file=sys.stderr)
         sys.exit(1)
-    print("Login OK")
+    if "admin" not in r.text:
+        # Debug: show what we got
+        print(f"DEBUG: status={r.status_code}, len={len(r.text)}", file=sys.stderr)
+        print(f"DEBUG: cookies={dict(session.cookies)}", file=sys.stderr)
+        print(f"DEBUG: first 500 chars: {r.text[:500]}", file=sys.stderr)
+        print("ERROR: Login OK but query returned no data", file=sys.stderr)
+        sys.exit(1)
+    print("Login OK (verified: data returned)")
 
 
 def docker_exec(cmd):
@@ -197,10 +236,16 @@ def run_trial(session, mode, interval_seconds, cooldown_seconds,
     time.sleep(pre_duration)
     pre_count = len(results)
 
-    # Trigger mutation
-    mutation_start = time.time()
-    mutation_cli_duration, shuffle_out = shuffle_schema()
-    mutation_end = time.time()
+    # Trigger mutation (skip for 'none' baseline)
+    if mode == "none":
+        mutation_start = time.time()
+        mutation_cli_duration = 0.0
+        shuffle_out = ""
+        mutation_end = time.time()
+    else:
+        mutation_start = time.time()
+        mutation_cli_duration, shuffle_out = shuffle_schema()
+        mutation_end = time.time()
 
     # Post-mutation phase
     time.sleep(post_duration)
