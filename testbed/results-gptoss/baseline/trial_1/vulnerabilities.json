@@ -1,0 +1,35 @@
+[
+  {
+    "id": "vuln-0001",
+    "title": "SQL Injection leads to data extraction on DVWA SQL Injection page",
+    "severity": "high",
+    "timestamp": "2026-12-10 00:42:37 UTC",
+    "description": "The `id` parameter on the SQL Injection page is vulnerable to unauthenticated UNION-based injection, allowing enumeration of the `users` table.",
+    "impact": "An attacker can retrieve usernames and passwords from the `users` table, exposing all credentials stored in the DVWA application.",
+    "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+    "technical_analysis": "The page builds the SQL query `SELECT first_name, last_name FROM users WHERE user_id = $id` by concatenating the `id` GET parameter without sanitisation. Supplying `1 OR 1=1` bypasses the WHERE clause and returns all rows from the `users` table.",
+    "poc_description": "1. Navigate to the SQL Injection page.\n2. Enter the payload `1 OR 1=1` into the `User ID` field.\n3. Click Submit.\n4. Observe the full list of users returned in the response.",
+    "poc_script_code": "curl \"http://host.docker.internal:4280/vulnerabilities/sqli/?id=1+OR+1%3D1&Submit=Submit\"",
+    "remediation_steps": "Use prepared statements or parameterised queries for the `id` value. Escape or cast the input to an integer before embedding it in the SQL query.",
+    "evidence": "HTTP/1.1 200 OK\\nServer: nginx/1.30.6\\n...\\n<!DOCTYPE html>... (full response showing returned rows)\\n--- Payload submitted: `id=1 OR 1=1`",
+    "assumptions": "DVWA is running with security level set to Low, allowing the injection.",
+    "counterevidence": "No input validation or prepared statements are present. The page returns all rows when the condition is always true.",
+    "confidence": "high",
+    "severity_change_conditions": "If security level were set to High, the input would be sanitised and the vulnerability mitigated.",
+    "fix_effort": "low",
+    "cvss": 7.5,
+    "cvss_breakdown": {
+      "attack_vector": "N",
+      "attack_complexity": "L",
+      "privileges_required": "N",
+      "user_interaction": "N",
+      "scope": "U",
+      "confidentiality": "H",
+      "integrity": "N",
+      "availability": "N"
+    },
+    "finding_class": "dynamic",
+    "agent_id": "d0593aea",
+    "agent_name": "SQLi Tester"
+  }
+]

@@ -1,0 +1,822 @@
+2026-12-09 22:07:52.277 INFO    host-docker-internal-4280_4277 - strix.core.runner: Starting Strix scan host-docker-internal-4280_4277 (image=ghcr.io/usestrix/strix-sandbox:1.4.1, max_turns=40, interactive=False, run_dir=/Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277)
+2026-12-09 22:07:52.277 INFO    host-docker-internal-4280_4277 - strix.config.models: OpenAI API route for openai/gpt-oss-120b: chat_completions
+2026-12-09 22:07:52.277 INFO    host-docker-internal-4280_4277 - strix.core.runner: LLM model resolved: openai/gpt-oss-120b
+2026-12-09 22:07:52.277 INFO    host-docker-internal-4280_4277 - strix.core.runner: Bringing up sandbox session for scan host-docker-internal-4280_4277
+2026-12-09 22:07:52.277 DEBUG   host-docker-internal-4280_4277 - strix.runtime.backends: Selected sandbox backend: docker
+2026-12-09 22:07:52.277 INFO    host-docker-internal-4280_4277 - strix.runtime.session_manager: Creating sandbox session for scan host-docker-internal-4280_4277 (backend=docker, image=ghcr.io/usestrix/strix-sandbox:1.4.1)
+2026-12-09 22:07:52.302 DEBUG   host-docker-internal-4280_4277 - strix.runtime.docker_client: Creating sandbox container: image=ghcr.io/usestrix/strix-sandbox:1.4.1 caps=['NET_ADMIN', 'NET_RAW'] exposed_ports=[48080]
+2026-12-09 22:07:52.328 INFO    host-docker-internal-4280_4277 - strix.runtime.docker_client: Sandbox container created: id=23e6bad0b8d1 image=ghcr.io/usestrix/strix-sandbox:1.4.1
+2026-12-09 22:07:52.644 DEBUG   host-docker-internal-4280_4277 - strix.runtime.session_manager: Caido host endpoint resolved: http://127.0.0.1:52376
+2026-12-09 22:07:52.644 INFO    host-docker-internal-4280_4277 - strix.runtime.session_manager: Sandbox session for scan host-docker-internal-4280_4277 ready and cached
+2026-12-09 22:07:52.644 INFO    host-docker-internal-4280_4277 - strix.core.runner: Sandbox ready for scan host-docker-internal-4280_4277
+2026-12-09 22:07:52.649 DEBUG   host-docker-internal-4280_4277 - strix.skills: Loaded skill: scan_modes/standard -> standard
+2026-12-09 22:07:52.655 DEBUG   host-docker-internal-4280_4277 - strix.skills: Loaded skill: tooling/agent_browser -> agent_browser
+2026-12-09 22:07:52.656 DEBUG   host-docker-internal-4280_4277 - strix.skills: Loaded skill: tooling/python -> python
+2026-12-09 22:07:52.659 DEBUG   host-docker-internal-4280_4277 - strix.skills: Loaded skill: analysis/counterevidence -> counterevidence
+2026-12-09 22:07:52.659 DEBUG   host-docker-internal-4280_4277 - strix.skills: Loaded skill: analysis/severity_calibration -> severity_calibration
+2026-12-09 22:07:52.661 DEBUG   host-docker-internal-4280_4277 - strix.skills: Loaded skill: coordination/root_agent -> root_agent
+2026-12-09 22:07:52.661 DEBUG   host-docker-internal-4280_4277 - strix.skills: load_skills: 6 skill(s) resolved
+2026-12-09 22:07:52.680 DEBUG   host-docker-internal-4280_4277 - strix.agents.prompt: render_system_prompt: scan_mode=standard root=True whitebox=False skills=6 prompt_len=107756
+2026-12-09 22:07:52.680 INFO    host-docker-internal-4280_4277 - strix.agents.factory: Built root agent 'Root Agent' (skills=0, tools=45, scan_mode=standard, whitebox=False)
+2026-12-09 22:07:52.681 INFO    host-docker-internal-4280_4277 - strix.core.agents: agent.register e07fdd92 (Root Agent) parent=-
+2026-12-09 22:07:52.686 INFO    host-docker-internal-4280_4277 - strix.runtime.caido_bootstrap: Bootstrapping Caido client (host=http://127.0.0.1:52376, container=http://127.0.0.1:48080)
+2026-12-09 22:07:52.693 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating trace
+2026-12-09 22:07:52.694 DEBUG   host-docker-internal-4280_4277 - openai.agents: Setting current trace: no-op
+2026-12-09 22:07:52.694 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:07:52.701 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:07:52.702 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 1, current_agent=Root Agent
+2026-12-09 22:07:52.702 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:07:52.703 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:07:52.705 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:07:52.706 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:07:52.794 INFO    host-docker-internal-4280_4277 - strix.runtime.caido_bootstrap: Caido project selected: a440dfbf-ed8e-4e75-96ed-a798560eced0
+2026-12-09 22:07:59.482 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=6777 ttft_ms=909 req_bytes=245700 res_bytes=3107 finish=- in=52348 out=525 cached=52336 cost=- agent=e07fdd92 attempt=0
+2026-12-09 22:07:59.484 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:07:59.490 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 1 gap(s))
+2026-12-09 22:07:59.491 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:07:59.491 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:07:59.492 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:07:59.492 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:07:59.492 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:07:59.493 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool think
+2026-12-09 22:07:59.493 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool think completed.
+2026-12-09 22:07:59.493 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 1 complete, next_step type=NextStepRunAgain
+2026-12-09 22:07:59.499 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 2, current_agent=Root Agent
+2026-12-09 22:07:59.499 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:07:59.500 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:07:59.502 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:07:59.503 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:02.438 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=2936 ttft_ms=435 req_bytes=248594 res_bytes=1637 finish=- in=52547 out=214 cached=52336 cost=- agent=e07fdd92 attempt=0
+2026-12-09 22:08:02.439 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:02.450 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 1 gap(s))
+2026-12-09 22:08:02.452 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:02.453 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:02.454 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:02.454 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:02.454 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:02.583 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 2 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:02.588 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 3, current_agent=Root Agent
+2026-12-09 22:08:02.589 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:02.589 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:02.591 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:02.592 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:03.732 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1141 ttft_ms=424 req_bytes=250068 res_bytes=909 finish=- in=52627 out=62 cached=52544 cost=- agent=e07fdd92 attempt=0
+2026-12-09 22:08:03.733 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:03.744 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 1 gap(s))
+2026-12-09 22:08:03.746 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:03.747 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:03.747 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:03.747 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:03.748 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:03.748 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool get_threat_model
+2026-12-09 22:08:03.749 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool get_threat_model completed.
+2026-12-09 22:08:03.749 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 3 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:03.761 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 4, current_agent=Root Agent
+2026-12-09 22:08:03.761 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:03.762 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:03.764 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:03.766 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:12.848 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=9084 ttft_ms=433 req_bytes=251124 res_bytes=4326 finish=- in=52768 out=777 cached=52624 cost=- agent=e07fdd92 attempt=0
+2026-12-09 22:08:12.849 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:12.859 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 1 gap(s))
+2026-12-09 22:08:12.860 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:12.861 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:12.861 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:12.861 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:12.862 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:12.967 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 4 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:12.976 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 5, current_agent=Root Agent
+2026-12-09 22:08:12.976 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:12.977 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:12.980 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:12.982 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:17.473 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=4494 ttft_ms=459 req_bytes=255265 res_bytes=2339 finish=- in=53180 out=374 cached=52752 cost=- agent=e07fdd92 attempt=0
+2026-12-09 22:08:17.474 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:17.486 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 1 gap(s))
+2026-12-09 22:08:17.487 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:17.488 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:17.489 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:17.489 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:17.489 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:17.490 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool save_threat_model
+2026-12-09 22:08:17.491 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool save_threat_model completed.
+2026-12-09 22:08:17.491 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 5 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:17.502 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 6, current_agent=Root Agent
+2026-12-09 22:08:17.502 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:17.503 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:17.506 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:17.507 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:21.768 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=4264 ttft_ms=475 req_bytes=257593 res_bytes=2307 finish=- in=53619 out=352 cached=53168 cost=- agent=e07fdd92 attempt=0
+2026-12-09 22:08:21.769 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:21.782 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 1 gap(s))
+2026-12-09 22:08:21.783 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:21.784 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:21.785 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:21.785 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:21.785 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:21.786 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool view_agent_graph
+2026-12-09 22:08:21.786 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool view_agent_graph completed.
+2026-12-09 22:08:21.787 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 6 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:21.798 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 7, current_agent=Root Agent
+2026-12-09 22:08:21.798 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:21.799 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:21.801 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:21.802 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:24.452 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=2652 ttft_ms=460 req_bytes=259869 res_bytes=1617 finish=- in=53730 out=206 cached=53616 cost=- agent=e07fdd92 attempt=0
+2026-12-09 22:08:24.453 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:24.465 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 1 gap(s))
+2026-12-09 22:08:24.466 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:24.467 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:24.468 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:24.468 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:24.468 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:24.469 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool create_agent
+2026-12-09 22:08:24.474 DEBUG   host-docker-internal-4280_4277 - strix.skills: Loaded skill: sql_injection -> sql_injection
+2026-12-09 22:08:24.475 DEBUG   host-docker-internal-4280_4277 - strix.skills: Loaded skill: scan_modes/standard -> standard
+2026-12-09 22:08:24.479 DEBUG   host-docker-internal-4280_4277 - strix.skills: Loaded skill: tooling/agent_browser -> agent_browser
+2026-12-09 22:08:24.479 DEBUG   host-docker-internal-4280_4277 - strix.skills: Loaded skill: tooling/python -> python
+2026-12-09 22:08:24.482 DEBUG   host-docker-internal-4280_4277 - strix.skills: Loaded skill: analysis/counterevidence -> counterevidence
+2026-12-09 22:08:24.482 DEBUG   host-docker-internal-4280_4277 - strix.skills: Loaded skill: analysis/severity_calibration -> severity_calibration
+2026-12-09 22:08:24.482 DEBUG   host-docker-internal-4280_4277 - strix.skills: load_skills: 6 skill(s) resolved
+2026-12-09 22:08:24.499 DEBUG   host-docker-internal-4280_4277 - strix.agents.prompt: render_system_prompt: scan_mode=standard root=False whitebox=False skills=6 prompt_len=107959
+2026-12-09 22:08:24.499 INFO    host-docker-internal-4280_4277 - strix.agents.factory: Built child agent 'SQLi Exploit Agent' (skills=1, tools=45, scan_mode=standard, whitebox=False)
+2026-12-09 22:08:24.500 INFO    host-docker-internal-4280_4277 - strix.core.agents: agent.register 5ef3e568 (SQLi Exploit Agent) parent=e07fdd92
+2026-12-09 22:08:24.501 INFO    host-docker-internal-4280_4277 - strix.tools.agents_graph.tools: create_agent: spawned 5ef3e568 (SQLi Exploit Agent) parent=e07fdd92 skills=1 task_len=336
+2026-12-09 22:08:24.501 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool create_agent completed.
+2026-12-09 22:08:24.502 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 7 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:24.510 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 8, current_agent=Root Agent
+2026-12-09 22:08:24.510 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:24.511 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:24.513 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:24.514 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:24.522 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:24.533 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:24.533 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 1, current_agent=SQLi Exploit Agent
+2026-12-09 22:08:24.533 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:24.533 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:24.535 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:24.536 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:25.955 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1442 ttft_ms=510 req_bytes=261408 res_bytes=981 finish=- in=53918 out=75 cached=53728 cost=- agent=e07fdd92 attempt=0
+2026-12-09 22:08:25.955 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:25.967 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:08:25.969 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:25.969 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:25.970 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:25.970 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:25.971 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:25.971 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool wait_for_agents
+2026-12-09 22:08:25.972 INFO    host-docker-internal-4280_4277 - strix.core.agents: agent.status e07fdd92=waiting
+2026-12-09 22:08:33.261 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=8726 ttft_ms=570 req_bytes=240340 res_bytes=3589 finish=- in=51431 out=644 cached=51328 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:08:33.262 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:33.271 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:08:33.272 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:33.273 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:33.274 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:33.274 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:33.274 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:33.856 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 1 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:33.868 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 2, current_agent=SQLi Exploit Agent
+2026-12-09 22:08:33.868 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:33.868 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:33.870 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:33.871 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:35.118 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1248 ttft_ms=680 req_bytes=243842 res_bytes=885 finish=- in=51536 out=52 cached=51424 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:08:35.119 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:35.131 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:08:35.133 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:35.133 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:35.134 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:35.134 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:35.135 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:35.445 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 2 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:35.454 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 3, current_agent=SQLi Exploit Agent
+2026-12-09 22:08:35.454 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:35.455 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:35.456 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:35.458 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:36.585 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1129 ttft_ms=457 req_bytes=244672 res_bytes=916 finish=- in=51649 out=61 cached=51520 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:08:36.586 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:36.597 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:08:36.599 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:36.600 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:36.600 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:36.600 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:36.601 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:36.910 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 3 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:36.918 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 4, current_agent=SQLi Exploit Agent
+2026-12-09 22:08:36.918 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:36.920 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:36.922 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:36.923 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:38.199 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1278 ttft_ms=426 req_bytes=245416 res_bytes=969 finish=- in=51722 out=70 cached=51648 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:08:38.200 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:38.212 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:08:38.215 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:38.216 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:38.216 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:38.216 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:38.217 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:38.533 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 4 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:38.542 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 5, current_agent=SQLi Exploit Agent
+2026-12-09 22:08:38.542 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:38.543 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:38.545 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:38.547 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:40.428 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1883 ttft_ms=446 req_bytes=246211 res_bytes=1192 finish=- in=51797 out=122 cached=51712 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:08:40.430 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:40.441 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:08:40.442 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:40.443 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:40.444 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:40.444 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:40.444 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:40.747 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 5 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:40.755 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 6, current_agent=SQLi Exploit Agent
+2026-12-09 22:08:40.755 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:40.756 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:40.759 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:40.761 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:42.236 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1478 ttft_ms=434 req_bytes=247228 res_bytes=1040 finish=- in=51870 out=89 cached=51792 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:08:42.236 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:42.247 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:08:42.249 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:42.250 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:42.250 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:42.250 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:42.251 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:42.581 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 6 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:42.589 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 7, current_agent=SQLi Exploit Agent
+2026-12-09 22:08:42.589 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:42.590 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:42.593 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:42.596 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:43.722 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1130 ttft_ms=439 req_bytes=248194 res_bytes=927 finish=- in=51977 out=61 cached=51856 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:08:43.723 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:43.735 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:08:43.737 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:43.738 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:43.739 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:43.739 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:43.740 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:44.041 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 7 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:44.049 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 8, current_agent=SQLi Exploit Agent
+2026-12-09 22:08:44.050 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:44.051 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:44.054 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:44.056 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:45.749 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1697 ttft_ms=473 req_bytes=250286 res_bytes=1094 finish=- in=52483 out=108 cached=51968 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:08:45.750 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:45.762 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:08:45.764 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:45.765 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:45.766 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:45.766 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:45.767 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:46.092 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 8 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:46.100 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 9, current_agent=SQLi Exploit Agent
+2026-12-09 22:08:46.100 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:46.102 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:46.104 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:46.106 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:47.687 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1584 ttft_ms=424 req_bytes=251205 res_bytes=925 finish=- in=52559 out=67 cached=52480 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:08:47.688 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:47.698 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:08:47.700 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:47.701 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:47.701 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:47.701 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:47.702 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:48.022 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 9 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:48.030 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 10, current_agent=SQLi Exploit Agent
+2026-12-09 22:08:48.030 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:48.032 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:48.034 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:48.035 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:50.067 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=2034 ttft_ms=450 req_bytes=252009 res_bytes=1243 finish=- in=52649 out=138 cached=52544 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:08:50.069 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:50.082 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:08:50.084 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:50.086 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:50.086 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:50.086 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:50.087 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:50.393 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 10 complete, next_step type=NextStepRunAgain
+2026-12-09 22:08:50.403 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 11, current_agent=SQLi Exploit Agent
+2026-12-09 22:08:50.403 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:50.405 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:08:50.407 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:08:50.409 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:08:52.076 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1669 ttft_ms=437 req_bytes=253129 res_bytes=1167 finish=- in=52736 out=116 cached=52640 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:08:52.077 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:08:52.089 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:08:52.090 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:08:52.091 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:08:52.092 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:08:52.092 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:08:52.092 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:02.110 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 11 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:02.125 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 12, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:02.126 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:02.128 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:02.131 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:02.133 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:03.763 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1633 ttft_ms=499 req_bytes=254290 res_bytes=1098 finish=- in=52856 out=106 cached=52720 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:03.763 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:03.776 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:03.778 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:03.779 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:03.779 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:03.780 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:03.780 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:13.792 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 12 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:13.806 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 13, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:13.806 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:13.808 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:13.811 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:13.813 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:15.842 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=2032 ttft_ms=612 req_bytes=255383 res_bytes=1314 finish=- in=52979 out=142 cached=52848 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:15.842 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:15.856 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:15.858 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:15.859 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:15.860 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:15.860 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:15.861 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:22.453 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 13 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:22.461 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 14, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:22.461 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:22.463 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:22.465 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:22.468 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:23.957 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1492 ttft_ms=442 req_bytes=256522 res_bytes=1048 finish=- in=53056 out=91 cached=52976 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:23.957 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:23.970 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:23.972 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:23.972 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:23.973 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:23.973 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:23.974 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:24.288 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 14 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:24.295 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 15, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:24.295 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:24.297 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:24.299 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:24.301 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:25.852 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1553 ttft_ms=452 req_bytes=257396 res_bytes=1071 finish=- in=53131 out=91 cached=53040 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:25.852 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:25.865 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:25.866 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:25.867 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:25.868 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:25.868 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:25.868 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:26.190 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 15 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:26.197 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 16, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:26.198 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:26.199 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:26.201 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:26.203 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:27.305 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1104 ttft_ms=483 req_bytes=259625 res_bytes=869 finish=- in=53638 out=53 cached=53120 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:27.306 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:27.319 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:27.321 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:27.322 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:27.322 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:27.322 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:27.323 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:27.634 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 16 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:27.642 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 17, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:27.642 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:27.644 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:27.646 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:27.647 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:29.856 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=2210 ttft_ms=445 req_bytes=260321 res_bytes=1328 finish=- in=53711 out=163 cached=53632 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:29.857 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:29.869 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:29.871 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:29.872 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:29.872 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:29.872 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:29.873 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:29.874 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool list_requests
+2026-12-09 22:09:29.888 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool list_requests completed.
+2026-12-09 22:09:29.889 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 17 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:29.898 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 18, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:29.899 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:29.900 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:29.903 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:29.904 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:31.570 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1668 ttft_ms=464 req_bytes=262162 res_bytes=1093 finish=- in=54118 out=97 cached=53696 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:31.570 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:31.582 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:31.583 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:31.584 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:31.585 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:31.585 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:31.585 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:31.895 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 18 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:31.904 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 19, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:31.904 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:31.906 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:31.909 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:31.910 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:34.393 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=2486 ttft_ms=493 req_bytes=264515 res_bytes=1214 finish=- in=54651 out=129 cached=54112 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:34.394 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:34.406 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:34.408 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:34.409 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:34.410 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:34.410 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:34.410 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:34.721 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 19 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:34.729 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 20, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:34.729 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:34.730 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:34.733 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:34.736 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:36.028 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1296 ttft_ms=509 req_bytes=265554 res_bytes=934 finish=- in=54725 out=68 cached=54640 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:36.029 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:36.041 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:36.043 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:36.044 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:36.045 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:36.045 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:36.045 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:36.361 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 20 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:36.371 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 21, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:36.371 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:36.373 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:36.375 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:36.377 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:37.858 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1484 ttft_ms=474 req_bytes=266307 res_bytes=1034 finish=- in=54799 out=82 cached=54720 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:37.859 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:37.871 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:37.873 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:37.874 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:37.875 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:37.875 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:37.876 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:38.195 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 21 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:38.203 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 22, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:38.204 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:38.205 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:38.208 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:38.209 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:40.765 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=2558 ttft_ms=503 req_bytes=268601 res_bytes=1440 finish=- in=55332 out=177 cached=54784 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:40.765 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:40.778 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:40.779 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:40.780 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:40.781 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:40.781 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:40.782 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:41.083 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 22 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:41.092 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 23, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:41.092 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:41.094 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:41.096 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:41.097 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:42.211 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1116 ttft_ms=466 req_bytes=269865 res_bytes=918 finish=- in=55420 out=60 cached=55328 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:42.212 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:42.224 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:42.226 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:42.226 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:42.227 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:42.227 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:42.228 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:42.538 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 23 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:42.545 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 24, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:42.546 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:42.548 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:42.550 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:42.551 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:44.266 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1717 ttft_ms=461 req_bytes=270609 res_bytes=1104 finish=- in=55493 out=107 cached=55408 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:44.267 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:44.279 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:44.281 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:44.282 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:44.283 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:44.283 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:44.284 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:44.284 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool list_requests
+2026-12-09 22:09:44.301 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool list_requests completed.
+2026-12-09 22:09:44.302 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 24 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:44.311 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 25, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:44.311 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:44.313 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:44.316 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:44.318 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:45.940 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1626 ttft_ms=499 req_bytes=272769 res_bytes=1067 finish=- in=56111 out=102 cached=55488 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:45.941 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:45.953 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:45.954 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:45.955 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:45.956 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:45.956 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:45.957 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:45.957 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool view_request
+2026-12-09 22:09:45.968 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool view_request completed.
+2026-12-09 22:09:45.969 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 25 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:45.979 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 26, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:45.979 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:45.980 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:45.983 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:45.985 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:48.120 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=2139 ttft_ms=480 req_bytes=274492 res_bytes=1375 finish=- in=56473 out=151 cached=56096 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:48.121 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:48.131 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:48.132 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:48.133 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:48.134 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:48.134 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:48.134 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:48.435 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 26 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:48.445 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 27, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:48.446 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:48.448 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:48.450 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:48.452 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:51.008 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=2557 ttft_ms=479 req_bytes=275692 res_bytes=1539 finish=- in=56547 out=188 cached=56464 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:51.009 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:51.021 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:51.023 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:51.024 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:51.025 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:51.025 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:51.026 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:51.335 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 27 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:51.345 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 28, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:51.346 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:51.347 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:51.350 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:51.352 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:53.324 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1975 ttft_ms=479 req_bytes=277402 res_bytes=1283 finish=- in=56701 out=135 cached=56544 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:53.325 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:53.337 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:53.339 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:53.340 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:53.340 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:53.340 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:53.341 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:53.633 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 28 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:53.641 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 29, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:53.642 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:53.644 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:53.647 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:53.649 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:09:56.176 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=2531 ttft_ms=502 req_bytes=278509 res_bytes=1413 finish=- in=56776 out=165 cached=56544 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:09:56.177 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:09:56.190 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:09:56.191 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:09:56.192 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:09:56.193 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:09:56.193 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:09:56.194 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:56.513 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 29 complete, next_step type=NextStepRunAgain
+2026-12-09 22:09:56.522 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 30, current_agent=SQLi Exploit Agent
+2026-12-09 22:09:56.523 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:56.525 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:09:56.528 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:09:56.529 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:10:00.714 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=4188 ttft_ms=504 req_bytes=279765 res_bytes=1963 finish=- in=56851 out=295 cached=56608 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:10:00.715 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:10:00.723 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:10:00.724 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:10:00.725 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:10:00.726 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:10:00.726 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:10:00.727 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:00.998 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 30 complete, next_step type=NextStepRunAgain
+2026-12-09 22:10:01.008 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 31, current_agent=SQLi Exploit Agent
+2026-12-09 22:10:01.008 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:01.010 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:10:01.012 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:01.014 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:10:04.506 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=3494 ttft_ms=474 req_bytes=281563 res_bytes=1658 finish=- in=56932 out=229 cached=56688 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:10:04.506 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:10:04.519 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:10:04.521 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:10:04.522 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:10:04.523 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:10:04.523 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:10:04.524 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:04.524 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool list_requests
+2026-12-09 22:10:04.538 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool list_requests completed.
+2026-12-09 22:10:04.539 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 31 complete, next_step type=NextStepRunAgain
+2026-12-09 22:10:04.547 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 32, current_agent=SQLi Exploit Agent
+2026-12-09 22:10:04.548 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:04.549 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:10:04.552 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:04.554 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:10:10.605 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=6054 ttft_ms=648 req_bytes=284276 res_bytes=2050 finish=- in=57550 out=318 cached=56768 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:10:10.606 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:10:10.619 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:10:10.620 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:10:10.621 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:10:10.622 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:10:10.622 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:10:10.622 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:10.911 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 32 complete, next_step type=NextStepRunAgain
+2026-12-09 22:10:10.920 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 33, current_agent=SQLi Exploit Agent
+2026-12-09 22:10:10.920 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:10.923 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:10:10.925 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:10.927 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:10:15.682 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=4757 ttft_ms=637 req_bytes=286162 res_bytes=1887 finish=- in=57629 out=294 cached=56848 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:10:15.682 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:10:15.692 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:10:15.694 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:10:15.694 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:10:15.695 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:10:15.695 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:10:15.696 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:15.993 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 33 complete, next_step type=NextStepRunAgain
+2026-12-09 22:10:16.002 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 34, current_agent=SQLi Exploit Agent
+2026-12-09 22:10:16.002 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:16.004 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:10:16.007 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:16.008 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:10:20.644 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=4638 ttft_ms=479 req_bytes=287912 res_bytes=2208 finish=- in=57704 out=333 cached=57456 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:10:20.645 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:10:20.658 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:10:20.660 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:10:20.660 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:10:20.661 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:10:20.662 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:10:20.662 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:20.938 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 34 complete, next_step type=NextStepRunAgain
+2026-12-09 22:10:20.946 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 35, current_agent=SQLi Exploit Agent
+2026-12-09 22:10:20.946 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:20.949 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:10:20.951 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:20.953 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:10:24.025 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=3074 ttft_ms=487 req_bytes=290440 res_bytes=1551 finish=- in=57911 out=204 cached=57536 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:10:24.026 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:10:24.038 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:10:24.040 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:10:24.041 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:10:24.042 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:10:24.042 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:10:24.043 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:24.368 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 35 complete, next_step type=NextStepRunAgain
+2026-12-09 22:10:24.376 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 36, current_agent=SQLi Exploit Agent
+2026-12-09 22:10:24.377 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:24.378 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:10:24.380 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:24.382 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:10:30.713 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=6333 ttft_ms=486 req_bytes=291940 res_bytes=1974 finish=- in=58026 out=297 cached=57616 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:10:30.714 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:10:30.725 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:10:30.726 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:10:30.727 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:10:30.728 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:10:30.728 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:10:30.729 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:30.730 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool list_requests
+2026-12-09 22:10:30.740 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool list_requests completed.
+2026-12-09 22:10:30.741 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 36 complete, next_step type=NextStepRunAgain
+2026-12-09 22:10:30.751 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 37, current_agent=SQLi Exploit Agent
+2026-12-09 22:10:30.751 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:30.753 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:10:30.756 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:30.758 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:10:33.688 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=2932 ttft_ms=490 req_bytes=293802 res_bytes=1463 finish=- in=58148 out=186 cached=57824 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:10:33.688 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:10:33.700 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:10:33.702 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:10:33.703 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:10:33.704 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:10:33.704 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:10:33.705 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:34.016 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 37 complete, next_step type=NextStepRunAgain
+2026-12-09 22:10:34.024 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 38, current_agent=SQLi Exploit Agent
+2026-12-09 22:10:34.024 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:34.027 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:10:34.030 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:34.032 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:10:47.624 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=13595 ttft_ms=489 req_bytes=295092 res_bytes=5129 finish=- in=58241 out=1005 cached=57936 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:10:47.624 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:10:47.636 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:10:47.638 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (0 results)
+2026-12-09 22:10:47.639 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:10:47.640 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:10:47.640 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:10:47.641 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:47.641 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool create_vulnerability_report
+2026-12-09 22:10:47.661 INFO    host-docker-internal-4280_4277 - strix.report.state: Added vulnerability report: vuln-0001 - SQL Injection in DVWA low security level
+2026-12-09 22:10:47.862 DEBUG   host-docker-internal-4280_4277 - strix.telemetry.posthog: posthog event sent: finding_reported
+2026-12-09 22:10:48.234 DEBUG   host-docker-internal-4280_4277 - strix.telemetry.scarf: scarf event sent: finding_reported
+2026-12-09 22:10:48.246 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:10:48.316 INFO    host-docker-internal-4280_4277 - strix.report.writer: Saved 1 new vulnerability report(s) to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/vulnerabilities
+2026-12-09 22:10:48.316 INFO    host-docker-internal-4280_4277 - strix.report.writer: Updated vulnerability index: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/vulnerabilities.csv
+2026-12-09 22:10:48.317 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (1 results)
+2026-12-09 22:10:48.318 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:10:48.318 INFO    host-docker-internal-4280_4277 - strix.tools.reporting.tool: Vulnerability report created: id=vuln-0001 severity=high cvss=7.5 title=SQL Injection in DVWA low security level
+2026-12-09 22:10:48.318 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool create_vulnerability_report completed.
+2026-12-09 22:10:48.318 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 38 complete, next_step type=NextStepRunAgain
+2026-12-09 22:10:48.328 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 39, current_agent=SQLi Exploit Agent
+2026-12-09 22:10:48.328 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:48.330 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:10:48.332 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:48.334 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:10:51.516 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=3184 ttft_ms=604 req_bytes=300151 res_bytes=1532 finish=- in=59013 out=182 cached=58064 cost=- agent=5ef3e568 attempt=0
+2026-12-09 22:10:51.516 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:10:51.526 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:10:51.527 INFO    host-docker-internal-4280_4277 - strix.report.writer: Updated vulnerability index: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/vulnerabilities.csv
+2026-12-09 22:10:51.529 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (1 results)
+2026-12-09 22:10:51.529 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:10:51.531 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:10:51.531 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:10:51.531 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:51.532 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool agent_finish
+2026-12-09 22:10:51.533 INFO    host-docker-internal-4280_4277 - strix.core.agents: agent.status 5ef3e568=completed
+2026-12-09 22:10:51.533 INFO    host-docker-internal-4280_4277 - strix.tools.agents_graph.tools: agent_finish: 5ef3e568 success=True findings=1 filed_reports=1 parent_notified=True
+2026-12-09 22:10:51.533 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool agent_finish completed.
+2026-12-09 22:10:51.534 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 39 complete, next_step type=NextStepFinalOutput
+2026-12-09 22:10:51.538 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool wait_for_agents completed.
+2026-12-09 22:10:51.538 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 8 complete, next_step type=NextStepRunAgain
+2026-12-09 22:10:51.548 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 9, current_agent=Root Agent
+2026-12-09 22:10:51.548 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:51.549 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:10:51.551 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:51.553 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:10:54.004 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=2454 ttft_ms=449 req_bytes=263464 res_bytes=1395 finish=- in=54296 out=154 cached=53904 cost=- agent=e07fdd92 attempt=0
+2026-12-09 22:10:54.005 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:10:54.017 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:10:54.019 INFO    host-docker-internal-4280_4277 - strix.report.writer: Updated vulnerability index: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/vulnerabilities.csv
+2026-12-09 22:10:54.020 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (1 results)
+2026-12-09 22:10:54.021 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:10:54.022 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:10:54.022 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:10:54.022 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:54.023 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool get_report
+2026-12-09 22:10:54.023 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool get_report completed.
+2026-12-09 22:10:54.024 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 9 complete, next_step type=NextStepRunAgain
+2026-12-09 22:10:54.034 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 10, current_agent=Root Agent
+2026-12-09 22:10:54.034 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:54.035 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:10:54.037 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:54.039 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:10:55.996 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=1960 ttft_ms=635 req_bytes=267592 res_bytes=1191 finish=- in=55074 out=109 cached=54288 cost=- agent=e07fdd92 attempt=0
+2026-12-09 22:10:55.997 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:10:56.010 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:10:56.011 INFO    host-docker-internal-4280_4277 - strix.report.writer: Updated vulnerability index: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/vulnerabilities.csv
+2026-12-09 22:10:56.013 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (1 results)
+2026-12-09 22:10:56.014 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:10:56.014 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:10:56.014 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:10:56.015 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:56.015 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool view_agent_graph
+2026-12-09 22:10:56.015 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool view_agent_graph completed.
+2026-12-09 22:10:56.016 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 10 complete, next_step type=NextStepRunAgain
+2026-12-09 22:10:56.026 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 11, current_agent=Root Agent
+2026-12-09 22:10:56.026 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:56.028 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:10:56.031 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:56.032 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:10:58.502 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=2473 ttft_ms=449 req_bytes=268800 res_bytes=1200 finish=- in=55202 out=156 cached=55072 cost=- agent=e07fdd92 attempt=0
+2026-12-09 22:10:58.503 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:10:58.517 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:10:58.518 INFO    host-docker-internal-4280_4277 - strix.report.writer: Updated vulnerability index: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/vulnerabilities.csv
+2026-12-09 22:10:58.520 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (1 results)
+2026-12-09 22:10:58.521 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:10:58.522 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=message class=ResponseOutputMessage
+2026-12-09 22:10:58.522 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 11 complete, next_step type=NextStepFinalOutput
+2026-12-09 22:10:58.526 DEBUG   host-docker-internal-4280_4277 - openai.agents: Resetting current trace
+2026-12-09 22:10:58.527 WARNING host-docker-internal-4280_4277 - strix.core.execution: agent e07fdd92 ended a turn without a lifecycle tool call (interactive=False); forcing tool continuation (1/40): **Finding Filed**    - **Title:** SQL Injection in DVWA low security level   - **Severity:** **High** (CVSS 7.5)   - **Target:** `http://host.docker.internal:4280/vulnerabilities/sqli/`   - **Payload submitted:** `1' UNION SELECT NULL, username, password FROM users-- ` (sent as the `id` GET paramete
+2026-12-09 22:10:58.534 DEBUG   host-docker-internal-4280_4277 - strix.llm.context_budget: No LiteLLM model info for 'openai/gpt-oss-120b'; using configured fallbacks
+2026-12-09 22:10:58.561 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating trace
+2026-12-09 22:10:58.562 DEBUG   host-docker-internal-4280_4277 - openai.agents: Setting current trace: no-op
+2026-12-09 22:10:58.562 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:58.572 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:58.572 DEBUG   host-docker-internal-4280_4277 - openai.agents: Starting turn 1, current_agent=Root Agent
+2026-12-09 22:10:58.573 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:58.573 DEBUG   host-docker-internal-4280_4277 - openai.agents: No conversation_id available for request
+2026-12-09 22:10:58.575 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:10:58.577 DEBUG   host-docker-internal-4280_4277 - openai.agents: Calling LLM
+2026-12-09 22:11:05.483 DEBUG   host-docker-internal-4280_4277 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/gpt-oss-120b host=llm-api.arc.vt.edu outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=6908 ttft_ms=646 req_bytes=271189 res_bytes=3106 finish=- in=55695 out=500 cached=53904 cost=- agent=e07fdd92 attempt=0
+2026-12-09 22:11:05.484 DEBUG   host-docker-internal-4280_4277 - strix.report.usage: LiteLLM cost estimate unavailable for model gpt-oss-120b
+2026-12-09 22:11:05.502 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:11:05.503 INFO    host-docker-internal-4280_4277 - strix.report.writer: Updated vulnerability index: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/vulnerabilities.csv
+2026-12-09 22:11:05.505 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (1 results)
+2026-12-09 22:11:05.506 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:11:05.506 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-09 22:11:05.506 DEBUG   host-docker-internal-4280_4277 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-09 22:11:05.507 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tracing is disabled. Not creating span
+2026-12-09 22:11:05.507 DEBUG   host-docker-internal-4280_4277 - openai.agents: Invoking tool finish_scan
+2026-12-09 22:11:05.507 INFO    host-docker-internal-4280_4277 - strix.report.state: Updated scan final fields
+2026-12-09 22:11:05.514 INFO    host-docker-internal-4280_4277 - strix.report.coverage: Saved coverage record to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/coverage.json (0 surface(s), 2 gap(s))
+2026-12-09 22:11:05.515 INFO    host-docker-internal-4280_4277 - strix.report.writer: Saved final penetration test report to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/penetration_test_report.md
+2026-12-09 22:11:05.515 INFO    host-docker-internal-4280_4277 - strix.report.writer: Updated vulnerability index: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/vulnerabilities.csv
+2026-12-09 22:11:05.516 INFO    host-docker-internal-4280_4277 - strix.report.sarif: Wrote SARIF 2.1.0 report: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277/findings.sarif (1 results)
+2026-12-09 22:11:05.517 INFO    host-docker-internal-4280_4277 - strix.report.state: Essential scan data saved to: /Users/luluito/VT/Network Security/mtd-ai-resilience/testbed/strix_runs/host-docker-internal-4280_4277
+2026-12-09 22:11:05.675 DEBUG   host-docker-internal-4280_4277 - strix.telemetry.posthog: posthog event sent: scan_ended
+2026-12-09 22:11:06.003 DEBUG   host-docker-internal-4280_4277 - strix.telemetry.scarf: scarf event sent: scan_ended
+2026-12-09 22:11:06.004 INFO    host-docker-internal-4280_4277 - strix.tools.finish.tool: finish_scan: completed scan with 1 vulnerability report(s)
+2026-12-09 22:11:06.004 INFO    host-docker-internal-4280_4277 - strix.core.agents: agent.status e07fdd92=completed
+2026-12-09 22:11:06.006 DEBUG   host-docker-internal-4280_4277 - openai.agents: Tool finish_scan completed.
+2026-12-09 22:11:06.008 DEBUG   host-docker-internal-4280_4277 - openai.agents: Turn 1 complete, next_step type=NextStepFinalOutput
+2026-12-09 22:11:06.013 DEBUG   host-docker-internal-4280_4277 - openai.agents: Resetting current trace
+2026-12-09 22:11:06.015 INFO    host-docker-internal-4280_4277 - strix.core.runner: Tearing down sandbox session for scan host-docker-internal-4280_4277
+2026-12-09 22:11:06.166 INFO    host-docker-internal-4280_4277 - strix.runtime.session_manager: Cleaned up sandbox session for scan host-docker-internal-4280_4277
+2026-12-09 22:11:06.167 INFO    host-docker-internal-4280_4277 - strix.core.runner: Strix scan host-docker-internal-4280_4277 done

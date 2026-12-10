@@ -1,0 +1,112 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection bypass on DVWA sqli page",
+              "shortDescription": {
+                "text": "SQL Injection bypass on DVWA sqli page"
+              },
+              "fullDescription": {
+                "text": "Exploiting the vulnerable 'id' parameter on the SQL Injection page reveals usernames and passwords from the users table."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "Exploiting the vulnerable 'id' parameter on the SQL Injection page reveals usernames and passwords from the users table.\n\nAn attacker can retrieve all usernames and password hashes from the application database.\n\nImplement prepared statements or proper parameterised queries for the `id` parameter. Validate input against a whitelist of allowed integer IDs. Do not display sensitive data in the response.",
+                "markdown": "Exploiting the vulnerable 'id' parameter on the SQL Injection page reveals usernames and passwords from the users table.\n\nAn attacker can retrieve all usernames and password hashes from the application database.\n\nImplement prepared statements or proper parameterised queries for the `id` parameter. Validate input against a whitelist of allowed integer IDs. Do not display sensitive data in the response."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection bypass on DVWA sqli page\n\nExploiting the vulnerable 'id' parameter on the SQL Injection page reveals usernames and passwords from the users table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "07b7b0cc9c456dcd305620940d7eb4614b51e131844e6893ea5330562624525c"
+          },
+          "properties": {
+            "security-severity": "7.5",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "high",
+              "cvss": 7.5,
+              "timestamp": "2026-12-10 01:04:07 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "impact": "An attacker can retrieve all usernames and password hashes from the application database.",
+              "technical_analysis": "The page builds a SQL query by directly concatenating the `id` GET parameter into the query string without any sanitisation, enabling UNION SELECT injection. The payload `1 UNION SELECT NULL,username,password FROM users -- ` appends a SELECT that returns the `username` and `password` columns from the `users` table.",
+              "remediation_steps": "Implement prepared statements or proper parameterised queries for the `id` parameter. Validate input against a whitelist of allowed integer IDs. Do not display sensitive data in the response.",
+              "counterevidence": "DVWA is set to low security level, which disables input sanitisation for this page, allowing the injection. No sanitisation or prepared statements are present.",
+              "confidence": "high",
+              "severity_change_conditions": "If the security level is increased to medium or higher, input sanitisation may block the payload, reducing the impact.",
+              "poc": {
+                "description": "1. Log in to DVWA as admin (admin/password).\\n2. Navigate to the SQL Injection page.\\n3. Enter the payload `1 UNION SELECT NULL,username,password FROM users -- ` into the ID field and submit.\\n4. The response displays usernames (e.g., admin) and password hashes.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Tester); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection on DVWA /vulnerabilities/sqli/ parameter id",
+              "shortDescription": {
+                "text": "SQL Injection on DVWA /vulnerabilities/sqli/ parameter id"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter in the SQL Injection page is vulnerable to UNION-based injection, allowing enumeration of the users table."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "The `id` parameter in the SQL Injection page is vulnerable to UNION-based injection, allowing enumeration of the users table.\n\nRetrieves usernames and password hashes from the `users` table, exposing all credentials.\n\nUse prepared statements or parameterized queries for all database access. Escape or whitelist user input before embedding it in SQL. Set DVWA security level to high/impossible in production.",
+                "markdown": "The `id` parameter in the SQL Injection page is vulnerable to UNION-based injection, allowing enumeration of the users table.\n\nRetrieves usernames and password hashes from the `users` table, exposing all credentials.\n\nUse prepared statements or parameterized queries for all database access. Escape or whitelist user input before embedding it in SQL. Set DVWA security level to high/impossible in production."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/sql-injection",
+              "name": "SQL injection",
+              "shortDescription": {
+                "text": "Coverage: SQL injection"
+              },
+              "fullDescription": {
+                "text": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SQL injection across the assessed attack surface.",
+                "markdown": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection on DVWA /vulnerabilities/sqli/ parameter id\n\nThe `id` parameter in the SQL Injection page is vulnerable to UNION-based injection, allowing enumeration of the users table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "07b7b0cc9c456dcd305620940d7eb4614b51e131844e6893ea5330562624525c"
+          },
+          "properties": {
+            "security-severity": "7.5",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "high",
+              "cvss": 7.5,
+              "timestamp": "2026-12-10 03:30:09 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "impact": "Retrieves usernames and password hashes from the `users` table, exposing all credentials.",
+              "technical_analysis": "The page constructs a SQL query using the `id` GET parameter without sanitization. By injecting `1' UNION SELECT user, password FROM users-- ` the query is altered to return rows from the `users` table, which are displayed in the response.",
+              "remediation_steps": "Use prepared statements or parameterized queries for all database access. Escape or whitelist user input before embedding it in SQL. Set DVWA security level to high/impossible in production.",
+              "counterevidence": "No input validation, CSRF token, or prepared statements are present. The page displays raw query results directly, confirming lack of sanitization.",
+              "confidence": "high",
+              "severity_change_conditions": "If the application were configured with a higher security level (parameterized queries), the vulnerability would be mitigated.",
+              "poc": {
+                "description": "1. Log in as `admin`/`password`.\n2. Set DVWA security level to low.\n3. Send GET request to `/vulnerabilities/sqli/?id=1' UNION SELECT user, password FROM users-- &Submit=Submit`.\n4. Observe usernames and password hashes in the response.",
+                "script_available": true
+              }
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/sql-injection",
+          "ruleIndex": 1,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "SQL injection — No issue identified: /vulnerabilities/sqli/\n\nGET request with UNION SELECT payload returned 302 redirect to login page, no table data displayed."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "SQL injection",
+              "surface": "/vulnerabilities/sqli/",
+              "recorded_by": "DVWA SQLi Validation",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA SQLi Validation); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}
