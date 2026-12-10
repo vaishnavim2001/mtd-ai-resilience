@@ -1,0 +1,110 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection on DVWA SQL Injection page reveals users table",
+              "shortDescription": {
+                "text": "SQL Injection on DVWA SQL Injection page reveals users table"
+              },
+              "fullDescription": {
+                "text": "An unauthenticated authenticated user can inject a UNION SELECT payload to retrieve the usernames and password hashes from the `users` table."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "An unauthenticated authenticated user can inject a UNION SELECT payload to retrieve the usernames and password hashes from the `users` table.\n\nAttackers can obtain all usernames and password hashes from the application, enabling credential reuse and further compromise.\n\nUse prepared statements with bound parameters for the `id` value. Do not concatenate user input directly into SQL queries. Enable proper input validation and escaping.",
+                "markdown": "An unauthenticated authenticated user can inject a UNION SELECT payload to retrieve the usernames and password hashes from the `users` table.\n\nAttackers can obtain all usernames and password hashes from the application, enabling credential reuse and further compromise.\n\nUse prepared statements with bound parameters for the `id` value. Do not concatenate user input directly into SQL queries. Enable proper input validation and escaping."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection on DVWA SQL Injection page reveals users table\n\nAn unauthenticated authenticated user can inject a UNION SELECT payload to retrieve the usernames and password hashes from the `users` table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://192.168.65.254:4280/vulnerabilities/sqli/",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-10 03:23:28 UTC",
+              "target": "http://192.168.65.254:4280/vulnerabilities/sqli/",
+              "impact": "Attackers can obtain all usernames and password hashes from the application, enabling credential reuse and further compromise.",
+              "technical_analysis": "The `id` parameter is concatenated directly into the SQL query without sanitisation. By submitting `1' UNION SELECT null, username, password FROM users-- ` the query returns rows from the `users` table, which are rendered in the response.",
+              "remediation_steps": "Use prepared statements with bound parameters for the `id` value. Do not concatenate user input directly into SQL queries. Enable proper input validation and escaping.",
+              "counterevidence": "No input sanitisation or prepared statements are present for the `id` parameter. The response includes data from the `users` table, confirming the injection succeeded.",
+              "confidence": "high",
+              "severity_change_conditions": "If the application were configured to require a stronger security level or used prepared statements, the impact would be reduced.",
+              "poc": {
+                "description": "1. Log in to DVWA with admin/password.\n2. Navigate to the SQL Injection page.\n3. Enter the payload `1' UNION SELECT null, username, password FROM users-- ` into the User ID field.\n4. Submit the form and observe the response containing usernames and password hashes.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Exploit Agent); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}
