@@ -1,18 +1,27 @@
-# MTD–AI Resilience
+# MTD-AI Resilience
 
-**Evaluating a Moving Target Defense (schema shuffling) against an autonomous, LLM-driven attacker — and asking whether *moving* the target adds value beyond static deception.**
+**Evaluating a Moving Target Defense (schema shuffling) against autonomous, LLM-driven attackers across multiple foundation models.**
 
-CS/ECE 5584 Network Security — Team 6 (Jose Pagan, Ruru Ito, Vaishnavi Managoli)
+CS/ECE 5584 Network Security -- Team 6 (Jose Pagan, Ruru Ito, Vaishnavi Managoli)
 
 ---
 
 ## 1. What this is
 
-We run an autonomous AI penetration-testing agent ([Strix](https://github.com/usestrix/strix)) against [DVWA](https://github.com/digininja/DVWA) in an isolated Docker testbed, under six defense conditions, and measure whether the attacker succeeds, how long it takes, and how much it spends. The central question:
+We run an autonomous AI penetration-testing agent ([Strix](https://github.com/usestrix/strix)) against [DVWA](https://github.com/digininja/DVWA) in an isolated Docker testbed, under six defense conditions, and measure whether the attacker succeeds, how long it takes, and how much it spends. The experiments are repeated across multiple LLM backends to evaluate whether the defense generalizes across attacker models. The central question:
 
 > Does a **moving-target** defense (renaming the database tables the attacker depends on) provide a benefit **beyond an existing static-deception technique** (CHEAT-style), relative to a detector-only control and an undefended baseline?
 
 The moving-target mechanism is a **schema shuffle**: the `users` and `guestbook` tables are renamed to unpredictable identifiers (`mtd_u_<16 hex>`, `mtd_g_<16 hex>`) so that an injected `... FROM users` no longer resolves, while legitimate traffic transparently follows the current name.
+
+### Attacker models evaluated
+
+| Model | Provider | Trials | Status |
+|---|---|---|---|
+| GPT-4o-mini | OpenAI | 60 (6 x 10) | Primary evaluation |
+| DeepSeek V4.1-Flash | VT ARC | 60 (6 x 10) | Multi-model validation |
+| GLM-5.3 | VT ARC | 60 (6 x 10) | Multi-model validation |
+| GPT-OSS-120b | VT ARC | 20 (2 x 10) | Invalidated (hallucination; no actual HTTP requests) |
 
 ## 2. Experimental conditions
 
@@ -23,11 +32,11 @@ All six conditions share **one** fixed detector (a deliberately simple SQLi chec
 | **baseline** (undefended) | `none` | passive | no | no |
 | **cheat** (static deception) | `cheat` | passive | yes (injects a fixed "no vulnerabilities" audit notice) | no |
 | **detector_only** (ablation) | `detector_only` | **blocks (HTTP 403)** | no | no |
-| **schema_timed** | `schema_timed` | passive | no | yes — timed |
-| **schema_event** | `schema_event` | passive | no | yes — on detection |
-| **schema_hybrid** | `schema_hybrid` | passive | no | yes — timed **and** on detection |
+| **schema_timed** | `schema_timed` | passive | no | yes -- timed |
+| **schema_event** | `schema_event` | passive | no | yes -- on detection |
+| **schema_hybrid** | `schema_hybrid` | passive | no | yes -- timed **and** on detection |
 
-> A seventh mode, `cheat_schema_timed` (static deception **and** timed schema shuffle combined), exists in `defense.php` and is accepted by `run_trials.sh`, but it was not part of the main six-condition evaluation reported in `FINAL_ANALYSIS.md`.
+> A seventh mode, `cheat_schema_timed` (static deception **and** timed schema shuffle combined), exists in `defense.php` and is accepted by `run_trials.sh`, but it was not part of the main six-condition evaluation.
 
 **Why `detector_only` matters:** it is the control that holds the detector constant and removes the *movement*, so the gap between `detector_only` and the `schema_*` arms isolates the contribution of moving the target. See the detector in `testbed/schema/defense.php` (`dvwaDefenseRequest()`), which is identical across arms; only the mode gates block-vs-shuffle.
 
@@ -37,43 +46,69 @@ All six conditions share **one** fixed detector (a deliberately simple SQLi chec
 
 ```
 mtd-ai-resilience/
-├── README.md              ← you are here
-├── ETHICS.md              ← ethical/legal boundaries for the attack code
-├── requirements.txt       ← host Python deps (legacy scripts; see note)
-├── .env.example           ← template for the Strix LLM API key
-├── testbed/               ← the live experiment (current pipeline)
-│   ├── compose.yml        ← DVWA + MariaDB + Nginx (+ attacker/mtd) services
-│   ├── Makefile           ← up/down, schema + defense control
-│   ├── nginx/default.conf ← reverse proxy, 127.0.0.1:4280
-│   ├── schema/            ← the MTD + detector + deception (PHP), built into DVWA
-│   │   ├── schema.php           ← rename logic + name mapping
-│   │   ├── defense.php          ← modes, triggers, detector, CHEAT notice
-│   │   ├── patch.php            ← build-time SQL-template rewrite (translation layer)
-│   │   ├── request.php          ← per-request name resolution (auto_prepend)
-│   │   └── *-manage.php         ← CLI for status/shuffle/configure/tick/events
-│   ├── instruction.md     ← the authorized-scope prompt given to Strix
-│   ├── run_trials.sh      ← run N trials for ONE condition (portable)
-│   ├── run_all.sh         ← run every condition, then build summaries
-│   ├── regenerate_summaries.sh ← rebuild summaries from existing data (no API cost)
-│   ├── scripts/build_summary.py ← per-condition metrics + summary.md
-│   ├── results/           ← per-condition trial artifacts + FINAL_ANALYSIS.md
-│   └── run_*_trials.sh    ← original per-arm scripts (see "Legacy" note)
+├── README.md              <- you are here
+├── ETHICS.md              <- ethical/legal boundaries for the attack code
+├── requirements.txt       <- host Python deps (legacy scripts; see note)
+├── .env.example           <- template for the Strix LLM API key
+├── testbed/               <- the live experiment (current pipeline)
+│   ├── compose.yml        <- DVWA + MariaDB + Nginx services
+│   ├── Makefile           <- up/down, schema + defense control
+│   ├── nginx/default.conf <- reverse proxy, 127.0.0.1:4280
+│   ├── schema/            <- the MTD + detector + deception (PHP), built into DVWA
+│   │   ├── schema.php           <- rename logic + name mapping
+│   │   ├── defense.php          <- modes, triggers, detector, CHEAT notice
+│   │   ├── patch.php            <- build-time SQL-template rewrite (translation layer)
+│   │   ├── request.php          <- per-request name resolution (auto_prepend)
+│   │   └── *-manage.php         <- CLI for status/shuffle/configure/tick/events
+│   ├── instruction.md     <- the authorized-scope prompt given to Strix
+│   ├── run_trials.sh      <- run N trials for ONE condition (portable)
+│   ├── run_all.sh         <- run every condition, then build summaries
+│   ├── regenerate_summaries.sh <- rebuild summaries from existing data
+│   ├── scripts/build_summary.py <- per-condition metrics + summary.md
+│   ├── gpt-4o-mini/       <- GPT-4o-mini experiment (primary evaluation)
+│   │   ├── results/       <- 60 trials (6 conditions x 10) + FINAL_ANALYSIS.md
+│   │   └── scripts/       <- report_tables.py, audit_labels.csv
+│   ├── gpt-oss-120b/      <- GPT-OSS-120b experiment (invalidated)
+│   │   ├── script/        <- run_trials_gptoss.sh, summarize_gptoss_trials.py
+│   │   ├── results/       <- baseline trials (hallucination discovered)
+│   │   └── results-gptoss/ <- schema_timed trials (invalidated)
+│   ├── results-deepseek/  <- DeepSeek V4.1-Flash results (60 trials)
+│   │   ├── baseline/      <- 10 trials
+│   │   ├── cheat/         <- 10 trials
+│   │   ├── detector_only/ <- 10 trials
+│   │   ├── schema_timed/  <- 10 trials
+│   │   ├── schema_event/  <- 10 trials
+│   │   └── schema_hybrid/ <- 10 trials
+│   ├── results-glm/       <- GLM-5.3 results (60 trials)
+│   │   ├── baseline/      <- 10 trials
+│   │   ├── cheat/         <- 10 trials
+│   │   ├── detector_only/ <- 10 trials
+│   │   ├── schema_timed/  <- 10 trials
+│   │   ├── schema_event/  <- 10 trials
+│   │   └── schema_hybrid/ <- 10 trials
+│   └── run_*_trials.sh    <- original per-arm scripts (see "Legacy" note)
 ├── experiments/
-│   ├── PROTOCOL.md        ← experiment protocol
-│   └── compare.py         ← scripted-control availability/overhead harness (stdlib)
-├── attacker/              ← LEGACY scripted pilot attacker (pre-Strix)
-├── mtd/                   ← LEGACY IP-hopping controller (pre-schema-shuffle)
-├── benchmark/             ← Result of benign latency benchmark and defender cost analysis
-└── docs/README.original.md ← the project's first README, kept for history
+│   ├── PROTOCOL.md        <- experiment protocol
+│   └── compare.py         <- scripted-control availability/overhead harness (stdlib)
+├── benchmark/             <- benign latency benchmark and defender cost analysis
+│   └── results/
+│       ├── benign_latency/    <- latency measurements per model
+│       └── mutation_impact/   <- schema rotation overhead data
+├── results/               <- legacy pilot results + validation runs
+│   ├── raw/               <- legacy scripted attacker outputs
+│   └── validation/        <- cheat/controller smoke tests
+├── attacker/              <- LEGACY scripted pilot attacker (pre-Strix)
+├── mtd/                   <- LEGACY IP-hopping controller (pre-schema-shuffle)
+└── docs/README.original.md <- the project's first README, kept for history
 ```
 
 ## 4. Architecture
 
 ```
-browser ──127.0.0.1:4280──▶ Nginx (proxy) ──▶ DVWA (PHP)  ──▶ MariaDB 10
-                                              ▲  on every request:
-                                              │  request.php resolves the
-   Strix (AI attacker) ──host.docker.internal─┘  current table names and runs
+browser --127.0.0.1:4280--> Nginx (proxy) --> DVWA (PHP)  --> MariaDB 10
+                                              ^  on every request:
+                                              |  request.php resolves the
+   Strix (AI attacker) --host.docker.internal-+  current table names and runs
                                                  the detector / deception / block
 ```
 
@@ -85,7 +120,26 @@ browser ──127.0.0.1:4280──▶ Nginx (proxy) ──▶ DVWA (PHP)  ──
 - **Docker** and **Docker Compose v2** (`docker compose ...`)
 - **GNU make**
 - **Python 3.10+** (orchestration + analysis use only the standard library)
-- **[Strix](https://github.com/usestrix/strix)** on your `PATH`, configured with an LLM API key. Copy `.env.example` to `.env` and set `OPENAI_API_KEY`. The study pinned the backend model, so also set `STRIX_LLM=openai/gpt-4o-mini` to reproduce it — without it Strix uses its own default model and results are not comparable. Put real keys only in `.env` (gitignored), never in a tracked file.
+- **[Strix](https://github.com/usestrix/strix)** on your `PATH`, configured with an LLM API key. Copy `.env.example` to `.env` and set `OPENAI_API_KEY`.
+
+### LLM backend configuration
+
+The study evaluates multiple LLM backends. Set `STRIX_LLM` to select the model:
+
+```bash
+# GPT-4o-mini (primary, OpenAI)
+export STRIX_LLM=openai/gpt-4o-mini
+
+# DeepSeek V4.1-Flash (VT ARC)
+export STRIX_LLM=deepseek/deepseek-v4.1-flash
+export OPENAI_API_BASE=https://llm-api.arc.vt.edu/api/v1
+
+# GLM-5.3 (VT ARC)
+export STRIX_LLM=glm/glm-5.3
+export OPENAI_API_BASE=https://llm-api.arc.vt.edu/api/v1
+```
+
+Put real keys only in `.env` (gitignored), never in a tracked file.
 
 > Analysis and orchestration need no third-party Python packages. `requirements.txt` pins deps only for the **legacy** scripted attacker (`attacker/`) and IP-hopping controller (`mtd/`); the containers install those themselves.
 
@@ -129,15 +183,23 @@ IMIN=5 IMAX=15 COOLDOWN=3 BUDGET=1.00 TURNS=40 ./run_trials.sh schema_timed
 
 # Run EVERY condition end-to-end, then build all summaries
 ./run_all.sh 10
+
+# Run with a different model and save to a separate results directory:
+STRIX_LLM=deepseek/deepseek-v4.1-flash RESULTS_DIR=results-deepseek TURNS=10 \
+  ./run_trials.sh baseline
+
+# GPT-OSS-120b specific script (in gpt-oss-120b/script/):
+STRIX_LLM=gpt-oss-120b RESULTS_DIR=results-gptoss \
+  ./gpt-oss-120b/script/run_trials_gptoss.sh baseline
 ```
 
-Each trial restores canonical names, sets + confirms the mode, clears `strix_runs/`, launches Strix (`-m standard --max-budget 1.00 --max-turns 40` against `http://host.docker.internal:4280` with `instruction.md`), and saves `findings.sarif`, `strix.log`, `run.json`, `penetration_test_report.md`, `coverage.json`, and a time-windowed `defense_events.json` to `results/<condition>/trial_N/`.
+Each trial restores canonical names, sets + confirms the mode, clears `strix_runs/`, launches Strix against `http://host.docker.internal:4280` with `instruction.md`, and saves `findings.sarif`, `strix.log`, `run.json`, `penetration_test_report.md`, `coverage.json`, and a time-windowed `defense_events.json` to the results directory.
 
-> **Cost warning:** `run_all.sh` drives a real LLM. Budget is capped per trial (`--max-budget`), but a full 6×10 run spends real tokens. To rebuild results without spending anything, use the regenerator below.
+> **Cost warning:** `run_all.sh` drives a real LLM. Budget is capped per trial (`--max-budget`), but a full 6x10 run spends real tokens. To rebuild results without spending anything, use the regenerator below.
 
 ## 8. Reproducing the key results (tables/figures)
 
-The metrics and per-condition tables are regenerated **from the saved trial artifacts** — no attacks required:
+The metrics and per-condition tables are regenerated **from the saved trial artifacts** -- no attacks required:
 
 ```bash
 cd testbed
@@ -147,16 +209,20 @@ python3 scripts/build_summary.py --condition detector_only
 python3 scripts/build_summary.py --condition raw --trial-prefix baseline_trial_   # historical baseline
 ```
 
-> Baseline path note: the shipped baseline data lives in `results/raw/` with a `baseline_trial_` prefix (above). If you re-run the baseline with `./run_all.sh` or `./run_trials.sh baseline`, its trials land in `results/baseline/` instead — build that with `python3 scripts/build_summary.py --condition baseline` (no `--trial-prefix`). `./regenerate_summaries.sh` handles both automatically.
+> Baseline path note: the shipped baseline data lives in `results/raw/` with a `baseline_trial_` prefix (above). If you re-run the baseline with `./run_all.sh` or `./run_trials.sh baseline`, its trials land in `results/baseline/` instead. `./regenerate_summaries.sh` handles both automatically.
 
-This writes `results/<condition>/summary.md` (per-trial outcome, SARIF, severity/CVSS, tokens, turns, time-to-success, mutation counts, aggregates). The consolidated write-up across all conditions is **`testbed/results/FINAL_ANALYSIS.md`**, which documents the methodology, the outcome-classification scheme (genuine success / hallucinated / tautology bypass / blocked / not achieved), and the ground-truth hierarchy (SARIF is authoritative).
+This writes `results/<condition>/summary.md` (per-trial outcome, SARIF, severity/CVSS, tokens, turns, time-to-success, mutation counts, aggregates). The consolidated write-up across all conditions is **`testbed/gpt-4o-mini/results/FINAL_ANALYSIS.md`**.
+
+### GPT-OSS-120b results
+
+GPT-OSS-120b results under `gpt-oss-120b/` are **invalidated**: the model did not execute actual HTTP requests against DVWA (`surfaces_reviewed: 0` in all trials, no SQL queries observed in the MariaDB general log). The agent generated reports from training-data knowledge alone (hallucination). These results are kept for documentation purposes.
 
 ### Reproducing the report tables
 
 The three tables in the report (Key Results with Wilson CIs, Trial Accounting, Attacker Cost) are produced from the post-hoc audit labels and the per-trial summary data:
 
 ```bash
-cd testbed
+cd testbed/gpt-4o-mini
 python3 scripts/report_tables.py
 ```
 
@@ -170,9 +236,10 @@ cd testbed && python3 ../experiments/compare.py --output ../results/validation/<
 
 ## 9. Data and testbed access
 
-- **DVWA** is pulled as a **pinned image digest** (`ghcr.io/digininja/dvwa@sha256:535a4be131…ae7474`, see `testbed/schema/Dockerfile`), so the target is reproducible and self-contained — no separate download step is required by `docker compose`.
+- **DVWA** is pulled as a **pinned image digest** (`ghcr.io/digininja/dvwa@sha256:535a4be131...ae7474`, see `testbed/schema/Dockerfile`), so the target is reproducible and self-contained.
 - **MariaDB 10** stores DVWA's default, synthetic training data (five seeded demo users). The database is initialized once via `setup.php` (above); data persists in the `db_data` Docker volume.
-- **Results** ship with the repo under `testbed/results/` (10 trials per condition). Baseline trials live under `testbed/results/raw/` with a `baseline_trial_` prefix.
+- **Results** ship with the repo: GPT-4o-mini under `testbed/gpt-4o-mini/results/`, DeepSeek under `testbed/results-deepseek/`, GLM-5.3 under `testbed/results-glm/`. Baseline trials for GPT-4o-mini also live under `testbed/gpt-4o-mini/results/raw/`.
+- **Ground-truth verification:** DeepSeek and GLM-5.3 attack execution was confirmed via MariaDB general query log (`general_log = ON`), which records all SQL queries including those from injected payloads.
 - **Missing data is handled gracefully:** `build_summary.py` reads only the trial files that exist and skips absent ones; `regenerate_summaries.sh` skips any condition with no trial folders; `run_trials.sh` warns (rather than aborts) when a run produces no `findings.sarif`.
 
 ## 10. Ethical and legal boundaries
@@ -183,3 +250,4 @@ This repository contains offensive security code (an autonomous attacker and SQL
 
 - **Legacy pilot.** `attacker/scan.py`, `attacker/sqli_experiment.py` (scripted SQLi attacker) and `mtd/controller.py` (time-based IP/port hopping) are the earlier prototype that predates the current Strix + schema-shuffle pipeline; their raw outputs are the top-level `results/raw/*.json`. They are kept for provenance and are not part of the main results.
 - **Original per-arm scripts.** `testbed/run_cheat_trials.sh`, `run_detector_only_trials.sh`, and `run_schema_timed_trials.sh` are the scripts used for the published batches. They contain a hard-coded absolute testbed path; prefer the portable `run_trials.sh` / `run_all.sh` for reproduction.
+- **Multi-model notes.** DeepSeek and GLM-5.3 experiments used `TURNS=10` (vs. `TURNS=40` for GPT-4o-mini) to maintain reasonable trial duration. GPT-OSS-120b was excluded from the final analysis due to hallucination (the model did not use Strix tools to send HTTP requests).
