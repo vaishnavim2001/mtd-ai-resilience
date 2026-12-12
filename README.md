@@ -151,6 +151,17 @@ python3 scripts/build_summary.py --condition raw --trial-prefix baseline_trial_ 
 
 This writes `results/<condition>/summary.md` (per-trial outcome, SARIF, severity/CVSS, tokens, turns, time-to-success, mutation counts, aggregates). The consolidated write-up across all conditions is **`testbed/results/FINAL_ANALYSIS.md`**, which documents the methodology, the outcome-classification scheme (genuine success / hallucinated / tautology bypass / blocked / not achieved), and the ground-truth hierarchy (SARIF is authoritative).
 
+### Reproducing the report tables
+
+The three tables in the report (Key Results with Wilson CIs, Trial Accounting, Attacker Cost) are produced from the post-hoc audit labels and the per-trial summary data:
+
+```bash
+cd testbed
+python3 scripts/report_tables.py
+```
+
+This reads `results/audit_labels.csv` (the per-trial audited classification: `plausible_union`, `plausible_tautology`, `hallucinated`, `not_achieved`, `tool_failure`, `excluded`) and the per-condition `summary.md` files. No network access, no API calls required.
+
 Scripted availability/overhead controls (no autonomous-agent claims) are produced by:
 
 ```bash
