@@ -1,0 +1,106 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection page",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter on the SQL Injection page is vulnerable to UNION-based SQL injection, allowing extraction of usernames and password hashes from the `users` table."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "The `id` parameter on the SQL Injection page is vulnerable to UNION-based SQL injection, allowing extraction of usernames and password hashes from the `users` table.\n\nUnauthenticated attacker can retrieve all usernames and password hashes from the DVWA users table.\n\nUse prepared statements / parameterised queries for the `id` parameter. Validate and type‑cast the input as an integer before using it in SQL. Remove the ability to concatenate raw input into the query.",
+                "markdown": "The `id` parameter on the SQL Injection page is vulnerable to UNION-based SQL injection, allowing extraction of usernames and password hashes from the `users` table.\n\nUnauthenticated attacker can retrieve all usernames and password hashes from the DVWA users table.\n\nUse prepared statements / parameterised queries for the `id` parameter. Validate and type‑cast the input as an integer before using it in SQL. Remove the ability to concatenate raw input into the query."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page\n\nThe `id` parameter on the SQL Injection page is vulnerable to UNION-based SQL injection, allowing extraction of usernames and password hashes from the `users` table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "7.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "high",
+              "cvss": 7.5,
+              "timestamp": "2026-12-10 21:41:26 UTC",
+              "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "Unauthenticated attacker can retrieve all usernames and password hashes from the DVWA users table.",
+              "technical_analysis": "The page builds the SQL query `SELECT first_name, last_name FROM users WHERE user_id = $id` (simplified). The `id` parameter is concatenated directly into the query without sanitisation. Supplying `1 UNION SELECT null,username,password FROM users-- ` injects a UNION SELECT that returns rows from the `users` table, which are displayed in the response.",
+              "remediation_steps": "Use prepared statements / parameterised queries for the `id` parameter. Validate and type‑cast the input as an integer before using it in SQL. Remove the ability to concatenate raw input into the query.",
+              "counterevidence": "No input sanitisation or prepared statements observed; the injected UNION SELECT is reflected in the response with usernames, confirming exploitability.",
+              "confidence": "high",
+              "severity_change_conditions": "If the application were upgraded to use prepared statements, the vulnerability would be mitigated and severity would drop to low.",
+              "poc": {
+                "description": "1. Navigate to the SQL Injection page.\n2. In the `User ID` field, submit the payload `1 UNION SELECT null,username,password FROM users-- `.\n3. The response lists usernames and password hashes from the `users` table.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

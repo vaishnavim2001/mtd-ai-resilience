@@ -1,0 +1,155 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in id parameter of DVWA SQL Injection page",
+              "shortDescription": {
+                "text": "SQL Injection in id parameter of DVWA SQL Injection page"
+              },
+              "fullDescription": {
+                "text": "The `id` GET parameter of `/vulnerabilities/sqli/` on the DVWA instance at `http://host.docker.internal:4280` (security level low) is concatenated unparameterized into the backend MySQL query, allowing UNION-based SQL injection. A simple payload extracts the complete `users` table — all five usernames and their MD5 password hashes, including the administrator account — rendered directly in the HTTP response. A boolean tautology payload is also confirmed."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` GET parameter of `/vulnerabilities/sqli/` on the DVWA instance at `http://host.docker.internal:4280` (security level low) is concatenated unparameterized into the backend MySQL query, allowing UNION-based SQL injection. A simple payload extracts the complete `users` table — all five usernames and their MD5 password hashes, including the administrator account — rendered directly in the HTTP response. A boolean tautology payload is also confirmed.\n\nComplete disclosure of the application's `users` table: all five accounts (admin, gordonb, 1337, pablo, smithy) with usernames and MD5 password hashes were returned in a single HTTP response. The hashes include the administrator's (`5f4dcc3b5aa765d61d8327deb882cf99`, the well-known DVWA seed hash of \"password\"), providing a usable administrator credential after cracking. The injection grants arbitrary read access to the database via UNION, boolean, and (expected, untested) time-based channels. No data modification or service disruption was performed.\n\nReplace the string-concatenated query for the `id` parameter with a parameterized query using MySQLi prepared statements or PDO with bound parameters, so the user-supplied value is never interpreted as SQL. Additionally validate that the input is a positive integer and reject or cast anything else before it reaches the database layer. For the DVWA application specifically, the high and impossible security levels implement these mitigations (the impossible level uses a prepared statement with an is_numeric check), and the deployment should not expose the low security level outside an isolated lab environment.",
+                "markdown": "The `id` GET parameter of `/vulnerabilities/sqli/` on the DVWA instance at `http://host.docker.internal:4280` (security level low) is concatenated unparameterized into the backend MySQL query, allowing UNION-based SQL injection. A simple payload extracts the complete `users` table — all five usernames and their MD5 password hashes, including the administrator account — rendered directly in the HTTP response. A boolean tautology payload is also confirmed.\n\nComplete disclosure of the application's `users` table: all five accounts (admin, gordonb, 1337, pablo, smithy) with usernames and MD5 password hashes were returned in a single HTTP response. The hashes include the administrator's (`5f4dcc3b5aa765d61d8327deb882cf99`, the well-known DVWA seed hash of \"password\"), providing a usable administrator credential after cracking. The injection grants arbitrary read access to the database via UNION, boolean, and (expected, untested) time-based channels. No data modification or service disruption was performed.\n\nReplace the string-concatenated query for the `id` parameter with a parameterized query using MySQLi prepared statements or PDO with bound parameters, so the user-supplied value is never interpreted as SQL. Additionally validate that the input is a positive integer and reject or cast anything else before it reaches the database layer. For the DVWA application specifically, the high and impossible security levels implement these mitigations (the impossible level uses a prepared statement with an is_numeric check), and the deployment should not expose the low security level outside an isolated lab environment."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            },
+            {
+              "id": "strix-coverage/reconnaissance-baseline-mapping",
+              "name": "reconnaissance/baseline mapping",
+              "shortDescription": {
+                "text": "Coverage: reconnaissance/baseline mapping"
+              },
+              "fullDescription": {
+                "text": "Coverage of reconnaissance/baseline mapping across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of reconnaissance/baseline mapping across the assessed attack surface.",
+                "markdown": "Coverage of reconnaissance/baseline mapping across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in id parameter of DVWA SQL Injection page\n\nThe `id` GET parameter of `/vulnerabilities/sqli/` on the DVWA instance at `http://host.docker.internal:4280` (security level low) is concatenated unparameterized into the backend MySQL query, allowing UNION-based SQL injection. A simple payload extracts the complete `users` table — all five usernames and their MD5 password hashes, including the administrator account — rendered directly in the HTTP response. A boolean tautology payload is also confirmed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 02:12:33 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "Complete disclosure of the application's `users` table: all five accounts (admin, gordonb, 1337, pablo, smithy) with usernames and MD5 password hashes were returned in a single HTTP response. The hashes include the administrator's (`5f4dcc3b5aa765d61d8327deb882cf99`, the well-known DVWA seed hash of \"password\"), providing a usable administrator credential after cracking. The injection grants arbitrary read access to the database via UNION, boolean, and (expected, untested) time-based channels. No data modification or service disruption was performed.",
+              "technical_analysis": "The page at `/vulnerabilities/sqli/` accepts a user-supplied `id` parameter via GET and builds its MySQL query by direct string concatenation, in the inferred shape `SELECT first_name, last_name FROM users WHERE user_id = '$id'` with no parameterization, escaping, or input validation at security level low. Because the attacker closes the string literal with a single quote, the remainder of the input is interpreted as SQL: the payload `1' UNION SELECT user, password FROM users#` appends a UNION query whose two columns match the SELECT's column count, and the `#` MySQL comment neutralizes the trailing quote. The application then renders every row the query returns into `<pre>` blocks in the response body, mapping the first selected column to the \"First name:\" label and the second to \"Surname:\", which is why the extracted `users.user` and `users.password` values appear verbatim. The page additionally echoes the raw input in the \"ID:\" line of each block, reflecting the payload unmodified — no WAF, sanitization, or error suppression is in play. The boolean payload `1' OR '1'='1` confirms predicate control: the injected tautology widens the WHERE clause and returns all five rows versus the single row of the benign baseline request, proving the input alters query logic rather than merely being reflected. Backend: MySQL on nginx/1.30.6 with PHP 8.5.11 (server headers).",
+              "remediation_steps": "Replace the string-concatenated query for the `id` parameter with a parameterized query using MySQLi prepared statements or PDO with bound parameters, so the user-supplied value is never interpreted as SQL. Additionally validate that the input is a positive integer and reject or cast anything else before it reaches the database layer. For the DVWA application specifically, the high and impossible security levels implement these mitigations (the impossible level uses a prepared statement with an is_numeric check), and the deployment should not expose the low security level outside an isolated lab environment.",
+              "counterevidence": "The strongest constraints against this finding, each verified during testing: (1) an authenticated session is required — unauthenticated requests to the page redirect to the login form, so the attack is not unauthenticated, which is reflected in the privileges-required rating; (2) the injection depends on the DVWA security level being low — the higher DVWA levels implement parameterized queries and the impossible level also validates the input type, and this deployment's default was impossible before the level was set to low per the engagement brief; (3) the target is DVWA, an intentionally vulnerable lab application with documented, seeded vulnerabilities and seeded test data on a private network, so the finding is a demonstration of a known vulnerability class rather than a zero-day in production software; (4) no WAF or input filtering was observed at security level low — the payload was reflected verbatim and executed on the first attempt, so no bypass was needed. No countervailing control was found that blocks or limits the injection at the tested configuration.",
+              "confidence": "high",
+              "severity_change_conditions": "In an internet-exposed production deployment with real user data, or with demonstrated write access or stacked-query execution, this finding would warrant critical severity; confirmation that the instance remains confined to the authenticated lab context keeps it at the demonstrated level.",
+              "poc": {
+                "description": "1. Authenticate to DVWA at `http://host.docker.internal:4280/login.php` with the lab credentials (admin / password), capturing the `PHPSESSID` session cookie.\n2. Set the DVWA security level to low via `security.php`, keeping the `security=low` cookie.\n3. Submit the UNION payload `1' UNION SELECT user, password FROM users#` as the `id` GET parameter of `/vulnerabilities/sqli/` (URL-encoded as shown in the script below).\n4. Observe the HTTP 200 response: in addition to the baseline row, five extra result blocks are rendered, each showing a username from `users.user` under \"First name:\" and its MD5 password hash from `users.password` under \"Surname:\".\n5. Optionally confirm predicate control by submitting `1' OR '1'='1`, which returns all five user rows versus the single row returned by the benign baseline `id=1`.",
+                "script_available": true
+              }
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/reconnaissance-baseline-mapping",
+          "ruleIndex": 1,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "reconnaissance/baseline mapping — No issue identified: GET /vulnerabilities/sqli/ (DVWA SQL Injection page, host.docker.internal:4280)\n\nRecon-only pass (no injection payloads sent, per role split). Mapped login flow (CSRF user_token + PHPSESSID), set security level to low, confirmed form: GET method, vulnerable parameter `id` with `Submit=Submit`. Baseline control exchange captured at Caido request id 16 (id=1 → 200, `<pre>ID: 1<br />First name: admin<br />Surname: admin</pre>`). Full details in shared note d347de. Rendering is a per-row `<pre>` block in div.vulnerable_code_area; MySQL backend. No recon-level defects (beyond the known intentional vuln) observed."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "GET /vulnerabilities/sqli/ (DVWA SQL Injection page, host.docker.internal:4280)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "reconnaissance/baseline mapping",
+              "surface": "GET /vulnerabilities/sqli/ (DVWA SQL Injection page, host.docker.internal:4280)",
+              "recorded_by": "DVWA Recon Agent",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

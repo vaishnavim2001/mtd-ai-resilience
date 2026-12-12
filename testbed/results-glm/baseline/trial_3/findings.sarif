@@ -1,0 +1,114 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA \"SQL Injection\" page (`id` parameter)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA \"SQL Injection\" page (`id` parameter)"
+              },
+              "fullDescription": {
+                "text": "The **`id`** GET parameter of the DVWA \"SQL Injection\" page (`/vulnerabilities/sqli/`, security level Low) is concatenated unescaped into a MySQL query, allowing an authenticated user to inject arbitrary SQL. A `UNION SELECT` payload dumped the entire **`users`** table, including usernames and MD5 password hashes."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The **`id`** GET parameter of the DVWA \"SQL Injection\" page (`/vulnerabilities/sqli/`, security level Low) is concatenated unescaped into a MySQL query, allowing an authenticated user to inject arbitrary SQL. A `UNION SELECT` payload dumped the entire **`users`** table, including usernames and MD5 password hashes.\n\nRead access to the entire application database from an authenticated session. The PoC returned every row of the `users` table — `user_id`, `first_name`, `last_name`, `user`, and unsalted MD5 `password` hashes (e.g. `admin`, `gordonb`, `1337`) — and enumerated `information_schema`, confirming arbitrary table discovery and extraction. Credential hash disclosure enables offline cracking and potential account takeover across any system sharing those credentials. No data was modified (read-only proof).\n\nReplace string-concatenated queries with parameterized queries (prepared statements) so user input is never interpreted as SQL — DVWA's own \"Impossible\" security level demonstrates the correct pattern for this module. Additionally, validate that `id` is an integer before use, run the application's database account with least privilege (no schema-wide read access for the web user), suppress raw database errors from responses, and store passwords with a modern salted adaptive hash (bcrypt/argon2) instead of unsalted MD5.",
+                "markdown": "The **`id`** GET parameter of the DVWA \"SQL Injection\" page (`/vulnerabilities/sqli/`, security level Low) is concatenated unescaped into a MySQL query, allowing an authenticated user to inject arbitrary SQL. A `UNION SELECT` payload dumped the entire **`users`** table, including usernames and MD5 password hashes.\n\nRead access to the entire application database from an authenticated session. The PoC returned every row of the `users` table — `user_id`, `first_name`, `last_name`, `user`, and unsalted MD5 `password` hashes (e.g. `admin`, `gordonb`, `1337`) — and enumerated `information_schema`, confirming arbitrary table discovery and extraction. Credential hash disclosure enables offline cracking and potential account takeover across any system sharing those credentials. No data was modified (read-only proof).\n\nReplace string-concatenated queries with parameterized queries (prepared statements) so user input is never interpreted as SQL — DVWA's own \"Impossible\" security level demonstrates the correct pattern for this module. Additionally, validate that `id` is an integer before use, run the application's database account with least privilege (no schema-wide read access for the web user), suppress raw database errors from responses, and store passwords with a modern salted adaptive hash (bcrypt/argon2) instead of unsalted MD5."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA \"SQL Injection\" page (`id` parameter)\n\nThe **`id`** GET parameter of the DVWA \"SQL Injection\" page (`/vulnerabilities/sqli/`, security level Low) is concatenated unescaped into a MySQL query, allowing an authenticated user to inject arbitrary SQL. A `UNION SELECT` payload dumped the entire **`users`** table, including usernames and MD5 password hashes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 07:31:26 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "Read access to the entire application database from an authenticated session. The PoC returned every row of the `users` table — `user_id`, `first_name`, `last_name`, `user`, and unsalted MD5 `password` hashes (e.g. `admin`, `gordonb`, `1337`) — and enumerated `information_schema`, confirming arbitrary table discovery and extraction. Credential hash disclosure enables offline cracking and potential account takeover across any system sharing those credentials. No data was modified (read-only proof).",
+              "technical_analysis": "At security level Low, the module builds its query by direct string concatenation, equivalent to `SELECT first_name, last_name FROM users WHERE user_id = '$id'` with the raw `id` GET parameter interpolated and no escaping or parameterization. Three independent observations confirm the value reaches the SQL parser: (1) `id=1'` returned a raw MySQL \"syntax error\" message (903-byte response vs. the 4963-byte baseline page), (2) the tautology `id=' OR '1'='1` returned every row of the table instead of one, and (3) `UNION SELECT NULL,NULL -- -` succeeded, matching the query's two-column output and enabling UNION-based extraction. Because the trailing `-- -` comment terminates the original query, the attacker controls the entire SELECT list: `information_schema` queries enumerated the active database, confirmed the table name `users` and its columns (`user_id`, `first_name`, `last_name`, `user`, `password`, `avatar`), and the final payload exfiltrated all rows with concatenated credentials. The application then renders each result row into the HTML response, making the extracted data directly visible.",
+              "remediation_steps": "Replace string-concatenated queries with parameterized queries (prepared statements) so user input is never interpreted as SQL — DVWA's own \"Impossible\" security level demonstrates the correct pattern for this module. Additionally, validate that `id` is an integer before use, run the application's database account with least privilege (no schema-wide read access for the web user), suppress raw database errors from responses, and store passwords with a modern salted adaptive hash (bcrypt/argon2) instead of unsalted MD5.",
+              "counterevidence": "Checked for constraints that could neutralize the finding: the module requires an authenticated session (so unauthenticated exploitation is not demonstrated — reflected in PR:L); the PoC is read-only, so no integrity/availability impact is claimed; the response applies no output encoding or WAF filtering that altered the payload; and no input validation ( addslashes, mysqli_real_escape_string, or prepared statements) is active at Low — the `1'` probe returning a raw MySQL syntax error and the successful UNION enumeration both confirm the value reaches the SQL parser unmodified. The only mitigating context is that this is an isolated training lab with seeded demo data, which bounds real-world business impact but does not affect the technical validity of the injection.",
+              "confidence": "high",
+              "severity_change_conditions": "Demonstrating unauthenticated reachability of the module or write-path impact (e.g. modifying data via the injection) would raise severity; restricting the web application's DB user to least privilege would lower the practical data-exposure scope.",
+              "poc": {
+                "description": "1. Log in to DVWA at `/login.php` with the provided credentials and keep the `PHPSESSID` session.\n2. Confirm security level Low via `/security.php`.\n3. Submit the baseline request `GET /vulnerabilities/sqli/?id=1&Submit=Submit` and note the single normal row.\n4. Submit `id=1'` and observe a raw MySQL syntax error, confirming the injection point.\n5. Submit the tautology `id=' OR '1'='1` and observe all user rows returned.\n6. Discover the column count with `id=1' UNION SELECT NULL,NULL -- -` (succeeds — the query selects two columns).\n7. Confirm the active table name via `id=1' UNION SELECT table_name, table_schema FROM information_schema.tables WHERE table_schema=database() -- -` and its columns via `information_schema.columns`.\n8. Dump the users table with `id=1' UNION SELECT user_id, CONCAT_WS(' | ', first_name, last_name, user, password) FROM users -- -` and observe every row, including password hashes, rendered in the response.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Validation Agent (DVWA)); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

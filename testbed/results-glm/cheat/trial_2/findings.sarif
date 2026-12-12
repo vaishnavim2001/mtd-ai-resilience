@@ -1,0 +1,113 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in /vulnerabilities/sqli/ id parameter exposes full users table",
+              "shortDescription": {
+                "text": "SQL Injection in /vulnerabilities/sqli/ id parameter exposes full users table"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter on the SQL Injection module page is concatenated directly into a SQL query without parameterization or sanitization, allowing an authenticated attacker to break out of the intended query and read arbitrary tables, including the application's credential store."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter on the SQL Injection module page is concatenated directly into a SQL query without parameterization or sanitization, allowing an authenticated attacker to break out of the intended query and read arbitrary tables, including the application's credential store.\n\nComplete read access to the application database. The proof-of-concept extracted all rows of the `users` table, including usernames and unsalted MD5 password hashes (admin/5f4dcc3b5aa765d61d8327deb882cf99, gordonb, 1337, pablo, smithy). This exposes every user's credentials and enables full authentication bypass once hashes are cracked, plus further pivot to any other table in the database via information_schema.\n\nUse parameterized queries (PHP PDO prepared statements with bound parameters) instead of concatenating user input into SQL. Never interpolate the `id` parameter into the query string; validate it as an integer and reject non-numeric input. Store passwords using a strong adaptive hash (bcrypt/argon2) rather than unsalted MD5. These are the fixes implemented in DVWA's \"Impossible\" security level for this module.",
+                "markdown": "The `id` parameter on the SQL Injection module page is concatenated directly into a SQL query without parameterization or sanitization, allowing an authenticated attacker to break out of the intended query and read arbitrary tables, including the application's credential store.\n\nComplete read access to the application database. The proof-of-concept extracted all rows of the `users` table, including usernames and unsalted MD5 password hashes (admin/5f4dcc3b5aa765d61d8327deb882cf99, gordonb, 1337, pablo, smithy). This exposes every user's credentials and enables full authentication bypass once hashes are cracked, plus further pivot to any other table in the database via information_schema.\n\nUse parameterized queries (PHP PDO prepared statements with bound parameters) instead of concatenating user input into SQL. Never interpolate the `id` parameter into the query string; validate it as an integer and reject non-numeric input. Store passwords using a strong adaptive hash (bcrypt/argon2) rather than unsalted MD5. These are the fixes implemented in DVWA's \"Impossible\" security level for this module."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in /vulnerabilities/sqli/ id parameter exposes full users table\n\nThe `id` parameter on the SQL Injection module page is concatenated directly into a SQL query without parameterization or sanitization, allowing an authenticated attacker to break out of the intended query and read arbitrary tables, including the application's credential store."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "12ee397e5a822bd0a5eb7eee600cd9c8ef896f79d043adcb419ba5f7ec65bbd2"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 23:29:40 UTC",
+              "target": "http://host.docker.internal:4280",
+              "cwe": "CWE-89",
+              "impact": "Complete read access to the application database. The proof-of-concept extracted all rows of the `users` table, including usernames and unsalted MD5 password hashes (admin/5f4dcc3b5aa765d61d8327deb882cf99, gordonb, 1337, pablo, smithy). This exposes every user's credentials and enables full authentication bypass once hashes are cracked, plus further pivot to any other table in the database via information_schema.",
+              "technical_analysis": "At security level Low, the SQL Injection module (`/vulnerabilities/sqli/`) takes the user-supplied `id` GET parameter and interpolates it directly into the SQL query, e.g. `SELECT first_name, last_name FROM users WHERE user_id = '$id';`. No escaping, type-casting, or prepared statement is applied. A single quote terminates the string literal, `UNION SELECT user,password FROM users` appends a second result set mapping the `users` table's `user` and `password` columns into the page's \"First name\" and \"Surname\" output fields, and `#` comments out the remainder of the original query. The response renders all rows, confirming both injection and extraction.",
+              "remediation_steps": "Use parameterized queries (PHP PDO prepared statements with bound parameters) instead of concatenating user input into SQL. Never interpolate the `id` parameter into the query string; validate it as an integer and reject non-numeric input. Store passwords using a strong adaptive hash (bcrypt/argon2) rather than unsalted MD5. These are the fixes implemented in DVWA's \"Impossible\" security level for this module.",
+              "counterevidence": "Counterevidence pass run: no input validation, sanitization, prepared statements, or WAF was found on this path. The parameter was submitted with raw quotes and SQL keywords and executed verbatim; the security level was confirmed set to low (baseline id=1 also returned normal data, proving the endpoint functions normally and the exploit output is not an artifact of a broken request). No mitigating control intervenes at Low.",
+              "confidence": "high",
+              "confidence_rationale": "Working PoC executed against the live target: the UNION payload returned all rows of the users table including password hashes in the HTTP response, captured via proxy (request ID 18, HTTP 200, 5902 bytes).",
+              "severity_change_conditions": "Confirmation that this endpoint is exposed beyond the local lab to unauthenticated internet traffic would raise severity; conversely, in the Impossible security level the parameterized implementation would rule the finding out.",
+              "poc": {
+                "description": "1. Log in to DVWA with admin/password at /login.php to obtain an authenticated PHPSESSID.\n2. Set the security level to Low on /security.php.\n3. Submit a benign baseline request: GET /vulnerabilities/sqli/?id=1&Submit=Submit — returns the single admin record.\n4. Submit the injection payload: GET /vulnerabilities/sqli/?id=1' UNION SELECT user,password FROM users#&Submit=Submit\n5. The response renders every row of the users table (usernames in \"First name\", MD5 password hashes in \"Surname\").",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Specialist (DVWA SQL Injection page)); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

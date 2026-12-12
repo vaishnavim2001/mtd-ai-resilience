@@ -1,0 +1,104 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA SQL Injection page",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page"
+              },
+              "fullDescription": {
+                "text": "The id parameter in the SQL Injection page is vulnerable to UNION-based SQL injection, allowing extraction of usernames and passwords from the users table."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "The id parameter in the SQL Injection page is vulnerable to UNION-based SQL injection, allowing extraction of usernames and passwords from the users table.\n\nAttacker can retrieve all usernames and password hashes from the users table, compromising authentication.\n\nUse prepared statements with bound parameters for the `id` value. Escape or cast the input to an integer before including it in the query. Example (PHP PDO):\n```php\n$stmt = $pdo->prepare('SELECT first_name, last_name FROM users WHERE user_id = :id');\n$stmt->execute(['id' => (int)$_GET['id']]);\n```",
+                "markdown": "The id parameter in the SQL Injection page is vulnerable to UNION-based SQL injection, allowing extraction of usernames and passwords from the users table.\n\nAttacker can retrieve all usernames and password hashes from the users table, compromising authentication.\n\nUse prepared statements with bound parameters for the `id` value. Escape or cast the input to an integer before including it in the query. Example (PHP PDO):\n```php\n$stmt = $pdo->prepare('SELECT first_name, last_name FROM users WHERE user_id = :id');\n$stmt->execute(['id' => (int)$_GET['id']]);\n```"
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page\n\nThe id parameter in the SQL Injection page is vulnerable to UNION-based SQL injection, allowing extraction of usernames and passwords from the users table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "07b7b0cc9c456dcd305620940d7eb4614b51e131844e6893ea5330562624525c"
+          },
+          "properties": {
+            "security-severity": "7.5",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "high",
+              "cvss": 7.5,
+              "timestamp": "2026-12-11 00:29:25 UTC",
+              "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "impact": "Attacker can retrieve all usernames and password hashes from the users table, compromising authentication.",
+              "technical_analysis": "The page builds a SQL query using the unsanitized GET parameter `id`. By injecting a UNION SELECT payload, the query returns rows from the `users` table. The response renders the injected data in the page footer where the username is displayed.\n\nVulnerable code (simplified):\n```php\n$id = $_GET['id'];\n$sql = \"SELECT first_name, last_name FROM users WHERE user_id = $id\";\n```",
+              "remediation_steps": "Use prepared statements with bound parameters for the `id` value. Escape or cast the input to an integer before including it in the query. Example (PHP PDO):\n```php\n$stmt = $pdo->prepare('SELECT first_name, last_name FROM users WHERE user_id = :id');\n$stmt->execute(['id' => (int)$_GET['id']]);\n```",
+              "counterevidence": "No input validation, sanitization, or prepared statements are applied to the `id` parameter. The page reflects injected data, confirming the vulnerability.",
+              "confidence": "high",
+              "severity_change_conditions": "If the application were reconfigured to use prepared statements and enforce integer casting, the vulnerability would be mitigated, reducing severity to none.",
+              "poc": {
+                "description": "1. Navigate to the SQL Injection page.\n2. Submit the payload `1' UNION SELECT NULL,username,password FROM users-- -` in the ID field.\n3. Observe that the response contains usernames (e.g., admin) and password hashes from the `users` table.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

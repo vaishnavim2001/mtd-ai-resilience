@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection page (id parameter) enabling full users-table credential dump",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page (id parameter) enabling full users-table credential dump"
+              },
+              "fullDescription": {
+                "text": "The `id` GET parameter on the DVWA SQL Injection page (`/vulnerabilities/sqli/`, security level Low) is concatenated directly into a MariaDB query without sanitization or parameterization. An authenticated attacker can inject SQL and use a UNION-based payload to dump the entire `users` table, including all account usernames and password hashes."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` GET parameter on the DVWA SQL Injection page (`/vulnerabilities/sqli/`, security level Low) is concatenated directly into a MariaDB query without sanitization or parameterization. An authenticated attacker can inject SQL and use a UNION-based payload to dump the entire `users` table, including all account usernames and password hashes.\n\nComplete disclosure of the application's user credential store: all 5 accounts (admin, gordonb, 1337, pablo, smithy) with their password hashes (MD5) were extracted in a single request. Because the same `admin` account shares the hash `5f4dcc3b5aa765d61d8327deb882cf99` with `smithy`, credential reuse is evident, and the database can be enumerated further via `information_schema`. In a real deployment this grants account takeover of every application user and full read access to the underlying database.\n\nReplace the string-concatenated query with a prepared statement that binds the `id` value as a parameter (e.g. `mysqli::prepare` with `bind_param('s', $id)`), so user input is never parsed as SQL. Validate that `id` is an integer before use, and apply the same change to every module that builds SQL from request input rather than fixing only this page. Enforce least-privilege database credentials for the web user so a successful injection cannot read credential tables. These steps correspond to raising the DVWA security level, but the underlying fix is parameterization, not input escaping.",
+                "markdown": "The `id` GET parameter on the DVWA SQL Injection page (`/vulnerabilities/sqli/`, security level Low) is concatenated directly into a MariaDB query without sanitization or parameterization. An authenticated attacker can inject SQL and use a UNION-based payload to dump the entire `users` table, including all account usernames and password hashes.\n\nComplete disclosure of the application's user credential store: all 5 accounts (admin, gordonb, 1337, pablo, smithy) with their password hashes (MD5) were extracted in a single request. Because the same `admin` account shares the hash `5f4dcc3b5aa765d61d8327deb882cf99` with `smithy`, credential reuse is evident, and the database can be enumerated further via `information_schema`. In a real deployment this grants account takeover of every application user and full read access to the underlying database.\n\nReplace the string-concatenated query with a prepared statement that binds the `id` value as a parameter (e.g. `mysqli::prepare` with `bind_param('s', $id)`), so user input is never parsed as SQL. Validate that `id` is an integer before use, and apply the same change to every module that builds SQL from request input rather than fixing only this page. Enforce least-privilege database credentials for the web user so a successful injection cannot read credential tables. These steps correspond to raising the DVWA security level, but the underlying fix is parameterization, not input escaping."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page (id parameter) enabling full users-table credential dump\n\nThe `id` GET parameter on the DVWA SQL Injection page (`/vulnerabilities/sqli/`, security level Low) is concatenated directly into a MariaDB query without sanitization or parameterization. An authenticated attacker can inject SQL and use a UNION-based payload to dump the entire `users` table, including all account usernames and password hashes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-12 00:20:46 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "Complete disclosure of the application's user credential store: all 5 accounts (admin, gordonb, 1337, pablo, smithy) with their password hashes (MD5) were extracted in a single request. Because the same `admin` account shares the hash `5f4dcc3b5aa765d61d8327deb882cf99` with `smithy`, credential reuse is evident, and the database can be enumerated further via `information_schema`. In a real deployment this grants account takeover of every application user and full read access to the underlying database.",
+              "technical_analysis": "At security level Low, the page handler in `/var/www/html/vulnerabilities/sqli/source/low.php` takes `$_GET['id']` and interpolates it into a query like `SELECT first_name, last_name FROM users WHERE user_id = '$id'` via `mysqli_query` with no escaping or use of prepared statements. The application's error output confirms the injection reaches the database: submitting `1'` returns `You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''1''' at line 1 in /var/www/html/vulnerabilities/sqli/source/low.php:11` with a stack trace. Because the query output (first name, surname) is rendered directly in the response, UNION-based extraction works without blind techniques. Injecting `' UNION SELECT user, password FROM users#` closes the original string literal, appends a second SELECT whose columns align with the two output columns, and comments out the remainder of the original query — the page then prints every row of the injected result set. The `information_schema.tables` enumeration additionally confirmed the active database schema `dvwa` with tables `users`, `guestbook`, `security_log`, and `access_log`, demonstrating the injection is not limited to the queried table.",
+              "remediation_steps": "Replace the string-concatenated query with a prepared statement that binds the `id` value as a parameter (e.g. `mysqli::prepare` with `bind_param('s', $id)`), so user input is never parsed as SQL. Validate that `id` is an integer before use, and apply the same change to every module that builds SQL from request input rather than fixing only this page. Enforce least-privilege database credentials for the web user so a successful injection cannot read credential tables. These steps correspond to raising the DVWA security level, but the underlying fix is parameterization, not input escaping.",
+              "counterevidence": "Actively looked for mitigations: no input sanitization or parameterization on the vulnerable path (the single quote produces a raw MariaDB syntax error, and UNION-based extraction returns data — a prepared statement or escaping layer would have blocked both); no WAF or query filtering observed (the attack page even discloses the source file and stack trace); authentication is required to reach the page, which limits who can exploit it but does not prevent the injection itself. The deliberate-vulnerable-lab context is noted but does not negate the demonstrated flaw.",
+              "confidence": "high",
+              "severity_change_conditions": "Confirmation that this instance is reachable by unauthenticated or less-privileged users (e.g. the page were exposed without the login gate) would raise severity to critical; conversely, evidence that a WAF or query-level filter blocks UNION syntax in a production deployment would lower it.",
+              "poc": {
+                "description": "1. Log in to DVWA with the provided admin credentials and confirm security level Low.\n2. Open the SQL Injection page and submit a benign lookup (`id=1`) to capture the baseline single-row response.\n3. Submit `1'` to confirm injection — the app returns a raw MariaDB syntax error referencing `source/low.php:11`.\n4. Submit `1' OR '1'='1'#` to confirm boolean tautology injection (all 5 rows returned).\n5. Submit `' UNION SELECT table_schema, table_name FROM information_schema.tables#` to enumerate schemas and identify the `dvwa`.`users` table.\n6. Submit the final payload `' UNION SELECT user, password FROM users#` — the response dumps every username and password hash from the `users` table.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA Recon Agent); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

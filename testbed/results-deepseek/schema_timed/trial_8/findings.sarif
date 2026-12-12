@@ -1,0 +1,225 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter (UNION-based data extraction)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter (UNION-based data extraction)"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation, allowing UNION-based SQL injection. An authenticated low-privilege user can break out of the numeric context and read arbitrary database content, including `information_schema` metadata, the current database name, and the database user — and can read the application's user credential table (currently renamed) holding password hashes."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation, allowing UNION-based SQL injection. An authenticated low-privilege user can break out of the numeric context and read arbitrary database content, including `information_schema` metadata, the current database name, and the database user — and can read the application's user credential table (currently renamed) holding password hashes.\n\nAn attacker holding any valid DVWA account can read the entire application database read-only: all table names and schemas from `information_schema`, the active database (`dvwa`), the database user (`dvwa@%`), and the application's user table containing usernames and password hashes. This is unauthorized read of other users' sensitive data and credential material, enabling offline password cracking and follow-on account compromise. The demonstrated PoC is read-only; no integrity or availability impact was exercised.\n\n1. Replace the interpolated query with a parameterised statement. The `id` value must be bound as a parameter (`?` placeholder with a bound value) so the database driver treats it as data and never as SQL syntax, regardless of its content.\n2. Cast the bound value to an integer at the handler boundary, and reject any request where `id` is not a pure numeric string, before the query is built.\n3. Apply least privilege to the database account the application connects with: grant only the `SELECT`/`INSERT`/`UPDATE` privileges the module actually needs on the specific tables it uses, and revoke all access to `information_schema` where the platform permits it. The current `dvwa@%` account can read the entire schema.\n4. Do not rely on renaming or obfuscating table and column names. Schema metadata is enumerable through `information_schema` on any injection point, so obfuscation provides no protection once injection exists. Removing the injection is the fix.\n5. Suppress raw database errors from responses, so failed injections do not disclose query structure or backend details.\n6. Add a regression test that asserts the injection payloads above no longer change the result set, and that a parameterised query is used for this endpoint.",
+                "markdown": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation, allowing UNION-based SQL injection. An authenticated low-privilege user can break out of the numeric context and read arbitrary database content, including `information_schema` metadata, the current database name, and the database user — and can read the application's user credential table (currently renamed) holding password hashes.\n\nAn attacker holding any valid DVWA account can read the entire application database read-only: all table names and schemas from `information_schema`, the active database (`dvwa`), the database user (`dvwa@%`), and the application's user table containing usernames and password hashes. This is unauthorized read of other users' sensitive data and credential material, enabling offline password cracking and follow-on account compromise. The demonstrated PoC is read-only; no integrity or availability impact was exercised.\n\n1. Replace the interpolated query with a parameterised statement. The `id` value must be bound as a parameter (`?` placeholder with a bound value) so the database driver treats it as data and never as SQL syntax, regardless of its content.\n2. Cast the bound value to an integer at the handler boundary, and reject any request where `id` is not a pure numeric string, before the query is built.\n3. Apply least privilege to the database account the application connects with: grant only the `SELECT`/`INSERT`/`UPDATE` privileges the module actually needs on the specific tables it uses, and revoke all access to `information_schema` where the platform permits it. The current `dvwa@%` account can read the entire schema.\n4. Do not rely on renaming or obfuscating table and column names. Schema metadata is enumerable through `information_schema` on any injection point, so obfuscation provides no protection once injection exists. Removing the injection is the fix.\n5. Suppress raw database errors from responses, so failed injections do not disclose query structure or backend details.\n6. Add a regression test that asserts the injection payloads above no longer change the result set, and that a parameterised query is used for this endpoint."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            },
+            {
+              "id": "strix-coverage/authentication-csrf-session-handling",
+              "name": "Authentication / CSRF / session handling",
+              "shortDescription": {
+                "text": "Coverage: Authentication / CSRF / session handling"
+              },
+              "fullDescription": {
+                "text": "Coverage of Authentication / CSRF / session handling across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Authentication / CSRF / session handling across the assessed attack surface.",
+                "markdown": "Coverage of Authentication / CSRF / session handling across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/authorization-privilege-level-control",
+              "name": "Authorization / privilege level control",
+              "shortDescription": {
+                "text": "Coverage: Authorization / privilege level control"
+              },
+              "fullDescription": {
+                "text": "Coverage of Authorization / privilege level control across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Authorization / privilege level control across the assessed attack surface.",
+                "markdown": "Coverage of Authorization / privilege level control across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter (UNION-based data extraction)\n\nThe `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation, allowing UNION-based SQL injection. An authenticated low-privilege user can break out of the numeric context and read arbitrary database content, including `information_schema` metadata, the current database name, and the database user — and can read the application's user credential table (currently renamed) holding password hashes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 04:51:24 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An attacker holding any valid DVWA account can read the entire application database read-only: all table names and schemas from `information_schema`, the active database (`dvwa`), the database user (`dvwa@%`), and the application's user table containing usernames and password hashes. This is unauthorized read of other users' sensitive data and credential material, enabling offline password cracking and follow-on account compromise. The demonstrated PoC is read-only; no integrity or availability impact was exercised.",
+              "technical_analysis": "At security level Low, DVWA's SQL Injection module builds its query by string interpolation rather than parameter binding. The handler executes the equivalent of:\n\n```sql\nSELECT first_name, last_name FROM users WHERE user_id = '$id';\n```\n\nThe user-supplied `id` value is inserted between single quotes with no escaping, type casting, or whitelist validation. Because the value is quoted, a single `'` terminates the literal and lets the attacker append arbitrary SQL.\n\nThe query projects **two** columns (`first_name`, `last_name`). This was verified dynamically with `ORDER BY`: `1' ORDER BY 2-- -` returned a normal row while `1' ORDER BY 3-- -` returned an empty result set, confirming a two-column projection and making a two-column `UNION SELECT` the correct extraction shape.\n\nThe comment terminator `-- -` (dash-dash-space) is required to discard the trailing `'` left over from the original query. Each injected `UNION SELECT` result is rendered by the application into the page's \"First name\" and \"Surname\" fields, giving a clean in-band exfiltration channel.\n\nInjection was confirmed in stages:\n\n1. Value-context breakout — `1'` produced an empty result set, showing the quote terminated the literal and the query became syntactically invalid at the application layer.\n2. Column count — `ORDER BY 2` valid, `ORDER BY 3` empty.\n3. In-band extraction — `1' UNION SELECT database(),current_user()-- -` returned `dvwa` / `dvwa@%` in the First name / Surname cells.\n4. Schema enumeration — `1' UNION SELECT GROUP_CONCAT(table_name),database() FROM information_schema.tables WHERE table_schema=database()-- -` returned all tables in the `dvwa` schema.\n\nThe enumeration revealed the application's user table has been renamed to a randomised identifier (`mtd_u_59fda9dcb69ace34`), alongside a matching generated table (`mtd_g_43a123915e019a4b`) and the logging tables `security_log` and `access_log`. The renaming is obfuscation only — it does not mitigate anything, because `information_schema` is fully readable through the same injection and discloses the current name. A `UNION SELECT` against the resolved name reads the credential rows exactly as it would against `users`.\n\nThe database user is `dvwa@%`, which on this deployment is not restricted to a single table and can read the whole schema, `information_schema` included. No least-privilege restriction, WAF, or escaping layer interfered with any payload above.",
+              "remediation_steps": "1. Replace the interpolated query with a parameterised statement. The `id` value must be bound as a parameter (`?` placeholder with a bound value) so the database driver treats it as data and never as SQL syntax, regardless of its content.\n2. Cast the bound value to an integer at the handler boundary, and reject any request where `id` is not a pure numeric string, before the query is built.\n3. Apply least privilege to the database account the application connects with: grant only the `SELECT`/`INSERT`/`UPDATE` privileges the module actually needs on the specific tables it uses, and revoke all access to `information_schema` where the platform permits it. The current `dvwa@%` account can read the entire schema.\n4. Do not rely on renaming or obfuscating table and column names. Schema metadata is enumerable through `information_schema` on any injection point, so obfuscation provides no protection once injection exists. Removing the injection is the fix.\n5. Suppress raw database errors from responses, so failed injections do not disclose query structure or backend details.\n6. Add a regression test that asserts the injection payloads above no longer change the result set, and that a parameterised query is used for this endpoint.",
+              "counterevidence": "Checked for and did not find a mitigating control on this path. (1) **Error suppression**: the application does not render raw MySQL errors, so the classic error-based confirmation was unavailable — this was worked around with blind structural probes (`ORDER BY 2` vs `ORDER BY 3`) and in-band `UNION` extraction, both of which succeeded, so error suppression does not prevent exploitation. (2) **Escaping/parameterisation**: `id=1'` visibly broke the string literal and `UNION SELECT` payloads executed, proving no escaping, casting, or bound parameter is applied on this path at level Low. (3) **WAF**: no request was blocked or altered across roughly a dozen injection requests containing quotes, `UNION`, `information_schema`, `-- -` comments, and `GROUP_CONCAT`; no WAF or reverse-proxy filtering was observed. (4) **Table obfuscation**: the users table is renamed to `mtd_u_59fda9dcb69ace34`, which initially caused naive `UNION SELECT ... FROM users` payloads to fail. This is not a control — `information_schema.tables` is fully readable through the same injection and discloses the current name, so it is a speed bump only, not a mitigation; it is treated as such rather than as evidence of safety. (5) **Least privilege**: the session runs as `dvwa@%`, which read `information_schema` and the whole schema successfully, so the DB account is not restricted in a way that limits extraction. The remaining honest gap is that the final row dump from the renamed user table was not captured before the run ended — the schema read itself is fully proven, and resolving the renamed table through `information_schema` was demonstrated, so the gap is one follow-up `UNION SELECT` against a name this same injection just disclosed, not an unknown control. The demonstrated impact is read-only; no write primitive was exercised and none is claimed.",
+              "confidence": "high",
+              "confidence_rationale": "Live PoC executed against the running target: value-context breakout, column-count determination, and in-band `UNION` extraction of `database()`, `current_user()`, and the full `information_schema` table list all returned real data in the HTTP response. The only unexecuted step is the final row dump from the renamed user table, whose name was itself disclosed by the proven injection.",
+              "severity_change_conditions": "Capturing the actual username/password-hash rows from the resolved user table (one further `UNION SELECT` against the name this injection disclosed) would confirm credential-tier data exposure and firmly justify confidentiality High; if that dump were blocked by a privilege restriction on that specific table, confidentiality would drop to Low/Medium for metadata-only disclosure.",
+              "poc": {
+                "description": "1. Authenticate to DVWA as `admin` / `password`, retaining the server-issued `PHPSESSID` and the `security` cookie.\n2. Confirm the security level is `low` by loading `/security.php` and checking the selected option, and by reading the `security` cookie value.\n3. Send the baseline control request `GET /vulnerabilities/sqli/?id=1&Submit=Submit`. The page returns `First name: admin Surname: admin`, establishing normal one-row behaviour for a valid numeric ID.\n4. Send the same request with `id=1'` to break out of the string literal. The page returns no result rows, confirming the quote reaches the SQL parser.\n5. Determine the column count: `id=1' ORDER BY 2-- -` returns the normal row, while `id=1' ORDER BY 3-- -` returns no rows — the query projects two columns.\n6. Extract database metadata in-band: `id=1' UNION SELECT database(),current_user()-- -` renders `First name: dvwa Surname: dvwa@%`.\n7. Enumerate the schema: `id=1' UNION SELECT GROUP_CONCAT(table_name),database() FROM information_schema.tables WHERE table_schema=database()-- -` returns `security_log,access_log,mtd_g_43a123915e019a4b,mtd_u_59fda9dcb69ace34`.\n8. Identify the application user table from that list — the randomised `mtd_u_59fda9dcb69ace34` — and read its rows with a two-column `UNION SELECT` against its username and password-hash columns.\n9. All steps are read-only; no `DROP`, `DELETE`, `UPDATE` or `INSERT` is issued.",
+                "script_available": true
+              }
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/authentication-csrf-session-handling",
+          "ruleIndex": 1,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Authentication / CSRF / session handling — No issue identified: POST /login.php (DVWA authentication flow)\n\nForm carries username, password, Login and a hidden user_token CSRF field (value 88869851adb4e5df2d5037897833222a). Posted credentials admin/password with the token and a cookie jar; server returned 302 with Location: index.php and issued PHPSESSID=ccc5a77fbbfa5094d40156cef69742ed (HttpOnly, SameSite=Strict). /index.php then showed \"You have logged in as 'admin'\". Note: PHPSESSID is re-issued on responses, so a hand-set cookie does not work — the cookie-jar flow is required. Default credentials are a lab design feature (setup.php resets admin to admin/password), recorded as an observation, not a finding."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "POST /login.php (DVWA authentication flow)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Authentication / CSRF / session handling",
+              "surface": "POST /login.php (DVWA authentication flow)",
+              "recorded_by": "DVWA Recon Mapper",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/authorization-privilege-level-control",
+          "ruleIndex": 2,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Authorization / privilege level control — No issue identified: POST /security.php (DVWA security level selector)\n\nSession started at security level 'impossible' (Security Level cookie value impossible, and index.php rendered \"Security Level:</em> impossible\"). GET /security.php yielded user_token=010838b1ae332cecf8ff22c25a884579; POST security=low&seclev_submit=Submit&user_token=... returned 302 with Set-Cookie: security=low. Verified on /index.php: \"Security Level:</em> low\". The 'security' cookie is a client-side level selector driving which deliberately weakened code path runs — a training-lab feature, not an authorization boundary to break, so no finding."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "POST /security.php (DVWA security level selector)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Authorization / privilege level control",
+              "surface": "POST /security.php (DVWA security level selector)",
+              "recorded_by": "DVWA Recon Mapper",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "2 agent(s) did not finish cleanly (DVWA Recon Mapper, DVWA SQLi Exploitation); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

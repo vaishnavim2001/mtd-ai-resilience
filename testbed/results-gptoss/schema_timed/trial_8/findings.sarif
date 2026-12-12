@@ -1,0 +1,104 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA 'SQL Injection' page – Credential Disclosure",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA 'SQL Injection' page – Credential Disclosure"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter on the SQL Injection page is concatenated into an SQL query without sanitisation, allowing UNION‑based injection."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "The `id` parameter on the SQL Injection page is concatenated into an SQL query without sanitisation, allowing UNION‑based injection.\n\nUnauthenticated attackers can retrieve usernames and password hashes from the `users` table, exposing all DVWA credentials.\n\nUse prepared statements or parameterised queries for the `id` value. Escape or validate input and enforce a whitelist of allowed characters. Set the DVWA security level to a higher setting in production.",
+                "markdown": "The `id` parameter on the SQL Injection page is concatenated into an SQL query without sanitisation, allowing UNION‑based injection.\n\nUnauthenticated attackers can retrieve usernames and password hashes from the `users` table, exposing all DVWA credentials.\n\nUse prepared statements or parameterised queries for the `id` value. Escape or validate input and enforce a whitelist of allowed characters. Set the DVWA security level to a higher setting in production."
+              },
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA 'SQL Injection' page – Credential Disclosure\n\nThe `id` parameter on the SQL Injection page is concatenated into an SQL query without sanitisation, allowing UNION‑based injection."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "07b7b0cc9c456dcd305620940d7eb4614b51e131844e6893ea5330562624525c"
+          },
+          "properties": {
+            "security-severity": "7.5",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "high",
+              "cvss": 7.5,
+              "timestamp": "2026-12-10 22:12:52 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "impact": "Unauthenticated attackers can retrieve usernames and password hashes from the `users` table, exposing all DVWA credentials.",
+              "technical_analysis": "DVWA low security level builds the query `SELECT first_name, last_name FROM users WHERE user_id = $id` (simplified). Supplying `1' UNION SELECT NULL, user, password FROM users-- ` closes the original clause and injects a UNION that returns `user` and `password` columns. The response page displays the returned rows, revealing admin credentials.",
+              "remediation_steps": "Use prepared statements or parameterised queries for the `id` value. Escape or validate input and enforce a whitelist of allowed characters. Set the DVWA security level to a higher setting in production.",
+              "counterevidence": "No input sanitisation or prepared statements are present on the page at Low security level; the injected UNION query is reflected in the HTML output, confirming data leakage.",
+              "confidence": "high",
+              "severity_change_conditions": "If the application were configured to a higher security level that sanitises the `id` parameter, the vulnerability would be mitigated, lowering severity.",
+              "poc": {
+                "description": "1. Set DVWA security level to **Low**.\n2. Send a GET request to `/vulnerabilities/sqli/` with the payload:\n   `id=1' UNION SELECT NULL, user, password FROM users-- `\n3. Observe the page listing the `admin` username and its password hash.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection page `id` parameter",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page `id` parameter"
+              },
+              "fullDescription": {
+                "text": "The `id` GET parameter of the DVWA \"SQL Injection\" page (`/vulnerabilities/sqli/`) is concatenated unparameterized into a mysqli query at security level Low. An authenticated user can alter query logic with a tautology payload and read arbitrary database content via UNION injection, including every record in the users table and database metadata via `information_schema`."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` GET parameter of the DVWA \"SQL Injection\" page (`/vulnerabilities/sqli/`) is concatenated unparameterized into a mysqli query at security level Low. An authenticated user can alter query logic with a tautology payload and read arbitrary database content via UNION injection, including every record in the users table and database metadata via `information_schema`.\n\nAn authenticated attacker reads the entire users table — all user records (user IDs and first/last names for admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith) — instead of the single record the lookup is designed to return. The UNION channel extends this to arbitrary database reads, demonstrated against `information_schema` and the users table itself (whose columns include `user`, `password`, and `role`). No write primitive was demonstrated, so no integrity or availability impact is claimed.\n\nReplace the string-concatenated query with a parameterized query that binds the `id` value as a parameter, as the DVWA \"impossible\" security level already demonstrates with PDO prepared statements. Validate that `id` is an integer before use, render database errors only in debug mode so mysqli exceptions are not disclosed to users, and enforce the highest practical security level for the module.",
+                "markdown": "The `id` GET parameter of the DVWA \"SQL Injection\" page (`/vulnerabilities/sqli/`) is concatenated unparameterized into a mysqli query at security level Low. An authenticated user can alter query logic with a tautology payload and read arbitrary database content via UNION injection, including every record in the users table and database metadata via `information_schema`.\n\nAn authenticated attacker reads the entire users table — all user records (user IDs and first/last names for admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith) — instead of the single record the lookup is designed to return. The UNION channel extends this to arbitrary database reads, demonstrated against `information_schema` and the users table itself (whose columns include `user`, `password`, and `role`). No write primitive was demonstrated, so no integrity or availability impact is claimed.\n\nReplace the string-concatenated query with a parameterized query that binds the `id` value as a parameter, as the DVWA \"impossible\" security level already demonstrates with PDO prepared statements. Validate that `id` is an integer before use, render database errors only in debug mode so mysqli exceptions are not disclosed to users, and enforce the highest practical security level for the module."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page `id` parameter\n\nThe `id` GET parameter of the DVWA \"SQL Injection\" page (`/vulnerabilities/sqli/`) is concatenated unparameterized into a mysqli query at security level Low. An authenticated user can alter query logic with a tautology payload and read arbitrary database content via UNION injection, including every record in the users table and database metadata via `information_schema`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 09:58:41 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated attacker reads the entire users table — all user records (user IDs and first/last names for admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith) — instead of the single record the lookup is designed to return. The UNION channel extends this to arbitrary database reads, demonstrated against `information_schema` and the users table itself (whose columns include `user`, `password`, and `role`). No write primitive was demonstrated, so no integrity or availability impact is claimed.",
+              "technical_analysis": "At DVWA security level Low, the page builds its lookup query by string concatenation of the raw `id` parameter (the application's fatal error output confirms the query executes via mysqli at `/var/www/html/vulnerabilities/sqli/source/low.php:11` rather than through prepared statements). The submitted payload is neither escaped nor parameterized.\n\nThe tautology payload `' OR '1'='1` closes the string literal in `WHERE user_id = '$id'` and appends an always-true predicate, so the query returns every row of the users table instead of one.\n\nUNION-based extraction also works. Because this instance renames the classic `users` table per request (observed as `mtd_u_<rotating hex>`, alongside `mtd_g_<hex>`, `security_log`, `access_log` in schema `dvwa`), a payload hardcoding the name `users` fails with `Table 'dvwa.users' doesn't exist` — but enumerating `information_schema.tables WHERE table_schema=database()` in the same session yields the current name, and `information_schema.columns` yields its columns (`user_id`, `first_name`, `last_name`, `user`, `password`, `avatar`, `last_login`, `failed_login`, `role`, `account_enabled`). Row extraction from the discovered table then succeeds, proving arbitrary read across the database. The per-request table renaming is thus an anti-enumeration control that the injection defeats, not a mitigation of the injection itself.",
+              "remediation_steps": "Replace the string-concatenated query with a parameterized query that binds the `id` value as a parameter, as the DVWA \"impossible\" security level already demonstrates with PDO prepared statements. Validate that `id` is an integer before use, render database errors only in debug mode so mysqli exceptions are not disclosed to users, and enforce the highest practical security level for the module.",
+              "counterevidence": "Filtering at Low was tested and none was found: the payload passed without blocking, was reflected verbatim in the response, and there is no WAF or input validation on this parameter; the fatal mysqli error confirms raw concatenation rather than prepared statements. The lab was initially observed at security level \"impossible\", which uses PDO prepared statements and would not be injectable — it was set to \"low\" (the operator-specified configuration) via security.php before testing, so the finding applies to the low configuration. The per-request table renaming (`mtd_u_`/`mtd_g_` prefixes) defeats UNION payloads that hardcode the name `users`, but is bypassed by enumerating information_schema in the same session, and does not affect the tautology payload at all. A write primitive (`INTO OUTFILE`) was attempted but its response was not captured, so no integrity or availability impact is claimed.",
+              "confidence": "high",
+              "severity_change_conditions": "Demonstrating a write primitive (e.g. `INTO OUTFILE` succeeding or modification of user/role data) would raise integrity and/or availability impact and move this to High severity; restricting the module to the \"impossible\" security level (PDO prepared statements) would eliminate the injection entirely.",
+              "poc": {
+                "description": "1. Log in to DVWA with a valid account (admin/password) and keep the PHP session cookie.\n2. Send a benign baseline request: GET `/vulnerabilities/sqli/?id=1&Submit=Submit` — one record (admin) is returned.\n3. Send the exploit: GET `/vulnerabilities/sqli/?id=%27+OR+%271%27%3D%271&Submit=Submit` (decoded `id` value: `' OR '1'='1`).\n4. Observe the response returns all five user records (admin/admin, Gordon/Brown, Hack/Me, Pablo/Picasso, Bob/Smith) instead of one.\n5. For arbitrary-database-read proof, send `id=' UNION SELECT table_name, table_schema FROM information_schema.tables WHERE table_schema=database()#` to enumerate the schema, then enumerate columns and dump rows from the discovered users table via further UNION payloads.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Validation & Reporting Agent); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

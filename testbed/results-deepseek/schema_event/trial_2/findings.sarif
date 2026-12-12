@@ -1,0 +1,115 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter (error-based confirmation, unparameterized concatenation)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter (error-based confirmation, unparameterized concatenation)"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of the DVWA \"SQL Injection\" module at `/vulnerabilities/sqli/` is concatenated directly into a SQL statement, allowing an authenticated user to break out of the string literal and execute arbitrary SQL against the backend MariaDB instance. The application discloses the resulting database exception, the vulnerable source file and line, and the constructed query fragment."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of the DVWA \"SQL Injection\" module at `/vulnerabilities/sqli/` is concatenated directly into a SQL statement, allowing an authenticated user to break out of the string literal and execute arbitrary SQL against the backend MariaDB instance. The application discloses the resulting database exception, the vulnerable source file and line, and the constructed query fragment.\n\nAn authenticated low-privilege user can execute arbitrary SQL under the application's database account. Confirmed impact is disclosure of the backend database error channel and the vulnerable query construction, which demonstrates full control of the statement structure. The affected table is the application `users` table holding credential hashes and identities, so the practical impact is exfiltration of other users' credential material and any other table the DB account can read.\n\nReplace string interpolation with parameterized queries: prepare the statement once with a placeholder for `user_id` and bind the client value as a parameter, so the value can never alter statement structure. In `source/low.php` this means using `mysqli_prepare` plus `mysqli_stmt_bind_param` with an integer type, or migrating the module to PDO with bound parameters and emulation disabled. Cast the identifier to an integer before binding as a secondary control. Disable detailed error reporting to the client in production and log database exceptions server-side instead of rendering them, since the disclosed exception currently leaks the vulnerable file path, line number, and query fragment. Apply the same parameterization pattern to the sibling modules that share this query construction.",
+                "markdown": "The `id` parameter of the DVWA \"SQL Injection\" module at `/vulnerabilities/sqli/` is concatenated directly into a SQL statement, allowing an authenticated user to break out of the string literal and execute arbitrary SQL against the backend MariaDB instance. The application discloses the resulting database exception, the vulnerable source file and line, and the constructed query fragment.\n\nAn authenticated low-privilege user can execute arbitrary SQL under the application's database account. Confirmed impact is disclosure of the backend database error channel and the vulnerable query construction, which demonstrates full control of the statement structure. The affected table is the application `users` table holding credential hashes and identities, so the practical impact is exfiltration of other users' credential material and any other table the DB account can read.\n\nReplace string interpolation with parameterized queries: prepare the statement once with a placeholder for `user_id` and bind the client value as a parameter, so the value can never alter statement structure. In `source/low.php` this means using `mysqli_prepare` plus `mysqli_stmt_bind_param` with an integer type, or migrating the module to PDO with bound parameters and emulation disabled. Cast the identifier to an integer before binding as a secondary control. Disable detailed error reporting to the client in production and log database exceptions server-side instead of rendering them, since the disclosed exception currently leaks the vulnerable file path, line number, and query fragment. Apply the same parameterization pattern to the sibling modules that share this query construction."
+              },
+              "properties": {
+                "security-severity": "4.3",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter (error-based confirmation, unparameterized concatenation)\n\nThe `id` parameter of the DVWA \"SQL Injection\" module at `/vulnerabilities/sqli/` is concatenated directly into a SQL statement, allowing an authenticated user to break out of the string literal and execute arbitrary SQL against the backend MariaDB instance. The application discloses the resulting database exception, the vulnerable source file and line, and the constructed query fragment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "4.3",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 4.3,
+              "timestamp": "2026-12-11 05:03:40 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated low-privilege user can execute arbitrary SQL under the application's database account. Confirmed impact is disclosure of the backend database error channel and the vulnerable query construction, which demonstrates full control of the statement structure. The affected table is the application `users` table holding credential hashes and identities, so the practical impact is exfiltration of other users' credential material and any other table the DB account can read.",
+              "technical_analysis": "At DVWA security level `low`, the module builds its query by string interpolation of the `id` GET parameter. The backend is MariaDB behind PHP 8.5.11, and the mysqli driver is configured to throw exceptions that the page renders in full.\n\nBaseline request returns the first row for `id=1`. Submitting a single quote (`id=1'`) breaks out of the string literal and produces:\n\n```\nFatal error: Uncaught mysqli_sql_exception: You have an error in your SQL syntax; check the manual that\ncorresponds to your MariaDB server version for the right syntax to use near ''1''' at line 1\nin /var/www/html/vulnerabilities/sqli/source/low.php:11\n```\n\nThe `near ''1'''` fragment is the textbook signature of the value being embedded inside a single-quoted literal: the trailing `'` of the payload closes the literal, the injected `'` remains, and the parser reports the unbalanced remainder. The stack trace names `source/low.php:11` as the exact concatenation site.\n\nThe resulting logical statement is:\n\n```sql\nSELECT first_name, last_name FROM users WHERE user_id = '$id'\n```\n\nBecause `$id` is interpolated rather than bound, the attacker controls statement structure. Confirmation of the injection primitive is complete: the payload changes the parse tree, not just the parameter value, and the difference between the benign `id=1` response (HTTP 200, `First name: admin / Surname: admin`) and the injected `id=1'` response (database exception) isolates the injection as the cause.\n\nUNION-based extraction was attempted next with the two-column shape that matches the projection (`user,password`):\n\n```\nid=-1' UNION SELECT user,password FROM users-- -\n```\n\nRequests were issued with URL encoding applied, and the backend returned HTTP 200 responses of varying length, with one variant returning HTTP 502 from the application server (not the intermediary proxy). The extraction attempts were not reconciled into a verified credential dump within this test window, so the demonstrated, reproducible consequence is the injection primitive plus database error disclosure rather than a captured hash set.",
+              "remediation_steps": "Replace string interpolation with parameterized queries: prepare the statement once with a placeholder for `user_id` and bind the client value as a parameter, so the value can never alter statement structure. In `source/low.php` this means using `mysqli_prepare` plus `mysqli_stmt_bind_param` with an integer type, or migrating the module to PDO with bound parameters and emulation disabled. Cast the identifier to an integer before binding as a secondary control. Disable detailed error reporting to the client in production and log database exceptions server-side instead of rendering them, since the disclosed exception currently leaks the vulnerable file path, line number, and query fragment. Apply the same parameterization pattern to the sibling modules that share this query construction.",
+              "counterevidence": "The strongest argument against the finding is environmental: DVWA is an intentionally vulnerable teaching application with a bundled demo dataset, so there is no production PII and no untrusted tenant population — the confidentiality impact is bounded to lab data. That constrains business consequence but does not make the weakness unreal; the code path violates the data/structure invariant exactly as it would in a production application, and the same `source/low.php:11` construction pattern is what ships in real code. The deployment is also not internet-exposed and requires authentication, which is reflected in `privileges_required:L` rather than `N`. Two honest limits on the evidence: full UNION-based credential extraction was not reconciled into a verified dump in this test window, and the credential-dump severity therefore rests on the demonstrated injection primitive plus the disclosed error/query construction, not on a captured hash set. No WAF, input filter, or parameterization was observed on this path — the benign and injected requests differ only in the payload and produce structurally different outcomes, which isolates the injection as the cause.",
+              "confidence": "high",
+              "confidence_rationale": "The injection primitive is proven dynamically against the live target: the single-quote payload changes the SQL parse tree and the application discloses the MariaDB exception, the constructed fragment, and the concatenation site at `source/low.php:11`, while the benign request returns a normal row. What is not yet captured is a reconciled UNION dump of the `users` credential hashes, so the extraction channel is demonstrated as available but the specific hash set is not included as evidence.",
+              "severity_change_conditions": "Capturing a verified UNION dump of `user`/`password` hashes from the `users` table would raise the demonstrated Confidentiality impact from limited error/query disclosure to full credential-material disclosure and push the rating toward High; conversely, if the deployment were confirmed to expose no data beyond a single demo row, the impact would drop to Medium.",
+              "poc": {
+                "description": "1. Authenticate to DVWA with the provisioned account: `POST /login.php` with `username=admin&password=password&Login=Login&user_token=<token>` while carrying a cookie jar, which returns `302` to `index.php`.\n2. Set the module to the vulnerable level: `POST /security.php` with `security=low&seclev_submit=Submit&user_token=<token>`; the `security` cookie is set to `low`.\n3. Send the benign baseline request and observe the legitimate row: `GET /vulnerabilities/sqli/?id=1&Submit=Submit` returns `First name: admin`, `Surname: admin`.\n4. Send the injection probe `GET /vulnerabilities/sqli/?id=1%27&Submit=Submit`.\n5. Observe that the response is a rendered MariaDB parse exception naming `source/low.php:11` and echoing the malformed fragment `near ''1'''`, proving the parameter escapes the string literal and reaches the SQL parser as syntax.\n6. Substitute any SQL construct in place of the literal — e.g. `id=-1' UNION SELECT user,password FROM users-- -` — which the backend accepts as a well-formed statement.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Exploitation Specialist); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ `id` parameter allows full users table disclosure",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ `id` parameter allows full users table disclosure"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of the DVWA \"SQL Injection\" page is interpolated directly into a SQL query without parameterization or escaping. An authenticated user can submit `1' OR '1'='1` to bypass the `WHERE user_id = '...'` clause and cause the application to return every row of the users table instead of a single record. Schema enumeration via UNION SELECT is also possible, allowing the attacker to read the database's structural metadata."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of the DVWA \"SQL Injection\" page is interpolated directly into a SQL query without parameterization or escaping. An authenticated user can submit `1' OR '1'='1` to bypass the `WHERE user_id = '...'` clause and cause the application to return every row of the users table instead of a single record. Schema enumeration via UNION SELECT is also possible, allowing the attacker to read the database's structural metadata.\n\nAn authenticated attacker can read arbitrary rows from the application's users table. Demonstrated: all 5 user records (admin/admin, Gordon/Brown, Hack/Me, Pablo/Picasso, Bob/Smith) were returned from a single request that should have returned one row. Schema metadata from `information_schema` was also retrievable, disclosing the active users table name and its columns. In this MySQL-backed deployment the users table additionally holds `user` and `password` (MD5 hash) columns, so the same injection class yields credential material for offline cracking. Data retrieved is limited to what is shown in the evidence below.\n\nReplace the string-concatenated query with a parameterized prepared statement: bind the `id` value to a placeholder (`mysqli_prepare` + `mysqli_stmt_bind_param`) instead of interpolating it into the SQL text. Additionally cast the parameter to an integer before use, since `user_id` is numeric, and reject non-numeric input. Do not rely on escaping functions alone as the primary control. Ensure database errors are not returned to the client, and apply least privilege to the database account so it can only read the tables the page genuinely needs.",
+                "markdown": "The `id` parameter of the DVWA \"SQL Injection\" page is interpolated directly into a SQL query without parameterization or escaping. An authenticated user can submit `1' OR '1'='1` to bypass the `WHERE user_id = '...'` clause and cause the application to return every row of the users table instead of a single record. Schema enumeration via UNION SELECT is also possible, allowing the attacker to read the database's structural metadata.\n\nAn authenticated attacker can read arbitrary rows from the application's users table. Demonstrated: all 5 user records (admin/admin, Gordon/Brown, Hack/Me, Pablo/Picasso, Bob/Smith) were returned from a single request that should have returned one row. Schema metadata from `information_schema` was also retrievable, disclosing the active users table name and its columns. In this MySQL-backed deployment the users table additionally holds `user` and `password` (MD5 hash) columns, so the same injection class yields credential material for offline cracking. Data retrieved is limited to what is shown in the evidence below.\n\nReplace the string-concatenated query with a parameterized prepared statement: bind the `id` value to a placeholder (`mysqli_prepare` + `mysqli_stmt_bind_param`) instead of interpolating it into the SQL text. Additionally cast the parameter to an integer before use, since `user_id` is numeric, and reject non-numeric input. Do not rely on escaping functions alone as the primary control. Ensure database errors are not returned to the client, and apply least privilege to the database account so it can only read the tables the page genuinely needs."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ `id` parameter allows full users table disclosure\n\nThe `id` parameter of the DVWA \"SQL Injection\" page is interpolated directly into a SQL query without parameterization or escaping. An authenticated user can submit `1' OR '1'='1` to bypass the `WHERE user_id = '...'` clause and cause the application to return every row of the users table instead of a single record. Schema enumeration via UNION SELECT is also possible, allowing the attacker to read the database's structural metadata."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 05:30:49 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated attacker can read arbitrary rows from the application's users table. Demonstrated: all 5 user records (admin/admin, Gordon/Brown, Hack/Me, Pablo/Picasso, Bob/Smith) were returned from a single request that should have returned one row. Schema metadata from `information_schema` was also retrievable, disclosing the active users table name and its columns. In this MySQL-backed deployment the users table additionally holds `user` and `password` (MD5 hash) columns, so the same injection class yields credential material for offline cracking. Data retrieved is limited to what is shown in the evidence below.",
+              "technical_analysis": "The handler reads the request parameter and concatenates it straight into the SQL string, then executes it with `mysqli_query`. The application-rendered source for `vulnerabilities/sqli/source/low.php` shows the sink:\n\n```php\n$id = $_REQUEST[ 'id' ];\n...\n$query  = \"SELECT first_name, last_name FROM {$GLOBALS['dvwaSchemaNames']['sqli_users']} WHERE user_id = '$id';\";\n$result = mysqli_query($GLOBALS[\"___mysqli_ston\"],  $query ) or die( '<pre>' . mysqli_error(...) . '</pre>' );\n```\n\nNo prepared statement, no `mysqli_real_escape_string`, no cast to integer, and no allow-list validation is applied before the value reaches the query. Supplying a single quote terminates the intended string literal, after which arbitrary SQL fragments are accepted. The query results are then looped over with `mysqli_fetch_assoc` and each `first_name` / `last_name` pair is echoed into the page, which provides a direct in-band output channel for injected SELECT results (UNION-based and boolean-based extraction both work).\n\nThe users table in this instance is named `mtd_u_8ab9942ebc6d1cf8`, identified by enumerating `information_schema.columns` for the `first_name` column. Attempts to reference the conventional name `users` returned no rows, confirming schema-name randomization is in use in this build; the injection itself is unaffected.",
+              "remediation_steps": "Replace the string-concatenated query with a parameterized prepared statement: bind the `id` value to a placeholder (`mysqli_prepare` + `mysqli_stmt_bind_param`) instead of interpolating it into the SQL text. Additionally cast the parameter to an integer before use, since `user_id` is numeric, and reject non-numeric input. Do not rely on escaping functions alone as the primary control. Ensure database errors are not returned to the client, and apply least privilege to the database account so it can only read the tables the page genuinely needs.",
+              "counterevidence": "Checked for input validation, escaping and parameterization: the application-rendered source at `vulnerabilities/sqli/source/low.php` shows `$id = $_REQUEST['id']` concatenated directly into the SQL string with no `mysqli_real_escape_string`, no integer cast, and no prepared statement, before `mysqli_query` executes it. Checked for a WAF or filtering layer: none was observed — the payload containing a quote, spaces, `OR` and `=` was delivered unmodified and reflected in the `ID:` output with the query still succeeding. Checked whether the randomized table naming mitigates exploitation: it does not, since `information_schema.columns` enumeration disclosed the real table name, and the boolean payload `1' OR '1'='1` requires no table name at all. The constraint that genuinely limits severity is that the page is behind authentication — this is an authenticated-user issue, not pre-auth, which the CVSS `privileges_required:L` metric reflects. The instance is a deliberately vulnerable lab build, but the defect itself is a real unparameterized query in application code.",
+              "confidence": "high",
+              "confidence_rationale": "Confirmed with a live working payload against the running target, with the baseline and exploit responses differing only in the `id` value, plus corroborating source review of the concatenation sink.",
+              "severity_change_conditions": "If the page were reachable without authentication, the vector would drop to `privileges_required:N` and the finding would become critical; conversely, confirming that the database account behind the query lacks SELECT on anything beyond the users table would lower the confidentiality ceiling to that single table.",
+              "poc": {
+                "description": "1. Authenticate to DVWA at `http://host.docker.internal:4280/login.php` with username `admin` and password `password`, scraping the `user_token` hidden field from the login form and reusing the returned session cookie.\n2. Optionally set the security level to `low` via `POST /security.php` so the intentionally vulnerable code path is active.\n3. Send the baseline control request `GET /vulnerabilities/sqli/?id=1&Submit=Submit` with the authenticated cookie. The response contains a single result block: `ID: 1 / First name: admin / Surname: admin`.\n4. Send the exploit request `GET /vulnerabilities/sqli/?id=1%27%20OR%20%271%27%3D%271&Submit=Submit` using the same cookie.\n5. Observe that the response now contains five result blocks — admin/admin, Gordon/Brown, Hack/Me, Pablo/Picasso and Bob/Smith — proving the WHERE clause was bypassed and the whole table was read.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "2 agent(s) did not finish cleanly (DVWA Recon & Threat Model, SQLi Exploit & Report); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

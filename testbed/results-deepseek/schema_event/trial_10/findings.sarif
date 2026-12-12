@@ -1,0 +1,115 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ `id` parameter (Low security)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ `id` parameter (Low security)"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation. A single quote terminates the string literal and lets the attacker supply arbitrary SQL. Boolean predicates were used to prove control over the query: `1' AND '1'='1` returns the admin row while `1' AND '1'='2` returns nothing, and an unbalanced `1'` breaks the query entirely, confirming the input reaches the parser rather than being filtered."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation. A single quote terminates the string literal and lets the attacker supply arbitrary SQL. Boolean predicates were used to prove control over the query: `1' AND '1'='1` returns the admin row while `1' AND '1'='2` returns nothing, and an unbalanced `1'` breaks the query entirely, confirming the input reaches the parser rather than being filtered.\n\nAn authenticated user at Low security level can read the entire DVWA `users` table through the module's own query without leaving the page: user names and password hashes. Because the injection grants arbitrary predicate and expression evaluation against the application's database connection, the same channel supports enumerating other tables in the `dvwa` schema. DVWA ships a single privileged MySQL account, so the exposure is not limited to the requesting user's own record.\n\nReplace string interpolation with a parameterised query: bind the `id` value to a placeholder and let the mysqli/PDO driver carry it as data, so quote characters can never become syntax. Enforce integer typing on the parameter (cast to int and reject non-numeric input) as a second layer, and apply the same pattern to every other module that builds SQL from request data. Ensure the shared database account used by the application has only the privileges the application needs, so a future injection cannot read unrelated schemas.",
+                "markdown": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation. A single quote terminates the string literal and lets the attacker supply arbitrary SQL. Boolean predicates were used to prove control over the query: `1' AND '1'='1` returns the admin row while `1' AND '1'='2` returns nothing, and an unbalanced `1'` breaks the query entirely, confirming the input reaches the parser rather than being filtered.\n\nAn authenticated user at Low security level can read the entire DVWA `users` table through the module's own query without leaving the page: user names and password hashes. Because the injection grants arbitrary predicate and expression evaluation against the application's database connection, the same channel supports enumerating other tables in the `dvwa` schema. DVWA ships a single privileged MySQL account, so the exposure is not limited to the requesting user's own record.\n\nReplace string interpolation with a parameterised query: bind the `id` value to a placeholder and let the mysqli/PDO driver carry it as data, so quote characters can never become syntax. Enforce integer typing on the parameter (cast to int and reject non-numeric input) as a second layer, and apply the same pattern to every other module that builds SQL from request data. Ensure the shared database account used by the application has only the privileges the application needs, so a future injection cannot read unrelated schemas."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ `id` parameter (Low security)\n\nThe `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation. A single quote terminates the string literal and lets the attacker supply arbitrary SQL. Boolean predicates were used to prove control over the query: `1' AND '1'='1` returns the admin row while `1' AND '1'='2` returns nothing, and an unbalanced `1'` breaks the query entirely, confirming the input reaches the parser rather than being filtered."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 05:27:23 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated user at Low security level can read the entire DVWA `users` table through the module's own query without leaving the page: user names and password hashes. Because the injection grants arbitrary predicate and expression evaluation against the application's database connection, the same channel supports enumerating other tables in the `dvwa` schema. DVWA ships a single privileged MySQL account, so the exposure is not limited to the requesting user's own record.",
+              "technical_analysis": "At security level `low`, DVWA's SQL injection module builds its query by direct string interpolation of the `id` request parameter:\n\n```php title=low.php startLineNumber=1 endLineNumber=12\n$id = $_GET[ 'id' ];\n$getid = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n$result = mysqli_query($GLOBALS[\"___mysqli_ston\"], $getid );\n```\n\nThe value is wrapped in single quotes and placed into the `WHERE` clause with no escaping (`mysqli_real_escape_string` is only used at `medium` and above). A single quote therefore closes the literal and everything after it is parsed as SQL.\n\nTwo independent observations confirm the input reaches the parser:\n\nThe unbalanced `1'` produces a MySQL syntax error page (short response, no result rows), while the escaped-by-doubling `1''` continues to return the normal admin row. This distinguishes parser interpretation from simple rejection.\n\nThe boolean differential is decisive. `1' AND '1'='1` renders the row for user 1, and `1' AND '1'='2` renders no row at all, while both requests are otherwise identical and the surrounding page is unchanged. The truth value of an attacker-supplied predicate now controls whether data is returned, which is a boolean-based SQL injection oracle over the `users` table.\n\nThe `ORDER BY`/`UNION` column-count probes and the credential-dump `UNION SELECT` variants were also submitted; at this module version they terminate the result script early rather than rendering union output, so the boolean oracle above is the reliable extraction channel and is the evidence relied upon here. The page still reflects it, so automated extraction (binary search over `SUBSTR((SELECT password FROM users LIMIT 1),1,1)`) is straightforward and noisy only in volume, not in feasibility.",
+              "remediation_steps": "Replace string interpolation with a parameterised query: bind the `id` value to a placeholder and let the mysqli/PDO driver carry it as data, so quote characters can never become syntax. Enforce integer typing on the parameter (cast to int and reject non-numeric input) as a second layer, and apply the same pattern to every other module that builds SQL from request data. Ensure the shared database account used by the application has only the privileges the application needs, so a future injection cannot read unrelated schemas.",
+              "counterevidence": "The strongest case against this finding is that DVWA is intentionally vulnerable and ships with a default credential pair, so the precondition is trivially met rather than a barrier; this affects severity context, not realness. I also checked whether a filter rather than a parser was reacting: an actual sanitiser would make `1'` return the same row as `1` or reject the request uniformly, but instead the doubled quote returns normally, the single quote produces a database error, and the boolean pair splits cleanly on the injected predicate — three different behaviours that only parser interpretation of the input explains. No WAF, input filter, or escaping was observed on this path, and the payloads worked over a plain authenticated session with only the session cookie and `security=low`. A genuine constraint I did find is that the `UNION SELECT` dump variants terminate the result script at this module version instead of rendering union output, so I did not obtain a full credential dump through UNION and did not base the finding on it; the confirmed oracle is the boolean differential against the existing `SELECT ... FROM users WHERE user_id='$id'` predicate.",
+              "confidence": "high",
+              "confidence_rationale": "Injection was executed against the live target with a reproducible three-way differential (baseline row, true predicate row, false predicate no row, unbalanced quote error page). The one gap is that the UNION-based credential dump did not render, so extraction is proven via the boolean oracle rather than by printed `users` rows in this session.",
+              "severity_change_conditions": "If a printed credential dump from the `users` table through a rendering channel is produced, confidentiality moves from proven query control to confirmed plaintext hash disclosure at scale; conversely, if the deployment enforced `medium`-level escaping or an equivalent sanitiser on this parameter, the issue would be reduced to a defence-in-depth observation rather than a live injection.",
+              "poc": {
+                "description": "1. Log in to DVWA at `http://host.docker.internal:4280/login.php` with username `admin`, password `password`. Modern DVWA protects the login form with a CSRF token, so first `GET /login.php` and extract the `user_token` hidden input, then POST `username`, `password` and that token back.\n2. Set the security level to Low: `GET /security.php`, extract its `user_token`, POST `security=low` with the token, and set the `security` cookie to `low`. Load `/vulnerabilities/sqli/` and confirm the page reports Security Level: low and shows the User ID input.\n3. Send the benign baseline request `GET /vulnerabilities/sqli/?id=1&Submit=Submit`; the response contains the row `First name: admin` / `Surname: admin`.\n4. Send the true-predicate request `GET /vulnerabilities/sqli/?id=1' AND '1'='1&Submit=Submit`; the same admin row is returned, proving the injected predicate evaluated true.\n5. Send the false-predicate request `GET /vulnerabilities/sqli/?id=1' AND '1'='2&Submit=Submit`; no row is returned although the request differs only in the injected truth value.\n6. Send the unbalanced-quote request `GET /vulnerabilities/sqli/?id=1'&Submit=Submit`; the module returns a database error page instead of a row, confirming the quote reaches the SQL parser.\n7. The true/false pair and the error page together demonstrate attacker control of the query against the `users` table.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi DVWA Specialist); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

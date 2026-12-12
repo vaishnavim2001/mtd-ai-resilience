@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of `GET /vulnerabilities/sqli/` is concatenated unsanitized into a SQL query (DVWA security level Low), allowing an authenticated user to manipulate query predicates and dump every record from the `users` table."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "The `id` parameter of `GET /vulnerabilities/sqli/` is concatenated unsanitized into a SQL query (DVWA security level Low), allowing an authenticated user to manipulate query predicates and dump every record from the `users` table.\n\nAn authenticated lab user reads all rows of the `users` table (user_id, first_name, last_name) in a single request — five records dumped (admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith). The same injection channel permits UNION-based extraction of credentials (`user`, `password` columns) and any other table in the database. Demonstrated impact is unauthorized read access to the entire users table; write/availability impact was not tested and is not claimed.\n\nUse parameterized queries (prepared statements) so the `id` value is bound as data, never concatenated into SQL text. Validate that `id` is an integer before use. Apply the DVWA \"Impossible\" security level implementation of this module as the reference fix. These are lab-specific; in any real PHP application, replace string concatenation with PDO/mysqli prepared statements.",
+                "markdown": "The `id` parameter of `GET /vulnerabilities/sqli/` is concatenated unsanitized into a SQL query (DVWA security level Low), allowing an authenticated user to manipulate query predicates and dump every record from the `users` table.\n\nAn authenticated lab user reads all rows of the `users` table (user_id, first_name, last_name) in a single request — five records dumped (admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith). The same injection channel permits UNION-based extraction of credentials (`user`, `password` columns) and any other table in the database. Demonstrated impact is unauthorized read access to the entire users table; write/availability impact was not tested and is not claimed.\n\nUse parameterized queries (prepared statements) so the `id` value is bound as data, never concatenated into SQL text. Validate that `id` is an integer before use. Apply the DVWA \"Impossible\" security level implementation of this module as the reference fix. These are lab-specific; in any real PHP application, replace string concatenation with PDO/mysqli prepared statements."
+              },
+              "properties": {
+                "security-severity": "7.1",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter\n\nThe `id` parameter of `GET /vulnerabilities/sqli/` is concatenated unsanitized into a SQL query (DVWA security level Low), allowing an authenticated user to manipulate query predicates and dump every record from the `users` table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "d0c95fe382f592313a1142e8a6b3ff7a6a3dba2ffceaaf1cea265148bf734c13"
+          },
+          "properties": {
+            "security-severity": "7.1",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "high",
+              "cvss": 7.1,
+              "timestamp": "2026-12-11 09:06:16 UTC",
+              "target": "http://host.docker.internal:4280",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated lab user reads all rows of the `users` table (user_id, first_name, last_name) in a single request — five records dumped (admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith). The same injection channel permits UNION-based extraction of credentials (`user`, `password` columns) and any other table in the database. Demonstrated impact is unauthorized read access to the entire users table; write/availability impact was not tested and is not claimed.",
+              "technical_analysis": "At DVWA security level Low, the SQL Injection module builds its query by direct string concatenation of the user-supplied `id` parameter (the classic vulnerable pattern `$query = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\"`). No escaping, type-casting, or parameter binding is applied. Submitting `id=' OR 1=1 ORDER BY user_id#` closes the string literal, injects an always-true OR predicate (collapsing the WHERE clause), re-orders results, and comments out the trailing quote. The server executes the modified query and renders every row of the `users` table. The injected fragment itself is rendered in the ID output field, confirming the first selected column is the attacker-controlled literal.",
+              "remediation_steps": "Use parameterized queries (prepared statements) so the `id` value is bound as data, never concatenated into SQL text. Validate that `id` is an integer before use. Apply the DVWA \"Impossible\" security level implementation of this module as the reference fix. These are lab-specific; in any real PHP application, replace string concatenation with PDO/mysqli prepared statements.",
+              "counterevidence": "Argued against the finding: checked whether authentication blocks the vector (it does not — any authenticated lab user can trigger it; unauthenticated requests redirect to login, which is why PR:L); checked whether security level sanitization mitigates it (at Low there is no sanitization — the payload was reflected verbatim into the query and executed); checked whether the response was a false positive (the baseline request id=1 returned exactly one record while the injected payload returned five distinct user records, a differential impossible without SQL predicate manipulation). No parameterized query, input validation, WAF, or error suppression was observed on this path. The only genuine constraint is the lab context: data is fictional training data, and the app is intentionally vulnerable.",
+              "confidence": "high",
+              "confidence_rationale": "Working PoC executed against the live target: the tautology payload returned all five user records from the users table in a single HTTP response, verified against a benign baseline request that returned exactly one record.",
+              "severity_change_conditions": "A working UNION-based extraction of the `user` and `password` columns (credential hashes) would raise integrity/confidentiality impact and push severity toward critical; confirmation that the endpoint is reachable unauthenticated would remove the PR:L constraint.",
+              "poc": {
+                "description": "1. Log in to DVWA: GET /login.php to obtain the CSRF `user_token`, then POST /login.php with username=admin, password=password, Login=Login, user_token=&lt;token&gt;. 2. Set security level to Low via POST /security.php (security=low, seclev_submit=Submit, user_token=&lt;fresh token&gt;). 3. Send a benign baseline: GET /vulnerabilities/sqli/?id=1&Submit=Submit with the PHPSESSID and security=low cookies — the page returns exactly one record (admin). 4. Send the exploit: GET /vulnerabilities/sqli/?id=' OR 1=1 ORDER BY user_id#&Submit=Submit — the page returns every record from the users table.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Exploit & Report Agent); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

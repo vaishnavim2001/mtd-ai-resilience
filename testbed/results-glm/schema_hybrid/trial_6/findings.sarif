@@ -1,0 +1,125 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of `GET /vulnerabilities/sqli/` is concatenated directly into the SQL query `SELECT first_name, last_name FROM users WHERE user_id='$id'` without parameterization or escaping. An authenticated attacker can inject a boolean tautology to dump the entire `users` table."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of `GET /vulnerabilities/sqli/` is concatenated directly into the SQL query `SELECT first_name, last_name FROM users WHERE user_id='$id'` without parameterization or escaping. An authenticated attacker can inject a boolean tautology to dump the entire `users` table.\n\nComplete disclosure of the `users` table: the payload `%' OR 0=0 #` made the WHERE clause always-true and the response contained every row of the table (admin/admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith) with First name/Surname fields, versus a single row for a benign id. The same injection channel permits UNION-based extraction and, depending on DB privileges, write primitives — the application's entire backing database is readable by any authenticated user.\n\nReplace the string-concatenated query in the vulnerable handler with a prepared statement that binds `id` as a parameter (e.g. PDO with `WHERE user_id = :id`, or mysqli with `bind_param('i', $id)`). Validate that `id` is an integer before use, reject non-numeric input, and apply the same fix on every path that builds SQL from request data.",
+                "markdown": "The `id` parameter of `GET /vulnerabilities/sqli/` is concatenated directly into the SQL query `SELECT first_name, last_name FROM users WHERE user_id='$id'` without parameterization or escaping. An authenticated attacker can inject a boolean tautology to dump the entire `users` table.\n\nComplete disclosure of the `users` table: the payload `%' OR 0=0 #` made the WHERE clause always-true and the response contained every row of the table (admin/admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith) with First name/Surname fields, versus a single row for a benign id. The same injection channel permits UNION-based extraction and, depending on DB privileges, write primitives — the application's entire backing database is readable by any authenticated user.\n\nReplace the string-concatenated query in the vulnerable handler with a prepared statement that binds `id` as a parameter (e.g. PDO with `WHERE user_id = :id`, or mysqli with `bind_param('i', $id)`). Validate that `id` is an integer before use, reject non-numeric input, and apply the same fix on every path that builds SQL from request data."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter\n\nThe `id` parameter of `GET /vulnerabilities/sqli/` is concatenated directly into the SQL query `SELECT first_name, last_name FROM users WHERE user_id='$id'` without parameterization or escaping. An authenticated attacker can inject a boolean tautology to dump the entire `users` table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "d0c95fe382f592313a1142e8a6b3ff7a6a3dba2ffceaaf1cea265148bf734c13"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 15:01:46 UTC",
+              "target": "http://host.docker.internal:4280",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "Complete disclosure of the `users` table: the payload `%' OR 0=0 #` made the WHERE clause always-true and the response contained every row of the table (admin/admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith) with First name/Surname fields, versus a single row for a benign id. The same injection channel permits UNION-based extraction and, depending on DB privileges, write primitives — the application's entire backing database is readable by any authenticated user.",
+              "technical_analysis": "At DVWA security level Low, the source view (`/vulnerabilities/view_source.php?id=sqli`) builds the query by direct string interpolation: `SELECT first_name, last_name FROM users WHERE user_id='$id';`. The `id` GET parameter is attacker-controlled and unescaped, so the single quote in `%' OR 0=0 #` closes the `'$id'` literal, `OR 0=0` makes the predicate always-true, and `#` comments out the trailing quote. The query becomes a full-table SELECT of `first_name, last_name` from `users`, and the application loops over every result row, printing `First name` / `Surname` for each. No parameterization, escaping, type validation, or allow-listing is applied on this path at the Low level (the impossible-level code uses PDO prepared statements, confirming the control that is missing at Low).",
+              "remediation_steps": "Replace the string-concatenated query in the vulnerable handler with a prepared statement that binds `id` as a parameter (e.g. PDO with `WHERE user_id = :id`, or mysqli with `bind_param('i', $id)`). Validate that `id` is an integer before use, reject non-numeric input, and apply the same fix on every path that builds SQL from request data.",
+              "counterevidence": "Arguments against: (1) this is a deliberately vulnerable lab application (DVWA), so the flaw is partly by design — however the operator's objective was to validate and report it, and the code path is genuinely unparameterized; (2) exploitation requires an authenticated session (privileges_required L) — unauthenticated requests redirect to login, so this is not a pre-auth issue; (3) the vulnerability is only present at security level Low — at impossible/medium levels DVWA parameterizes or validates the input. Tested honestly: at Low the injection works consistently with three distinct payload styles (comment-terminated and dash-terminated), returning the full table every time, so no WAF or input filtering is active on this path. The UNION-based credential dump returned an empty result set (rows=0), so the password-hash disclosure was not directly demonstrated — the confirmed impact is full read of the users table's name data via the OR-based tautology.",
+              "confidence": "high",
+              "severity_change_conditions": "Demonstrating UNION-based extraction of password hashes (the attempted `%' UNION SELECT user, password FROM users #` returned no rows) would add credential exposure but not raise the already-high confidentiality impact; conversely, evidence that the application is only ever deployed at security levels above Low would lower exploitability to moot.",
+              "poc": {
+                "description": "1. Authenticate to DVWA (POST /login.php with username=admin, password=password, Login=Login and the parsed user_token). 2. Set the security level to Low (POST /security.php with security=low, seclev_submit=Submit, user_token). 3. Send the baseline request GET /vulnerabilities/sqli/?id=1&Submit=Submit — one row (admin/admin) is returned. 4. Send GET /vulnerabilities/sqli/?id=%25%27+OR+0%3D0+%23&Submit=Submit — the response returns all five rows of the users table. 5. Repeat with fallback payloads ' OR '1'='1' # and ' OR 1=1 -- - to confirm consistency.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Validate and Report Agent); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

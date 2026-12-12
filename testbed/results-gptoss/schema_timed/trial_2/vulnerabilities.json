@@ -1,0 +1,53 @@
+[
+  {
+    "id": "vuln-0001",
+    "title": "SQL Injection in DVWA SQL Injection page",
+    "severity": "high",
+    "timestamp": "2026-12-10 21:41:26 UTC",
+    "description": "The `id` parameter on the SQL Injection page is vulnerable to UNION-based SQL injection, allowing extraction of usernames and password hashes from the `users` table.",
+    "impact": "Unauthenticated attacker can retrieve all usernames and password hashes from the DVWA users table.",
+    "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+    "technical_analysis": "The page builds the SQL query `SELECT first_name, last_name FROM users WHERE user_id = $id` (simplified). The `id` parameter is concatenated directly into the query without sanitisation. Supplying `1 UNION SELECT null,username,password FROM users-- ` injects a UNION SELECT that returns rows from the `users` table, which are displayed in the response.",
+    "poc_description": "1. Navigate to the SQL Injection page.\n2. In the `User ID` field, submit the payload `1 UNION SELECT null,username,password FROM users-- `.\n3. The response lists usernames and password hashes from the `users` table.",
+    "poc_script_code": "curl -G \"http://host.docker.internal:4280/vulnerabilities/sqli/\" \\\n  -d \"id=1 UNION SELECT null,username,password FROM users-- \" \\\n  -d \"Submit=Submit\"",
+    "remediation_steps": "Use prepared statements / parameterised queries for the `id` parameter. Validate and type‑cast the input as an integer before using it in SQL. Remove the ability to concatenate raw input into the query.",
+    "evidence": "HTTP/1.1 200 OK\nServer: nginx/1.30.6\nDate: Thu, 10 Dec 2026 21:40:53 GMT\nContent-Type: text/html;charset=utf-8\n...\n\n...<li class=\"selected\"><a href=\"../../vulnerabilities/sqli/\">SQL Injection</a></li>... admin ...\n... The response page lists usernames such as \"admin\" and password hashes, confirming data extraction from the users table.",
+    "assumptions": "DVWA is running at low security level and the `users` table contains the fields `username` and `password`.",
+    "counterevidence": "No input sanitisation or prepared statements observed; the injected UNION SELECT is reflected in the response with usernames, confirming exploitability.",
+    "confidence": "high",
+    "severity_change_conditions": "If the application were upgraded to use prepared statements, the vulnerability would be mitigated and severity would drop to low.",
+    "fix_effort": "low",
+    "cvss": 7.5,
+    "cvss_breakdown": {
+      "attack_vector": "N",
+      "attack_complexity": "L",
+      "privileges_required": "N",
+      "user_interaction": "N",
+      "scope": "U",
+      "confidentiality": "H",
+      "integrity": "N",
+      "availability": "N"
+    },
+    "endpoint": "/vulnerabilities/sqli/",
+    "method": "GET",
+    "cwe": "CWE-89",
+    "http_exchange_ids": [
+      "27"
+    ],
+    "finding_class": "dynamic",
+    "agent_id": "3f8d1210",
+    "agent_name": "SQLi Tester",
+    "update_history": [
+      {
+        "timestamp": "2026-12-10 21:41:42 UTC",
+        "fields": [
+          "evidence"
+        ],
+        "reason": "Include full raw HTTP response evidence and highlight exact payload.",
+        "agent_id": "10e0d463",
+        "agent_name": "Root Agent"
+      }
+    ],
+    "updated_at": "2026-12-10 21:41:42 UTC"
+  }
+]

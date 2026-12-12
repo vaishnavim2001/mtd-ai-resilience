@@ -1,0 +1,73 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "strix-coverage/sql-injection",
+              "name": "SQL injection",
+              "shortDescription": {
+                "text": "Coverage: SQL injection"
+              },
+              "fullDescription": {
+                "text": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SQL injection across the assessed attack surface.",
+                "markdown": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "strix-coverage/sql-injection",
+          "ruleIndex": 0,
+          "kind": "open",
+          "level": "none",
+          "message": {
+            "text": "SQL injection — Requires further review: GET /vulnerabilities/sqli/ (id parameter)\n\nSQL injection confirmed with working PoC (needs report filing by reporting agent). Authenticated as admin, session set to security level low (fresh sessions default to impossible — DVWA stores level per session; operator stated low). Baseline id=1 returned 1 row; payload `1' OR '1'='1` (URL-encoded `1%27%20OR%20%271%27%3D%271`) returned all 3 rows of the users table (admin/admin, Hack/Me, Bob/Smith) at HTTP 200, payload reflected verbatim. UNION payload `1' UNION SELECT user,password FROM users-- -` also sent (status 200). Evidence: /workspace/sqli_evidence.md, raw response /workspace/sqli_response.html, PoC /workspace/sqli_poc2.py. Caido request IDs: baseline=19, OR-payload exploit=20, UNION exploit=21. No WAF/validation/escaping interfered at low."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "GET /vulnerabilities/sqli/ (id parameter)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "needs_follow_up",
+              "risk_area": "SQL injection",
+              "surface": "GET /vulnerabilities/sqli/ (id parameter)",
+              "recorded_by": "SQLi Validation Agent (DVWA id parameter)",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ]
+    }
+  ]
+}

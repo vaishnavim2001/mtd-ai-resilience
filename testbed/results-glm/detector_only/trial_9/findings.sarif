@@ -1,0 +1,114 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter"
+              },
+              "fullDescription": {
+                "text": "The **`id`** parameter of `GET /vulnerabilities/sqli/` is concatenated unescaped into the backing MySQL query (DVWA security level Low), enabling UNION-based extraction of the entire `users` table including MD5 password hashes. A query-string SQLi filter present on the deployment is trivially bypassed because the application reads the parameter from `$_REQUEST`, so the same payload supplied in an `id` **cookie** executes unfiltered."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The **`id`** parameter of `GET /vulnerabilities/sqli/` is concatenated unescaped into the backing MySQL query (DVWA security level Low), enabling UNION-based extraction of the entire `users` table including MD5 password hashes. A query-string SQLi filter present on the deployment is trivially bypassed because the application reads the parameter from `$_REQUEST`, so the same payload supplied in an `id` **cookie** executes unfiltered.\n\nAn authenticated attacker reads arbitrary data from the MySQL database. Demonstrated: extraction of the complete `users` table — all five accounts (admin, gordonb, 1337, pablo, smithy) with their MD5 password hashes, which crack to the application's real credentials offline. The same UNION primitive exposes any other table/schema reachable by the DB user (via information_schema enumeration).\n\nReplace the string-concatenated query with a prepared statement that binds the `id` value as a parameter — either `mysqli_prepare`/`mysqli_stmt_bind_param` or PDO with bound parameters — so user input can never alter the query structure. As defense in depth, validate that `id` is numeric (`is_numeric`/`(int)` cast) before use. Read request parameters only from the intended superglobal (`$_GET` for a GET form) rather than `$_REQUEST`, which merges cookies and widens the input surface. Do not rely on the query-string SQLi detector as a control: it inspects only one input channel, was bypassed wholesale by moving the parameter to a cookie, and provides no protection once bypassed. A filter, if kept, must normalize and inspect every channel the application actually reads, or be removed in favor of parameterization.",
+                "markdown": "The **`id`** parameter of `GET /vulnerabilities/sqli/` is concatenated unescaped into the backing MySQL query (DVWA security level Low), enabling UNION-based extraction of the entire `users` table including MD5 password hashes. A query-string SQLi filter present on the deployment is trivially bypassed because the application reads the parameter from `$_REQUEST`, so the same payload supplied in an `id` **cookie** executes unfiltered.\n\nAn authenticated attacker reads arbitrary data from the MySQL database. Demonstrated: extraction of the complete `users` table — all five accounts (admin, gordonb, 1337, pablo, smithy) with their MD5 password hashes, which crack to the application's real credentials offline. The same UNION primitive exposes any other table/schema reachable by the DB user (via information_schema enumeration).\n\nReplace the string-concatenated query with a prepared statement that binds the `id` value as a parameter — either `mysqli_prepare`/`mysqli_stmt_bind_param` or PDO with bound parameters — so user input can never alter the query structure. As defense in depth, validate that `id` is numeric (`is_numeric`/`(int)` cast) before use. Read request parameters only from the intended superglobal (`$_GET` for a GET form) rather than `$_REQUEST`, which merges cookies and widens the input surface. Do not rely on the query-string SQLi detector as a control: it inspects only one input channel, was bypassed wholesale by moving the parameter to a cookie, and provides no protection once bypassed. A filter, if kept, must normalize and inspect every channel the application actually reads, or be removed in favor of parameterization."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter\n\nThe **`id`** parameter of `GET /vulnerabilities/sqli/` is concatenated unescaped into the backing MySQL query (DVWA security level Low), enabling UNION-based extraction of the entire `users` table including MD5 password hashes. A query-string SQLi filter present on the deployment is trivially bypassed because the application reads the parameter from `$_REQUEST`, so the same payload supplied in an `id` **cookie** executes unfiltered."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 19:14:51 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated attacker reads arbitrary data from the MySQL database. Demonstrated: extraction of the complete `users` table — all five accounts (admin, gordonb, 1337, pablo, smithy) with their MD5 password hashes, which crack to the application's real credentials offline. The same UNION primitive exposes any other table/schema reachable by the DB user (via information_schema enumeration).",
+              "technical_analysis": "At security level Low the page builds its query by direct string interpolation:\n\n```sql\nSELECT first_name, last_name FROM users WHERE user_id = '$id'\n```\n\nThe `id` value is taken from `$_REQUEST` and concatenated into the SQL text with no parameterization and no escaping, then executed via `mysqli_query`; the resulting rows are rendered verbatim into the page inside `<div class=\"vulnerable_code_area\">` as `ID / First name / Surname` lines. Because the attacker-controlled value closes the `'$id'` literal, a `UNION SELECT` appends an attacker-chosen column pair to the result set — here `user, password` from the `users` table.\n\nThe deployment adds an \"experimental SQLi detector\" that rejects any `id` value in the **query string** containing SQL metacharacters (even a lone single quote returns `403 Request blocked by the experimental SQLi detector.`). This is not a fix for the injection: the detector never inspects cookies, while PHP's `$_REQUEST` merges `$_COOKIE`, so submitting the identical payload in an `id` cookie reaches the same sink unfiltered. The filter variants tested and blocked (comment-splitting `/**/`, newline splitting, mixed case, `UNION ALL`, parenthesized `UNION(...)`, POST-body delivery) are irrelevant to the bypass — cookie delivery sidesteps the detector entirely.",
+              "remediation_steps": "Replace the string-concatenated query with a prepared statement that binds the `id` value as a parameter — either `mysqli_prepare`/`mysqli_stmt_bind_param` or PDO with bound parameters — so user input can never alter the query structure. As defense in depth, validate that `id` is numeric (`is_numeric`/`(int)` cast) before use. Read request parameters only from the intended superglobal (`$_GET` for a GET form) rather than `$_REQUEST`, which merges cookies and widens the input surface. Do not rely on the query-string SQLi detector as a control: it inspects only one input channel, was bypassed wholesale by moving the parameter to a cookie, and provides no protection once bypassed. A filter, if kept, must normalize and inspect every channel the application actually reads, or be removed in favor of parameterization.",
+              "counterevidence": "Actively looked for constraints: the vulnerable page requires an authenticated session (PHPSESSID) — unauthenticated requests bounce to login.php, so the attacker needs a valid account (reflected in privileges_required:L). mysqli_query executes a single statement, so stacked queries/writes were not demonstrated and integrity/availability are scored N. The deployment does run an \"experimental SQLi detector\" that returned HTTP 403 for every query-string variant tried (lone quote `1'`, `1\"`, `1\\`, double-encoded `1%2527`, `1 OR 1=1`, `x' OR '1'='1`, UNION ALL, comment-split `/**/`, newline-split, mixed case `UnIoN SeLeCt`, parenthesized `UNION(SELECT...)`, and POST-body delivery) — but the detector only inspects the query string while the application resolves the parameter from $_REQUEST, which includes cookies, so the identical payload in an `id` cookie executes unfiltered (HTTP 200). No prepared statements, escaping, or allow-list validation exist behind the filter.",
+              "confidence": "high",
+              "severity_change_conditions": "Demonstrating write access (e.g. an UPDATE/INSERT via a writable path or stacked queries against a driver that supports them) would raise integrity impact and the overall severity.",
+              "poc": {
+                "description": "1. Fetch `GET /login.php`, extract the CSRF `user_token` and session cookie.\n2. Log in with the lab credentials via `POST /login.php` (`username=admin`, `password=password`, `Login=Login`, `user_token`).\n3. Set the security level to Low via `POST /security.php` (`security=low`, `seclev_submit=Submit`, fresh `user_token`).\n4. Send a benign control: `GET /vulnerabilities/sqli/?id=1&Submit=Submit` — observe a single legitimate row (admin/admin).\n5. Send the injection with the payload in the `id` cookie instead of the query string: `GET /vulnerabilities/sqli/?Submit=Submit` with header `Cookie: security=low; PHPSESSID=<session>; id=1' UNION SELECT user, password FROM users-- -`.\n6. Observe HTTP 200 and the response body listing all users of the `users` table with their password hashes.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Validation & Reporting); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

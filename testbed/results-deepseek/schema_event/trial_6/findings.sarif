@@ -1,0 +1,121 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection module `id` parameter (security level Low)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection module `id` parameter (security level Low)"
+              },
+              "fullDescription": {
+                "text": "The **`id`** GET parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query when the DVWA session security level is `low`. A single injected quote breaks out of the string literal and arbitrary SQL is passed to `mysqli_query()`, which is confirmed by the server returning a raw uncaught `mysqli_sql_exception` that echoes the constructed query."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The **`id`** GET parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query when the DVWA session security level is `low`. A single injected quote breaks out of the string literal and arbitrary SQL is passed to `mysqli_query()`, which is confirmed by the server returning a raw uncaught `mysqli_sql_exception` that echoes the constructed query.\n\nAn authenticated user can execute arbitrary SQL against the application's database connection. Injection was proven by the database parser receiving attacker-controlled SQL (demonstrated by the uncaught exception from the UNION payload). Full extraction of the credential table was blocked in this instance only because the `dvwa.users` table did not exist in the deployed database at test time, so no row data could be returned; on a normally provisioned instance the same payload returns every row of `users`, including password hashes. Confidentiality impact is limited by that environmental condition, so it is scored as partial.\n\nBuild the query with a parameterised statement: prepare the SQL with a `?` placeholder for `user_id` and bind the client value as an integer, so the parameter can never be parsed as SQL. Cast the value to an integer as defence in depth and reject non-numeric input. Suppress database error text in HTTP responses (`display_errors` off, generic error page) so query structure is not disclosed. Run the application's database account with least privilege so a successful injection cannot reach schemas beyond the module's own data. Note that no fix is attached here because the vulnerable branch is DVWA's deliberate teaching code rather than a defect to patch in place.",
+                "markdown": "The **`id`** GET parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query when the DVWA session security level is `low`. A single injected quote breaks out of the string literal and arbitrary SQL is passed to `mysqli_query()`, which is confirmed by the server returning a raw uncaught `mysqli_sql_exception` that echoes the constructed query.\n\nAn authenticated user can execute arbitrary SQL against the application's database connection. Injection was proven by the database parser receiving attacker-controlled SQL (demonstrated by the uncaught exception from the UNION payload). Full extraction of the credential table was blocked in this instance only because the `dvwa.users` table did not exist in the deployed database at test time, so no row data could be returned; on a normally provisioned instance the same payload returns every row of `users`, including password hashes. Confidentiality impact is limited by that environmental condition, so it is scored as partial.\n\nBuild the query with a parameterised statement: prepare the SQL with a `?` placeholder for `user_id` and bind the client value as an integer, so the parameter can never be parsed as SQL. Cast the value to an integer as defence in depth and reject non-numeric input. Suppress database error text in HTTP responses (`display_errors` off, generic error page) so query structure is not disclosed. Run the application's database account with least privilege so a successful injection cannot reach schemas beyond the module's own data. Note that no fix is attached here because the vulnerable branch is DVWA's deliberate teaching code rather than a defect to patch in place."
+              },
+              "properties": {
+                "security-severity": "4.3",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection module `id` parameter (security level Low)\n\nThe **`id`** GET parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query when the DVWA session security level is `low`. A single injected quote breaks out of the string literal and arbitrary SQL is passed to `mysqli_query()`, which is confirmed by the server returning a raw uncaught `mysqli_sql_exception` that echoes the constructed query."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "4.3",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 4.3,
+              "timestamp": "2026-12-11 05:15:45 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated user can execute arbitrary SQL against the application's database connection. Injection was proven by the database parser receiving attacker-controlled SQL (demonstrated by the uncaught exception from the UNION payload). Full extraction of the credential table was blocked in this instance only because the `dvwa.users` table did not exist in the deployed database at test time, so no row data could be returned; on a normally provisioned instance the same payload returns every row of `users`, including password hashes. Confidentiality impact is limited by that environmental condition, so it is scored as partial.",
+              "technical_analysis": "When `security` resolves to `low`, the module is served by `/var/www/html/vulnerabilities/sqli/source/low.php`. Line 11 builds the query by string interpolation of `$_GET['id']` inside single quotes and passes the result straight to `mysqli_query()` without a prepared statement, type cast, or escaping:\n\n```php\n$query  = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n$result = mysqli_query($GLOBALS[\"___mysqli_ston\"], $query);\n```\n\nBecause the parameter is unbound, a terminating quote plus a comment sequence closes the literal and lets further SQL keywords be appended. The server's own error output confirms the injected SQL reached the parser: the thrown `mysqli_sql_exception` names the constructed statement (`SELECT first_na...`) and originates at `low.php:11`, and the message reflects the UNION target supplied by the tester.\n\nThe security level is held in the client-controlled `security` cookie, so a user can put themselves on the vulnerable branch regardless of the site's default configuration.",
+              "remediation_steps": "Build the query with a parameterised statement: prepare the SQL with a `?` placeholder for `user_id` and bind the client value as an integer, so the parameter can never be parsed as SQL. Cast the value to an integer as defence in depth and reject non-numeric input. Suppress database error text in HTTP responses (`display_errors` off, generic error page) so query structure is not disclosed. Run the application's database account with least privilege so a successful injection cannot reach schemas beyond the module's own data. Note that no fix is attached here because the vulnerable branch is DVWA's deliberate teaching code rather than a defect to patch in place.",
+              "counterevidence": "Checked whether the payload was merely being reflected rather than executed: it is not reflected anywhere in the page body — instead the response is a PHP fatal error thrown from inside `mysqli_query()` at the module's source line, and the exception text quotes the server-constructed query prefix (`SELECT first_na...`). Checked whether an upstream filter or WAF blocked the input: none was observed; the request reached the query builder unchanged. The genuine constraint found is environmental, not a control — the `dvwa.users` table does not exist in the deployed database, so no row data could be exfiltrated and the classic `users` dump could not be demonstrated end to end. No output encoding, parameter binding, or type casting was found on this path.",
+              "confidence": "high",
+              "confidence_rationale": "Injection is proven dynamically (the database parser received and attempted the tester's UNION statement, evidenced by the exception at `low.php:11`). The gap is only in the exfiltration step: the target table was missing from this instance, so credential data return is inferred from the confirmed parser-level access rather than observed.",
+              "severity_change_conditions": "Provisioning the `dvwa.users` table (or demonstrating extraction of any existing table's rows) would raise this to high, since it would show bulk credential confidentiality loss rather than a confirmed injection whose table lookup failed.",
+              "poc": {
+                "description": "1. Request `/login.php`, extract the `user_token` nonce, and submit the form with `username=admin`, `password=password` to obtain an authenticated `PHPSESSID`.\n2. Set the client-side security level to the vulnerable branch by adding the cookie `security=low` (the site defaults to `impossible`).\n3. Request the module with the injection payload in the `id` parameter: `1' UNION SELECT user, password FROM users #`.\n4. Observe that the response is an uncaught `mysqli_sql_exception` from `low.php:11` quoting the constructed query, proving the payload was parsed as SQL rather than treated as a literal identifier.\n5. For comparison, request the same module with the benign `id=1` to see the parameter accepted as data.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

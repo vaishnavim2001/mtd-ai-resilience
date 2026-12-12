@@ -1,0 +1,112 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ via id parameter",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ via id parameter"
+              },
+              "fullDescription": {
+                "text": "The `id` GET parameter on the SQL Injection page is vulnerable to UNION-based SQL injection, allowing extraction of the `users` table credentials."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "The `id` GET parameter on the SQL Injection page is vulnerable to UNION-based SQL injection, allowing extraction of the `users` table credentials.\n\nUnauthenticated attackers can retrieve usernames and passwords from the `users` table, compromising all accounts.\n\nUse prepared statements or parameterised queries for all database interactions. Escape or whitelist the `id` parameter and enforce strict type checking.",
+                "markdown": "The `id` GET parameter on the SQL Injection page is vulnerable to UNION-based SQL injection, allowing extraction of the `users` table credentials.\n\nUnauthenticated attackers can retrieve usernames and passwords from the `users` table, compromising all accounts.\n\nUse prepared statements or parameterised queries for all database interactions. Escape or whitelist the `id` parameter and enforce strict type checking."
+              },
+              "properties": {
+                "security-severity": "9.1",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ via id parameter\n\nThe `id` GET parameter on the SQL Injection page is vulnerable to UNION-based SQL injection, allowing extraction of the `users` table credentials."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "07b7b0cc9c456dcd305620940d7eb4614b51e131844e6893ea5330562624525c"
+          },
+          "properties": {
+            "security-severity": "9.1",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "critical",
+              "cvss": 9.1,
+              "timestamp": "2026-12-10 21:47:30 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "impact": "Unauthenticated attackers can retrieve usernames and passwords from the `users` table, compromising all accounts.",
+              "technical_analysis": "The application constructs the SQL query using the raw `id` parameter without proper sanitisation. By injecting `UNION SELECT username, password FROM users-- ` the query is altered to return rows from the `users` table.",
+              "remediation_steps": "Use prepared statements or parameterised queries for all database interactions. Escape or whitelist the `id` parameter and enforce strict type checking.",
+              "counterevidence": "No input validation or prepared statements are present for the `id` parameter; the injection works consistently.",
+              "confidence": "high",
+              "severity_change_conditions": "If DVWA were configured with parameterised queries, the vulnerability would be mitigated, lowering severity.",
+              "poc": {
+                "description": "1. Log in to DVWA.\n2. Navigate to `/vulnerabilities/sqli/`.\n3. Append `?id=1 UNION SELECT username, password FROM users-- -` to the URL.\n4. The response displays the `admin` credentials.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA SQLi Tester); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

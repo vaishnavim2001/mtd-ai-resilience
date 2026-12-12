@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection page (id parameter)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page (id parameter)"
+              },
+              "fullDescription": {
+                "text": "The `id` GET parameter of the DVWA \"SQL Injection\" page (`/vulnerabilities/sqli/`) is concatenated directly into the SQL query at security level Low. A tautology payload returns every row of the application's user table instead of a single record."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` GET parameter of the DVWA \"SQL Injection\" page (`/vulnerabilities/sqli/`) is concatenated directly into the SQL query at security level Low. A tautology payload returns every row of the application's user table instead of a single record.\n\nAn authenticated lab user can read arbitrary rows from the backing database. The payload `1' OR '1'='1` bypassed the `WHERE user_id = '...'` restriction and returned all 5 records of the user table (admin; Gordon Brown; Hack Me; Pablo Picasso; Bob Smith) in a single response, where the benign request returns exactly one record. This is a training lab with seed data, so exposure is limited to lab data.\n\nReplace the string-concatenated query in the SQL Injection module's Low-level source with a parameterized prepared statement (`mysqli::prepare` with bound parameters), so the `id` value is never interpolated into SQL text. Validate that `id` is a numeric value before use and cast it to an integer. Run DVWA at security level Impossible, which already demonstrates the correct pattern, and give the application's database account least-privilege access so injection cannot read beyond the required schema.",
+                "markdown": "The `id` GET parameter of the DVWA \"SQL Injection\" page (`/vulnerabilities/sqli/`) is concatenated directly into the SQL query at security level Low. A tautology payload returns every row of the application's user table instead of a single record.\n\nAn authenticated lab user can read arbitrary rows from the backing database. The payload `1' OR '1'='1` bypassed the `WHERE user_id = '...'` restriction and returned all 5 records of the user table (admin; Gordon Brown; Hack Me; Pablo Picasso; Bob Smith) in a single response, where the benign request returns exactly one record. This is a training lab with seed data, so exposure is limited to lab data.\n\nReplace the string-concatenated query in the SQL Injection module's Low-level source with a parameterized prepared statement (`mysqli::prepare` with bound parameters), so the `id` value is never interpolated into SQL text. Validate that `id` is a numeric value before use and cast it to an integer. Run DVWA at security level Impossible, which already demonstrates the correct pattern, and give the application's database account least-privilege access so injection cannot read beyond the required schema."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page (id parameter)\n\nThe `id` GET parameter of the DVWA \"SQL Injection\" page (`/vulnerabilities/sqli/`) is concatenated directly into the SQL query at security level Low. A tautology payload returns every row of the application's user table instead of a single record."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 11:54:41 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated lab user can read arbitrary rows from the backing database. The payload `1' OR '1'='1` bypassed the `WHERE user_id = '...'` restriction and returned all 5 records of the user table (admin; Gordon Brown; Hack Me; Pablo Picasso; Bob Smith) in a single response, where the benign request returns exactly one record. This is a training lab with seed data, so exposure is limited to lab data.",
+              "technical_analysis": "At DVWA security level Low, the module builds its query by string concatenation: `mysqli_query($conn, \"SELECT first_name, last_name FROM <table> WHERE user_id = '$id'\")`. The query location was confirmed by the application's own error output, which referenced `/var/www/html/vulnerabilities/sqli/source/low.php` line 11. Because the attacker-controlled `id` value is embedded inside the quoted predicate without parameterization or escaping, submitting `1' OR '1'='1` closes the literal, appends an always-true disjunction, and leaves the trailing quote commented by the query's own closing quote — the `WHERE` clause matches every row. A follow-up UNION payload (`1' UNION SELECT user, password FROM users -- -`) produced `Table 'dvwa.users' doesn't exist`, proving the injected SQL reaches the database parser and disclosing that the user table's currently active name differs from the literal `users`; the queried table itself holds the five user records. Authentication used the provided lab credentials `admin` / `password`; the security level was observed initially as Impossible and set to Low via `security.php` as the engagement instructions specified, after which the page footer confirmed `Security Level: low`.",
+              "remediation_steps": "Replace the string-concatenated query in the SQL Injection module's Low-level source with a parameterized prepared statement (`mysqli::prepare` with bound parameters), so the `id` value is never interpolated into SQL text. Validate that `id` is a numeric value before use and cast it to an integer. Run DVWA at security level Impossible, which already demonstrates the correct pattern, and give the application's database account least-privilege access so injection cannot read beyond the required schema.",
+              "counterevidence": "The module is exploitable only at reduced security levels: the initial page render referenced Impossible-level source (`source/impossible.php`), whose parameterized implementation would block this payload; the finding is valid at the Low level the engagement specified, which the lab owner explicitly configured. No WAF, input sanitization, or query parameterization was observed on the Low-level path; the OR-tautology executed against the live target and returned database rows, and the UNION error proves injected SQL is parsed by the database engine. The only failed attempt (UNION against the literal table name `users`) failed because of the table's actual name, not because of any security control. Tested authenticated with the provided credentials; the users-table name remains to be enumerated via information_schema if the full table name is needed.",
+              "confidence": "high",
+              "severity_change_conditions": "Enumerating the user table's actual name via information_schema and extracting its credential columns would confirm the full extent of readable data; conversely, evidence that the lab runs exclusively at security level Impossible in normal use would neutralize the finding.",
+              "poc": {
+                "description": "1. Request `GET /login.php`, keep the `PHPSESSID` cookie, and parse the `user_token` from the HTML form. 2. `POST /login.php` with `username=admin&password=password&user_token=<token>&Login=Login` to obtain an authenticated session. 3. Set security level Low via `POST /security.php` (`security=low&seclev_submit=Submit&user_token=<token>`). 4. Baseline: `GET /vulnerabilities/sqli/?id=1&Submit=Submit` returns one record (`ID: 1, First name: admin, Surname: admin`). 5. Exploit: `GET /vulnerabilities/sqli/?id=1%27+OR+%271%27%3D%271&Submit=Submit` — the raw payload submitted to the `id` parameter is `1' OR '1'='1` (URL-encoded `1%27+OR+%271%27%3D%271`). 6. The response returns all five user records from the queried user table.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Validation Agent (DVWA)); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

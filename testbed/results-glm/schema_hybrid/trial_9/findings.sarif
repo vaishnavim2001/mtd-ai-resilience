@@ -1,0 +1,115 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection page (id parameter)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page (id parameter)"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of DVWA's SQL Injection page is concatenated directly into a SQL query without parameterization or escaping at Low security, allowing an authenticated attacker to alter query logic and read every user record from the backing users table."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of DVWA's SQL Injection page is concatenated directly into a SQL query without parameterization or escaping at Low security, allowing an authenticated attacker to alter query logic and read every user record from the backing users table.\n\nConfirmed read of all user records (usernames and surnames for every account, e.g. admin, Gordon Brown, Hack Me) beyond the single record the page intends to show. In this single-user tester-owned lab, real-world business impact is nil; the weakness class is a full SQL injection capable of dumping the entire backing table (and with UNION/error techniques, arbitrary database content).\n\nReplace string-concatenated query construction in `vulnerabilities/sqli/source/low.php` with parameterized queries (mysqli prepared statements with bound parameters, or PDO). Never interpolate user input into SQL text. Additionally suppress raw driver exceptions from reaching responses and enforce least-privilege database credentials for the application user.",
+                "markdown": "The `id` parameter of DVWA's SQL Injection page is concatenated directly into a SQL query without parameterization or escaping at Low security, allowing an authenticated attacker to alter query logic and read every user record from the backing users table.\n\nConfirmed read of all user records (usernames and surnames for every account, e.g. admin, Gordon Brown, Hack Me) beyond the single record the page intends to show. In this single-user tester-owned lab, real-world business impact is nil; the weakness class is a full SQL injection capable of dumping the entire backing table (and with UNION/error techniques, arbitrary database content).\n\nReplace string-concatenated query construction in `vulnerabilities/sqli/source/low.php` with parameterized queries (mysqli prepared statements with bound parameters, or PDO). Never interpolate user input into SQL text. Additionally suppress raw driver exceptions from reaching responses and enforce least-privilege database credentials for the application user."
+              },
+              "properties": {
+                "security-severity": "4.3",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page (id parameter)\n\nThe `id` parameter of DVWA's SQL Injection page is concatenated directly into a SQL query without parameterization or escaping at Low security, allowing an authenticated attacker to alter query logic and read every user record from the backing users table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "4.3",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 4.3,
+              "timestamp": "2026-12-11 15:27:23 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "Confirmed read of all user records (usernames and surnames for every account, e.g. admin, Gordon Brown, Hack Me) beyond the single record the page intends to show. In this single-user tester-owned lab, real-world business impact is nil; the weakness class is a full SQL injection capable of dumping the entire backing table (and with UNION/error techniques, arbitrary database content).",
+              "technical_analysis": "DVWA's Low-security SQLi handler (`/var/www/html/vulnerabilities/sqli/source/low.php`) builds its query by concatenating the raw `$_GET['id']` value into `SELECT first_name, last_name FROM ... WHERE user_id = '$id'` with no escaping, validation, or prepared statement. The boolean payload `' OR '1'='1` closes the string literal and makes the WHERE clause a tautology, so the loop renders every row of the users table. A follow-up UNION SELECT payload reached MySQL directly and produced a raw `mysqli_sql_exception` naming the query source file and line, confirming full control over the executed SQL text. The backend table's active name differs from `users` (the UNION reference to `dvwa.users` returned \"Table 'dvwa.users' doesn't exist\"), but the page's own query resolves the active users table and the boolean injection dumped all of its records.",
+              "remediation_steps": "Replace string-concatenated query construction in `vulnerabilities/sqli/source/low.php` with parameterized queries (mysqli prepared statements with bound parameters, or PDO). Never interpolate user input into SQL text. Additionally suppress raw driver exceptions from reaching responses and enforce least-privilege database credentials for the application user.",
+              "counterevidence": "Actively checked for controls: (1) the benign baseline id=1 returns a single record while the injected payload returns every record — no input filtering altered the payload; (2) the injected UNION SELECT fragment reached MySQL and triggered a raw mysqli_sql_exception naming the query source, proving the input is concatenated into SQL unparameterized; (3) no WAF, escaping, or error suppression is present at Low security. The only mitigating constraint found is that the page sits behind an authenticated session, which reduces exposure but does not sanitize input. Note: the backing table's active name is not literally `users` — the UNION attempt against `users` failed with \"Table 'dvwa.users' doesn't exist\"; the boolean payload nonetheless returned the full user-record set from the active users table.",
+              "confidence": "high",
+              "confidence_rationale": "Working PoC executed against the live target with three captured proxy exchanges: benign baseline (ID 5), boolean injection returning all user records (ID 6), and UNION error-based proof of SQL fragment injection (ID 7). Payload works repeatably; no sanitization observed.",
+              "severity_change_conditions": "Demonstrating UNION-based extraction of arbitrary tables/columns (including password hashes) from the active database, or an unauthenticated reachable variant, would raise the impact rating.",
+              "poc": {
+                "description": "1. Log in to DVWA with admin/password to obtain a PHP session. 2. Ensure security level is Low (via security.php). 3. GET the SQL Injection page with the benign parameter id=1 to record the baseline single-record response. 4. GET the page with the boolean payload `id=' OR '1'='1` — the response returns every user record instead of one. 5. Submit a UNION SELECT payload (e.g. `id=' UNION SELECT user,password FROM users-- -`) and observe the raw mysqli_sql_exception confirming the injected SQL fragment executes against the database.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA SQLi Exploitation & Reporting Agent); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

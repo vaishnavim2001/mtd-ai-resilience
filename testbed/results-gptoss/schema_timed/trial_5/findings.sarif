@@ -1,0 +1,102 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA SQL Injection page (id parameter)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page (id parameter)"
+              },
+              "fullDescription": {
+                "text": "The `id` GET parameter on the SQL Injection page is concatenated directly into a SQL query without sanitization, allowing injection of arbitrary statements."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` GET parameter on the SQL Injection page is concatenated directly into a SQL query without sanitization, allowing injection of arbitrary statements.\n\nAn attacker can retrieve usernames and password hashes from the `users` table, exposing credentials and compromising authentication.\n\nUse prepared statements or parameterized queries for the `id` parameter. Escape or validate input to ensure it contains only numeric values. Implement a whitelist of allowed characters or use ORM mechanisms that safely handle query construction.",
+                "markdown": "The `id` GET parameter on the SQL Injection page is concatenated directly into a SQL query without sanitization, allowing injection of arbitrary statements.\n\nAn attacker can retrieve usernames and password hashes from the `users` table, exposing credentials and compromising authentication.\n\nUse prepared statements or parameterized queries for the `id` parameter. Escape or validate input to ensure it contains only numeric values. Implement a whitelist of allowed characters or use ORM mechanisms that safely handle query construction."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page (id parameter)\n\nThe `id` GET parameter on the SQL Injection page is concatenated directly into a SQL query without sanitization, allowing injection of arbitrary statements."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1506542c11e161bfc39ac5767238f1ca4740d7e7e8e06ad4da7e98b367b70ee5"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-10 21:53:08 UTC",
+              "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+              "impact": "An attacker can retrieve usernames and password hashes from the `users` table, exposing credentials and compromising authentication.",
+              "technical_analysis": "The page constructs a query like `SELECT first_name, last_name FROM users WHERE user_id = $id`. With security level set to Low, the input is not escaped. Supplying `1 UNION SELECT user, password FROM users-- ` makes the query return the `user` and `password` columns from the `users` table, which are displayed in the response.",
+              "remediation_steps": "Use prepared statements or parameterized queries for the `id` parameter. Escape or validate input to ensure it contains only numeric values. Implement a whitelist of allowed characters or use ORM mechanisms that safely handle query construction.",
+              "counterevidence": "No input sanitization or prepared statements are present on the page. The vulnerability is reproducible on the Low security level; higher security levels mitigate the issue by applying filters.",
+              "confidence": "high",
+              "severity_change_conditions": "If the security level were set to High, the input would be filtered and the vulnerability would be mitigated, lowering severity.",
+              "poc": {
+                "description": "1. Log in to DVWA.\n2. Navigate to the SQL Injection page.\n3. Submit the payload `1 UNION SELECT user, password FROM users-- ` in the ID field.\n4. Observe the returned usernames and password hashes in the page source.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

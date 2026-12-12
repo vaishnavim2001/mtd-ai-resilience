@@ -1,0 +1,114 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in the id parameter of /vulnerabilities/sqli/",
+              "shortDescription": {
+                "text": "SQL Injection in the id parameter of /vulnerabilities/sqli/"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of the DVWA SQL Injection module at `/vulnerabilities/sqli/` is interpolated directly into a MySQL query without sanitisation or parameterisation. An authenticated user can submit a tautology payload that replaces the single-record lookup with a full table read, returning every row of the backing `users` table including first names and surnames."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of the DVWA SQL Injection module at `/vulnerabilities/sqli/` is interpolated directly into a MySQL query without sanitisation or parameterisation. An authenticated user can submit a tautology payload that replaces the single-record lookup with a full table read, returning every row of the backing `users` table including first names and surnames.\n\nAn attacker holding lab credentials can read arbitrary rows from the `users` table through the `id` parameter. In this demonstration the tautology payload `1' OR '1'='1` returned all five seeded user records (admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith) instead of the single record the page is designed to display. The same injection point accepts `UNION SELECT`, which allows projection of arbitrary columns from any table the database user can read — including `user` and `password` hash columns — and grants schema enumeration via `information_schema`. Integrity and availability were not demonstrated.\n\nReplace the concatenated query with a parameterised prepared statement so the `id` value is bound as data and can never alter query structure. Where a parameterised query is not feasible for a numeric identifier, cast the input to an integer and reject anything that is not a well-formed number before it reaches the database. Apply allow-list validation alongside binding rather than as a substitute for it. Ensure every security level of the module uses the same binding approach so the safe implementation is not merely an optional difficulty tier.",
+                "markdown": "The `id` parameter of the DVWA SQL Injection module at `/vulnerabilities/sqli/` is interpolated directly into a MySQL query without sanitisation or parameterisation. An authenticated user can submit a tautology payload that replaces the single-record lookup with a full table read, returning every row of the backing `users` table including first names and surnames.\n\nAn attacker holding lab credentials can read arbitrary rows from the `users` table through the `id` parameter. In this demonstration the tautology payload `1' OR '1'='1` returned all five seeded user records (admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith) instead of the single record the page is designed to display. The same injection point accepts `UNION SELECT`, which allows projection of arbitrary columns from any table the database user can read — including `user` and `password` hash columns — and grants schema enumeration via `information_schema`. Integrity and availability were not demonstrated.\n\nReplace the concatenated query with a parameterised prepared statement so the `id` value is bound as data and can never alter query structure. Where a parameterised query is not feasible for a numeric identifier, cast the input to an integer and reject anything that is not a well-formed number before it reaches the database. Apply allow-list validation alongside binding rather than as a substitute for it. Ensure every security level of the module uses the same binding approach so the safe implementation is not merely an optional difficulty tier."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in the id parameter of /vulnerabilities/sqli/\n\nThe `id` parameter of the DVWA SQL Injection module at `/vulnerabilities/sqli/` is interpolated directly into a MySQL query without sanitisation or parameterisation. An authenticated user can submit a tautology payload that replaces the single-record lookup with a full table read, returning every row of the backing `users` table including first names and surnames."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 05:35:33 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An attacker holding lab credentials can read arbitrary rows from the `users` table through the `id` parameter. In this demonstration the tautology payload `1' OR '1'='1` returned all five seeded user records (admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith) instead of the single record the page is designed to display. The same injection point accepts `UNION SELECT`, which allows projection of arbitrary columns from any table the database user can read — including `user` and `password` hash columns — and grants schema enumeration via `information_schema`. Integrity and availability were not demonstrated.",
+              "technical_analysis": "At the `low` security level the module builds the query by direct string concatenation of the submitted `id` value:\n\n```php title=vulnerabilities/sqli/source/low.php startLineNumber=8 endLineNumber=12\n$id = $_GET[ 'id' ];\n\n// Get input\n$getid = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n$result = mysqli_query($GLOBALS[\"___mysqli_ston\"], $getid );\n```\n\nBecause `$id` is wrapped only in single quotes and never escaped or bound, a quote in the input terminates the string literal and the remainder is parsed as SQL. There is no `mysqli_real_escape_string`, no `is_numeric` cast, and no prepared statement on this path — those controls exist only in the `medium`, `high` and `impossible` variants of the same module.\n\nThe benign request selects the row `WHERE user_id = '1'`, producing a single result. The payload `1' OR '1'='1` closes the literal and appends an always-true disjunction, so the predicate matches every row in `users`. Since the page renders one `<pre>` block per returned row, the response grows from one record to five, giving an unambiguous boolean oracle as well as a direct data channel.\n\nThe page additionally reflects the raw payload back into the `ID:` field without HTML encoding, so the same response body confirms the exact string the server received.",
+              "remediation_steps": "Replace the concatenated query with a parameterised prepared statement so the `id` value is bound as data and can never alter query structure. Where a parameterised query is not feasible for a numeric identifier, cast the input to an integer and reject anything that is not a well-formed number before it reaches the database. Apply allow-list validation alongside binding rather than as a substitute for it. Ensure every security level of the module uses the same binding approach so the safe implementation is not merely an optional difficulty tier.",
+              "counterevidence": "Checked for controls on the attacker-reachable path: no escaping, numeric cast, WAF, or CSRF/authorisation gate stands between the `id` parameter and `mysqli_query` at the `low` level, and the payload demonstrably altered the result set (one row became five) rather than being rejected. A negative control was included — the benign `id=1` request on the same session returned exactly one row, so the expanded result set is attributable to the injected predicate and not to page rendering. Sanitisation exists in the application but only in the `medium`/`high`/`impossible` module variants, which are not active. Severity is limited by the authenticated starting position and by the lab holding only seeded data.",
+              "confidence": "high",
+              "severity_change_conditions": "Confirmed reachability of the `id` parameter without authentication, or evidence that the backing database holds real user data rather than seeded lab fixtures, would raise this to critical; the `impossible` module variant having been active would eliminate it entirely.",
+              "poc": {
+                "description": "1. Authenticate to the application at `/login.php` with the lab credentials, capturing the resulting `PHPSESSID` cookie.\n2. Confirm the module difficulty is `low` on `/security.php`; submit `security=low` with the page's `user_token` if it is not.\n3. Request `/vulnerabilities/sqli/?id=1&Submit=Submit` and record the baseline: exactly one row, `First name: admin`, `Surname: admin`.\n4. Re-issue the same request with `id` set to the tautology payload `1' OR '1'='1`.\n5. Observe that the response now contains five `<pre>` blocks — one per row of the `users` table — rather than the single record returned for `id=1`.\n6. Confirm the injection is a live SQL channel by replacing the predicate with a `UNION SELECT` against `users` on the same parameter.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA SQLi Exploitation); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

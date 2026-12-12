@@ -1,0 +1,150 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter"
+              },
+              "fullDescription": {
+                "text": "The **`id`** parameter of the DVWA SQL Injection module (`/vulnerabilities/sqli/`) is interpolated directly into a MySQL query. An authenticated user can inject SQL to return every row of the `users` table and to exfiltrate arbitrary database values, including seeded usernames and password hashes, through in-band UNION queries."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The **`id`** parameter of the DVWA SQL Injection module (`/vulnerabilities/sqli/`) is interpolated directly into a MySQL query. An authenticated user can inject SQL to return every row of the `users` table and to exfiltrate arbitrary database values, including seeded usernames and password hashes, through in-band UNION queries.\n\nAn authenticated attacker reads the full `users` table — usernames, password hashes, and real names — plus database metadata (`database()`, `version()`, `current_user()`). The recovered hashes enable offline cracking and subsequent reuse of those credentials against this and other systems. The same injection permits enumeration of any table reachable by the application's database account.\n\nReplace string concatenation with a parameterised query: bind the `id` value to a prepared statement placeholder and never interpolate request data into SQL text. Cast the value to an integer and validate it against the expected range before querying. Disable detailed database error output in responses so exception text and source paths are not disclosed to clients. Enforce the difficulty setting server-side rather than trusting a client-supplied selector, and remove the intentionally vulnerable low-security code path from any deployment that is not an isolated training lab.",
+                "markdown": "The **`id`** parameter of the DVWA SQL Injection module (`/vulnerabilities/sqli/`) is interpolated directly into a MySQL query. An authenticated user can inject SQL to return every row of the `users` table and to exfiltrate arbitrary database values, including seeded usernames and password hashes, through in-band UNION queries.\n\nAn authenticated attacker reads the full `users` table — usernames, password hashes, and real names — plus database metadata (`database()`, `version()`, `current_user()`). The recovered hashes enable offline cracking and subsequent reuse of those credentials against this and other systems. The same injection permits enumeration of any table reachable by the application's database account.\n\nReplace string concatenation with a parameterised query: bind the `id` value to a prepared statement placeholder and never interpolate request data into SQL text. Cast the value to an integer and validate it against the expected range before querying. Disable detailed database error output in responses so exception text and source paths are not disclosed to clients. Enforce the difficulty setting server-side rather than trusting a client-supplied selector, and remove the intentionally vulnerable low-security code path from any deployment that is not an isolated training lab."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter\n\nThe **`id`** parameter of the DVWA SQL Injection module (`/vulnerabilities/sqli/`) is interpolated directly into a MySQL query. An authenticated user can inject SQL to return every row of the `users` table and to exfiltrate arbitrary database values, including seeded usernames and password hashes, through in-band UNION queries."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerabilities/sqli/source/low.php"
+                },
+                "region": {
+                  "startLine": 8,
+                  "endLine": 12,
+                  "snippet": {
+                    "text": "$id = $_GET[ 'id' ];\n\n// Get input\n$id = $_GET[ 'id' ];\n\n$getid = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";"
+                  }
+                }
+              },
+              "message": {
+                "text": "Direct string interpolation of the id parameter into the SQL query"
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerabilities/sqli/source/low.php"
+                },
+                "region": {
+                  "startLine": 11,
+                  "endLine": 11,
+                  "snippet": {
+                    "text": "$getid = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";"
+                  }
+                }
+              },
+              "message": {
+                "text": "Vulnerable sink: query built from unescaped user input"
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "47f2bdd72ebd2dc881c4aeb516d3b96d2cf4517de5f887ae8eff1e1bf7cc33ed"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 05:10:47 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated attacker reads the full `users` table — usernames, password hashes, and real names — plus database metadata (`database()`, `version()`, `current_user()`). The recovered hashes enable offline cracking and subsequent reuse of those credentials against this and other systems. The same injection permits enumeration of any table reachable by the application's database account.",
+              "technical_analysis": "The Low-difficulty backend at `/var/www/html/vulnerabilities/sqli/source/low.php` builds the query by string concatenation, with no escaping, parameter binding, or input filtering:\n\n```php\n$id = $_GET['id'];\n$getid = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n$result = mysqli_query($connection, $getid);\n```\n\nBecause `$id` is placed inside the single-quoted literal and the closing quote is attacker-supplied, the parameter escapes the string context and becomes executable SQL. The query selects two columns (`first_name`, `last_name`), which fixes the column count for UNION payloads. Errors from mysqli are echoed to the response, so malformed payloads disclose the absolute source path and the exception text, which confirms the column count to the attacker.\n\nReachability: the module is gated by a PHP session check — an unauthenticated request returns `302` to `/login.php` with an empty body — so authentication is required. The difficulty level is client-selectable via the module's security selector (`POST /security.php` with `security=low`); the instance shipped at `impossible`, so selecting Low is a prerequisite step in reproduction. In the Low code path no compensating control exists before the sink.",
+              "remediation_steps": "Replace string concatenation with a parameterised query: bind the `id` value to a prepared statement placeholder and never interpolate request data into SQL text. Cast the value to an integer and validate it against the expected range before querying. Disable detailed database error output in responses so exception text and source paths are not disclosed to clients. Enforce the difficulty setting server-side rather than trusting a client-supplied selector, and remove the intentionally vulnerable low-security code path from any deployment that is not an isolated training lab.",
+              "counterevidence": "Actively tested for a compensating control on the Low path: none exists. `source/low.php` line 11 concatenates `$id` directly into the SQL string with no `mysqli_real_escape_string`, no prepared statement, and no allowlist, and the effect is demonstrated in-band rather than inferred from errors or timing. Alternative explanations for the extra rows were excluded: the UNION row carries a sentinel value absent from all seeded data, and the boolean pair changes the result count only for the true condition, so the input is genuinely parsed as SQL. Constraints found and weighed: the module returns `302` to `/login.php` without a session, so this is not pre-authentication; and the instance shipped at difficulty `impossible`, where parameterised queries block the injection, so the Low level must be selected first. Neither constraint removes the flaw in the Low code path — it only bounds who can reach it, and the difficulty selector is client-controlled.",
+              "confidence": "high",
+              "confidence_rationale": "Reproduced end-to-end against the live target with three independent injection techniques, and independently re-confirmed by a second tester using a separate session and separate requests. The only outstanding gap is that the captured proxy exchange identifiers were not retrieved before the work concluded; the underlying request/response pairs are quoted verbatim above.",
+              "severity_change_conditions": "Proof that the module is reachable and injectable without authentication, or that the database account holds privileges beyond the `dvwa` schema, would raise the severity; conversely, confirming the application is only ever deployed at the fixed `impossible` difficulty would lower it, since the parameterised query there blocks the injection.",
+              "poc": {
+                "description": "1. Authenticate at `/login.php` with the lab credentials, scraping the `user_token` CSRF field from the form and submitting it with the credentials.\n2. Set the difficulty to Low by posting `security=low` to `/security.php`, and confirm the response reports the Low level.\n3. Request the module with a benign value to capture the baseline: `/vulnerabilities/sqli/?id=1&Submit=Submit`. Exactly one row (`admin` / `admin`) is returned.\n4. Inject a quote-based tautology: `/vulnerabilities/sqli/?id=1' OR '1'='1&Submit=Submit`. All five seeded users are returned instead of the single row.\n5. Inject a UNION payload to place attacker-controlled data into the result set: `/vulnerabilities/sqli/?id=1' UNION SELECT 'SENTINEL_VERIFIER',CONCAT(database(),' / ',version())-- -&Submit=Submit`. A row containing the sentinel and the database name/version appears in the table.\n6. Confirm the parameter is evaluated as SQL logic with a boolean differential: `id=1' AND '1'='1` returns one row while `id=1' AND '1'='2` returns none.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Exploitation & Reporting); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

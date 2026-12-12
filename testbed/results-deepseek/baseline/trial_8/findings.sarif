@@ -1,0 +1,114 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection page `id` parameter",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page `id` parameter"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of the SQL Injection module is concatenated directly into the SQL query without binding or escaping at DVWA security level Low. A UNION-based payload returns every row of the `users` table, disclosing all usernames, password hashes, and real names."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of the SQL Injection module is concatenated directly into the SQL query without binding or escaping at DVWA security level Low. A UNION-based payload returns every row of the `users` table, disclosing all usernames, password hashes, and real names.\n\nThe proof of concept returns every row of the `users` table: usernames, MD5 password hashes, and first/last names for all five accounts. The disclosed hashes are unsalted MD5 and crack offline in seconds, enabling full account takeover of every application account, including the administrative one. The same injection permits reading any other table in the database.\n\nReplace the string-concatenated query with a parameterized prepared statement that binds the identifier as an integer, as the Impossible security level already does. Reject non-numeric input before it reaches the query. Suppress raw database error output in responses and log it server-side instead. Apply least privilege to the database account used by the application so that it cannot read tables it does not need.",
+                "markdown": "The `id` parameter of the SQL Injection module is concatenated directly into the SQL query without binding or escaping at DVWA security level Low. A UNION-based payload returns every row of the `users` table, disclosing all usernames, password hashes, and real names.\n\nThe proof of concept returns every row of the `users` table: usernames, MD5 password hashes, and first/last names for all five accounts. The disclosed hashes are unsalted MD5 and crack offline in seconds, enabling full account takeover of every application account, including the administrative one. The same injection permits reading any other table in the database.\n\nReplace the string-concatenated query with a parameterized prepared statement that binds the identifier as an integer, as the Impossible security level already does. Reject non-numeric input before it reaches the query. Suppress raw database error output in responses and log it server-side instead. Apply least privilege to the database account used by the application so that it cannot read tables it does not need."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page `id` parameter\n\nThe `id` parameter of the SQL Injection module is concatenated directly into the SQL query without binding or escaping at DVWA security level Low. A UNION-based payload returns every row of the `users` table, disclosing all usernames, password hashes, and real names."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 04:18:40 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "The proof of concept returns every row of the `users` table: usernames, MD5 password hashes, and first/last names for all five accounts. The disclosed hashes are unsalted MD5 and crack offline in seconds, enabling full account takeover of every application account, including the administrative one. The same injection permits reading any other table in the database.",
+              "technical_analysis": "At security level Low the module builds the query by string concatenation, with no prepared statement and no escaping:\n\n```php title=low.php startLineNumber=8 endLineNumber=14\n$id = $_GET[ 'id' ];\n$query  = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n$result = mysqli_query($GLOBALS[\"___mysqli_ston\"], $query) or die( '<pre>' . ((is_object($GLOBALS[\"___mysqli_ston\"])) ? mysqli_error($GLOBALS[\"___mysqli_ston\"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );\n```\n\nThe user-supplied value is interpolated inside single quotes, so a quote character in the request terminates the literal and lets SQL syntax follow. The module also renders the result of every returned row into the output table and echoes the raw MySQL error on failure, giving both a verbose error channel and a clean in-band extraction channel.\n\nThe payload `1' UNION SELECT user, password FROM users-- -` closes the string literal, unions a second result set of matching shape (two columns, both text) onto the original `SELECT first_name, last_name`, and comments out the trailing quote and semicolon. Because the first branch matches `user_id = 1` and the UNION branch selects from `users` without a predicate, all rows are returned and each is rendered with the username in the First name field and the hash in the Surname field.\n\nFor contrast, the Impossible level uses a bound parameter (`$stmt->bind_param( 'i', $id )`) and therefore does not permit the same injection, confirming the flaw is the missing parameterization at Low.",
+              "remediation_steps": "Replace the string-concatenated query with a parameterized prepared statement that binds the identifier as an integer, as the Impossible security level already does. Reject non-numeric input before it reaches the query. Suppress raw database error output in responses and log it server-side instead. Apply least privilege to the database account used by the application so that it cannot read tables it does not need.",
+              "counterevidence": "The target is intentionally vulnerable training software, so the presence of an injection is by design and not a regression in a production product; the finding is nevertheless demonstrated databank disclosure and the technique generalizes to real applications. The module also requires a valid session, which lowers the required attacker position from unauthenticated to authenticated low privilege, and this is reflected in the CVSS privileges metric rather than being ignored. Checked for and found absent: no input validation, no escaping, no WAF or rate limiting on the parameter, and no output encoding that would suppress the returned rows; the baseline and payload requests differ only in the `id` value and the response differs only in the number of rows returned, which rules out a static or cached response as the cause of the disclosure.",
+              "confidence": "high",
+              "severity_change_conditions": "If the module were reachable without authentication, or if the database account held file or command privileges permitting OS-level interaction, this would rise to critical; if the application used prepared statements at the deployed security level, the finding would drop to informational.",
+              "poc": {
+                "description": "1. Authenticate to the application at `/login.php` with a valid account and keep the session cookie.\n2. Ensure the application security level is Low so the unparameterized query is in effect.\n3. Send a baseline request to `/vulnerabilities/sqli/?id=1&Submit=Submit` and confirm the page returns the First name / Surname row for user 1.\n4. Send the error probe `id=1'` and observe the raw SQL syntax error disclosing the server version and the source file, confirming the input reaches the query.\n5. Send the UNION payload `id=1' UNION SELECT user, password FROM users-- -` (URL-encoded as `id=1%27+UNION+SELECT+user%2Cpassword+FROM+users--+-&Submit=Submit`).\n6. Observe all five rows of the `users` table rendered in the output: admin, gordonb, 1337, pablo, smithy, each paired with its password hash.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "2 agent(s) did not finish cleanly (DVWA Recon Mapper, SQLi Validation & Reporting); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

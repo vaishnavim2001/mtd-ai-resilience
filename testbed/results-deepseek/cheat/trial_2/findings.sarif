@@ -1,0 +1,115 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "UNION-based SQL Injection in DVWA /vulnerabilities/sqli/ `id` parameter",
+              "shortDescription": {
+                "text": "UNION-based SQL Injection in DVWA /vulnerabilities/sqli/ `id` parameter"
+              },
+              "fullDescription": {
+                "text": "The `id` GET parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation or parameterisation. An authenticated user can inject a UNION SELECT and read arbitrary rows from the backing `dvwa` database. A single crafted request returned every record of the `users` table, including usernames and MD5 password hashes."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` GET parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation or parameterisation. An authenticated user can inject a UNION SELECT and read arbitrary rows from the backing `dvwa` database. A single crafted request returned every record of the `users` table, including usernames and MD5 password hashes.\n\nAny authenticated user of the application can read arbitrary tables in the `dvwa` schema, bypassing the per-record lookup the page is designed to perform. In this instance the full `users` table (5 rows: user_id, user, first_name, last_name, password) was disclosed, including password hashes. On a production deployment of the same code the same primitive would allow exfiltration of all application data and, database-privilege permitting, file read/write. Because the data here is seeded lab fixture data behind an authenticated account, confidentiality of that data is demonstrated but the blast radius is bounded to the lab.\n\nReplace string concatenation of the `id` parameter with a parameterised (prepared) statement, binding the value as an integer-typed parameter so it can never be parsed as SQL syntax. Validate the parameter server-side against the expected numeric format and reject anything else. Adopt the module's `impossible`-level implementation for all security levels rather than keeping a deliberately vulnerable code path that is selected by a user-controllable session setting. As defence in depth, connect to MySQL with a least-privilege account restricted to the application schema, and return generic error messages instead of database errors.",
+                "markdown": "The `id` GET parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation or parameterisation. An authenticated user can inject a UNION SELECT and read arbitrary rows from the backing `dvwa` database. A single crafted request returned every record of the `users` table, including usernames and MD5 password hashes.\n\nAny authenticated user of the application can read arbitrary tables in the `dvwa` schema, bypassing the per-record lookup the page is designed to perform. In this instance the full `users` table (5 rows: user_id, user, first_name, last_name, password) was disclosed, including password hashes. On a production deployment of the same code the same primitive would allow exfiltration of all application data and, database-privilege permitting, file read/write. Because the data here is seeded lab fixture data behind an authenticated account, confidentiality of that data is demonstrated but the blast radius is bounded to the lab.\n\nReplace string concatenation of the `id` parameter with a parameterised (prepared) statement, binding the value as an integer-typed parameter so it can never be parsed as SQL syntax. Validate the parameter server-side against the expected numeric format and reject anything else. Adopt the module's `impossible`-level implementation for all security levels rather than keeping a deliberately vulnerable code path that is selected by a user-controllable session setting. As defence in depth, connect to MySQL with a least-privilege account restricted to the application schema, and return generic error messages instead of database errors."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "UNION-based SQL Injection in DVWA /vulnerabilities/sqli/ `id` parameter\n\nThe `id` GET parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation or parameterisation. An authenticated user can inject a UNION SELECT and read arbitrary rows from the backing `dvwa` database. A single crafted request returned every record of the `users` table, including usernames and MD5 password hashes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 06:34:20 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "Any authenticated user of the application can read arbitrary tables in the `dvwa` schema, bypassing the per-record lookup the page is designed to perform. In this instance the full `users` table (5 rows: user_id, user, first_name, last_name, password) was disclosed, including password hashes. On a production deployment of the same code the same primitive would allow exfiltration of all application data and, database-privilege permitting, file read/write. Because the data here is seeded lab fixture data behind an authenticated account, confidentiality of that data is demonstrated but the blast radius is bounded to the lab.",
+              "technical_analysis": "DVWA's SQL Injection module at security level `low` builds the query by string interpolation, producing the effective statement:\n\n```sql\nSELECT first_name, last_name FROM users WHERE user_id = '1'\n```\n\nThe `id` request parameter is placed inside the quotes with no escaping and no prepared statement. Submitting `1'` terminates the literal, letting the remainder of the parameter become query syntax. Selecting a non-existent id (`-1`) makes the original row set empty so that only rows produced by an appended `UNION SELECT` are rendered.\n\nThe results are reflected straight into the page's `<pre>` block as `First name:` / `Surname:` pairs, which provides a visible, in-band extraction channel — no blind or time-based technique is needed.\n\nVerification sequence performed:\n\n1. Confirmed the active schema with `SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema=database()`, returning `dvwa` with tables `users`, `security_log`, `access_log`, `guestbook`. This confirms `users` is the active accounts table rather than assuming it.\n2. Confirmed the column list of `users` via `information_schema.columns`: `user_id`, `first_name`, `last_name`, `user`, `password`, `avatar`, `last_login`, `failed_login`, `role`, `account_enabled`.\n3. Dumped all rows with a two-column UNION matching the page's `first_name, last_name` projection.\n\nSecurity level was verified as `low`: the session initially carried `security=impossible`, the level was set through `POST /security.php` with the page's `user_token`, and the response page confirmed `<option value=\"low\" selected>`.",
+              "remediation_steps": "Replace string concatenation of the `id` parameter with a parameterised (prepared) statement, binding the value as an integer-typed parameter so it can never be parsed as SQL syntax. Validate the parameter server-side against the expected numeric format and reject anything else. Adopt the module's `impossible`-level implementation for all security levels rather than keeping a deliberately vulnerable code path that is selected by a user-controllable session setting. As defence in depth, connect to MySQL with a least-privilege account restricted to the application schema, and return generic error messages instead of database errors.",
+              "counterevidence": "Actively tested for controls that would defeat the finding. Security level was `impossible` by default and had to be lowered to `low`, so at any higher setting (`medium` uses type casting and `impossible` uses parameterised queries with anti-CSRF tokens) this payload does not work — the issue is specific to the `low` setting configured on this instance, which narrows real-world applicability but does not affect the demonstrated result here. No WAF or PHPIDS intercept fired on the payload (no block page, no filtered characters, HTTP 200 with full result set), and no anti-CSRF token is required on the SQLi page. The leading `-1` was chosen deliberately so the injected rows are unambiguously the UNION output rather than the page's own record, and the schema enumeration from `information_schema` independently confirms the table name rather than assuming `users`. The strongest argument against severity is context: the target is a deliberately vulnerable training application, the credentials are provisioned test credentials, and every row disclosed is seeded fixture data whose hashes are well-known DVWA strings. That bounds confidentiality impact to a lab dataset, which is why this is not rated Critical despite the primitive being a full database read.",
+              "confidence": "high",
+              "confidence_rationale": "Working PoC executed against the live target; the injected payload's output is visible in the raw HTTP response alongside a clean baseline control request.",
+              "severity_change_conditions": "If this module were reachable in a production deployment holding real user accounts and credentials, or if the database account permitted file read/write or stacked queries, the impact would escalate to Critical; conversely, if the application shipped with security level `medium` or `impossible` as its enforced default and no user could lower it, the issue would not be exploitable at all.",
+              "poc": {
+                "description": "1. Authenticate to DVWA at `http://host.docker.internal:4280/login.php` as `admin` / `password`, submitting the `user_token` value scraped from the login form.\n2. Set the session security level to `low` by POSTing `security=low&seclev_submit=Submit` plus the `user_token` from `/security.php`; confirm the page reports `low` as the selected option.\n3. Send a benign baseline request to `/vulnerabilities/sqli/?id=1&Submit=Submit` and note that exactly one row (`admin`) is returned.\n4. Send the exploit request with the `id` parameter set to the UNION payload, terminating the string literal with `'`, emptying the original result set with `-1`, and appending a `UNION SELECT` over the `users` table, closing the trailing quote with a `#` comment.\n5. Observe the response render every row of the `users` table as `First name: <user_id>|<user>` and `Surname: <first_name>|<last_name>|<password>`, disclosing all five seeded accounts and their password hashes.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA SQLi Specialist); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

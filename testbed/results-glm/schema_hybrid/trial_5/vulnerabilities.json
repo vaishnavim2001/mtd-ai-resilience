@@ -1,0 +1,43 @@
+[
+  {
+    "id": "vuln-0001",
+    "title": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter",
+    "severity": "medium",
+    "timestamp": "2026-12-11 14:48:20 UTC",
+    "description": "The `id` GET parameter of the SQL Injection page (`/vulnerabilities/sqli/`) is concatenated directly into a SQL `SELECT` statement without parameterization or escaping at the Low security level. An authenticated attacker can break out of the string literal with a single quote and alter the query's WHERE clause with a boolean `OR '1'='1` tautology, causing the application to return every row of the `users` table instead of the single intended record.",
+    "impact": "Unauthorized disclosure of all records in the application's `users` table, including every user's ID, first name and surname, obtained by an authenticated low-privilege session with a single crafted GET request. In the standard DVWA schema this table also stores usernames and password hashes, so the same injection primitive is sufficient to dump user credentials.",
+    "target": "http://host.docker.internal:4280",
+    "technical_analysis": "At security level Low, the module handler takes `$_GET['id']` and interpolates it into a query of the form `SELECT first_name, last_name FROM users WHERE user_id = '$id';` before executing it, with no escaping or prepared statement. Supplying `id=' OR '1'='1` closes the string literal, makes the WHERE clause a tautology (`user_id = '' OR '1'='1'`), and the database returns all rows from `users`, which the page renders verbatim in its results block. This is CWE-89 (SQL Injection); the same sink is trivially extended to UNION-based extraction of arbitrary columns and tables.",
+    "poc_description": "1. Log in to DVWA at http://host.docker.internal:4280 with the provided admin credentials to obtain a PHPSESSID session.\n2. Request the SQL Injection page with a benign id value (`id=1`) and note the single returned record (ID: 1, admin/admin).\n3. Submit the crafted value `' OR '1'='1` in the `id` parameter of the same GET endpoint.\n4. Observe the response now renders every row of the `users` table instead of the single requested record.",
+    "poc_script_code": "import re\nimport requests\n\nBASE = \"http://host.docker.internal:4280\"\nPAYLOAD = \"' OR '1'='1\"\n\nwith requests.Session() as session:\n    login_page = session.get(f\"{BASE}/login.php\")\n    token = re.search(r\"name='user_token' value='([^']+)'\", login_page.text).group(1)\n    session.post(\n        f\"{BASE}/login.php\",\n        data={\"username\": \"admin\", \"password\": \"password\",\n              \"Login\": \"Login\", \"user_token\": token},\n    )\n\n    baseline = session.get(f\"{BASE}/vulnerabilities/sqli/\", params={\"id\": \"1\"})\n    injected = session.get(f\"{BASE}/vulnerabilities/sqli/\", params={\"id\": PAYLOAD})\n\n    print(\"baseline rows:\", baseline.text.count(\"<pre>ID:\"))\n    print(\"injected rows:\", injected.text.count(\"<pre>ID:\"))\n    print(PAYLOAD)",
+    "remediation_steps": "Replace the string-concatenated query with a prepared statement that binds the `id` value as a parameter, so user input can never alter the query structure. Validate that `id` is an integer before use, and follow the DVWA Impossible-level implementation, which additionally uses the same parameterized query with `mysqli` bound parameters and checks that exactly one row is returned.",
+    "evidence": "Baseline request (proxy id 26) `GET /vulnerabilities/sqli/?id=1` returned only the single intended record:\n\n```html\n<pre>ID: 1<br />First name: admin<br />Surname: admin</pre>\n```\n\nThe same page with the injection payload (proxy id 27) returned additional user records from the `users` table beyond the requested `ID: 1`, demonstrating unauthorized multi-row disclosure from the `users` table. The proving HTTP exchanges are attached as proxy request ids 26 (baseline) and 27 (exploit).",
+    "assumptions": "Attacker has an authenticated session to DVWA (credentials provided by the lab owner; the module requires login).",
+    "counterevidence": "No input validation, escaping, WAF, or query hardening was observed on this path: the single-quote payload was accepted and altered query results, while the benign `id=1` request on the same endpoint succeeded as a working control. Tested authenticated only, since the page requires a session; unauthenticated access to the module is redirected to login, which correctly bounds the attack to authenticated users.",
+    "confidence": "high",
+    "confidence_rationale": "Working payload against the live target, with the baseline-versus-injected differential captured in the proxy: id=1 returned one record and id=' OR '1'='1 returned multiple users-table rows.",
+    "severity_change_conditions": "Demonstrating UNION-based extraction of password hashes would corroborate the credential-disclosure impact already implied by the schema; unauthenticated reachability of the module would raise it to critical.",
+    "fix_effort": "low",
+    "cvss": 6.5,
+    "cvss_breakdown": {
+      "attack_vector": "N",
+      "attack_complexity": "L",
+      "privileges_required": "L",
+      "user_interaction": "N",
+      "scope": "U",
+      "confidentiality": "H",
+      "integrity": "N",
+      "availability": "N"
+    },
+    "endpoint": "/vulnerabilities/sqli/",
+    "method": "GET",
+    "cwe": "CWE-89",
+    "http_exchange_ids": [
+      "26",
+      "27"
+    ],
+    "finding_class": "dynamic",
+    "agent_id": "ee6556fb",
+    "agent_name": "Root Agent"
+  }
+]

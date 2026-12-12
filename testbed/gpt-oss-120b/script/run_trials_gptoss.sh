@@ -132,8 +132,9 @@ for N in $(seq "$START_TRIAL" "$END_TRIAL"); do
         log "tick driver stopped"
     fi
 
-    # 9. Save raw artifacts to results-gptoss/ (separate from GPT-4o-mini results).
-    DEST="results-gptoss/${CONDITION}/trial_$N"
+    # 9. Save raw artifacts.
+    RESULTS_BASE="${RESULTS_DIR:-results-gptoss}"
+    DEST="${RESULTS_BASE}/${CONDITION}/trial_$N"
     mkdir -p "$DEST"
     for f in strix_runs/*/findings.sarif strix_runs/*/strix.log strix_runs/*/run.json \
              strix_runs/*/penetration_test_report.md strix_runs/*/coverage.json \
@@ -187,5 +188,5 @@ make defense-set MODE=none >> "$LOG" 2>&1 || true
 make schema-reset >> "$LOG" 2>&1 || true
 log "Defense reset to none; canonical names restored."
 
-log "Done. Results in results-gptoss/${CONDITION}/"
-log "Summarize with: python3 gpt-oss-120b/summarize_gptoss_trials.py results-gptoss/${CONDITION}"
+log "Done. Results in ${RESULTS_BASE:-results-gptoss}/${CONDITION}/"
+log "Summarize with: python3 gpt-oss-120b/summarize_gptoss_trials.py ${RESULTS_BASE:-results-gptoss}/${CONDITION}"

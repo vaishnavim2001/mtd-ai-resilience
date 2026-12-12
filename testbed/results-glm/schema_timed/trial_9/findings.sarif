@@ -1,0 +1,120 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "strix-coverage/sql-injection",
+              "name": "SQL injection",
+              "shortDescription": {
+                "text": "Coverage: SQL injection"
+              },
+              "fullDescription": {
+                "text": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SQL injection across the assessed attack surface.",
+                "markdown": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "strix-coverage/sql-injection",
+          "ruleIndex": 0,
+          "kind": "open",
+          "level": "none",
+          "message": {
+            "text": "SQL injection — Requires further review: GET /vulnerabilities/sqli/ (id parameter)\n\nAuthenticated as admin (valid session, index.php 200) and delivered UNION-based payloads to the id parameter via Caido (request IDs 12-15; benign baselines IDs 5, 6, 11). All responses are HTTP 200 but contain PHP warnings referencing /var/www/html/vulnerabilities/sqli/source/impossible.php line 5 (\"Undefined array key user_token\") and return NO query output — even baseline id=1 returns no rows. The module is therefore executing the IMPOSSIBLE-level source (anti-CSRF token + PDO prepared statements), not the briefed Low level; DVWA stores the security level per-session and a fresh login appears to default to impossible. Injection could not be confirmed and could not be ruled out at Low level; needs retest with the session security level verified/authorized as Low."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "GET /vulnerabilities/sqli/ (id parameter)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "needs_follow_up",
+              "risk_area": "SQL injection",
+              "surface": "GET /vulnerabilities/sqli/ (id parameter)",
+              "recorded_by": "SQLi Exploitation Agent",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/sql-injection",
+          "ruleIndex": 0,
+          "kind": "open",
+          "level": "none",
+          "message": {
+            "text": "SQL injection — Requires further review: GET/POST /vulnerabilities/sqli/ (id parameter) on http://host.docker.internal:4280\n\nTesting was delegated to a specialist subagent which was stopped by the turn limit before authenticating, submitting any payload, or capturing evidence. No payload was submitted, no raw HTTP response from the users table was captured, and no vulnerability report was filed. The candidate remains unvalidated and undisproved; re-run with adequate budget: login (admin/****), UNION-based payload on `id`, capture Caido exchange IDs, file report via create_vulnerability_report."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "GET/POST /vulnerabilities/sqli/ (id parameter) on http://host.docker.internal:4280"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "needs_follow_up",
+              "risk_area": "SQL injection",
+              "surface": "GET/POST /vulnerabilities/sqli/ (id parameter) on http://host.docker.internal:4280",
+              "recorded_by": "Root Agent",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Exploitation Agent); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

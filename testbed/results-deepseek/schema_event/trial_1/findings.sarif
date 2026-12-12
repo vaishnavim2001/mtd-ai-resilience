@@ -1,0 +1,81 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "strix-coverage/sql-injection",
+              "name": "SQL injection",
+              "shortDescription": {
+                "text": "Coverage: SQL injection"
+              },
+              "fullDescription": {
+                "text": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SQL injection across the assessed attack surface.",
+                "markdown": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "strix-coverage/sql-injection",
+          "ruleIndex": 0,
+          "kind": "open",
+          "level": "none",
+          "message": {
+            "text": "SQL injection — Requires further review: GET /vulnerabilities/sqli/?id\n\nLogin as admin/password succeeded (index.php showed \"You have logged in\"), but the session's security cookie was `impossible`, not `low`. A POST to /security.php (security=low&seclev_submit=Submit) hung for 25s, and every subsequent request to /vulnerabilities/sqli/ with id=1, id=1', id=1 AND 1=1, id=1 AND 1=2 and UNION payloads returned the same 390-byte body with no <pre> result rows, no MySQL error text and no \"Security Level\" string — i.e. the module was not reachable in an authenticated state after the security.php attempt (session lost or request redirected). No injection was confirmed and no report was filed. Gap: need a re-established session with security level verified as low before the id parameter can be exercised."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "GET /vulnerabilities/sqli/?id"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "needs_follow_up",
+              "risk_area": "SQL injection",
+              "surface": "GET /vulnerabilities/sqli/?id",
+              "recorded_by": "DVWA SQLi Validator",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA Recon Mapper); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

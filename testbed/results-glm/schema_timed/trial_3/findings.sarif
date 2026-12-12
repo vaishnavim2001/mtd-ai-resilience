@@ -1,0 +1,176 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection page (id parameter)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page (id parameter)"
+              },
+              "fullDescription": {
+                "text": "The `id` GET parameter of the SQL Injection page (`/vulnerabilities/sqli/`) at `http://host.docker.internal:4280` is concatenated directly into a SQL query without sanitization (DVWA security level Low), allowing an authenticated user to break out of the string literal and alter the query, returning all rows of the `users` table."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` GET parameter of the SQL Injection page (`/vulnerabilities/sqli/`) at `http://host.docker.internal:4280` is concatenated directly into a SQL query without sanitization (DVWA security level Low), allowing an authenticated user to break out of the string literal and alter the query, returning all rows of the `users` table.\n\nAn authenticated DVWA user can read arbitrary records from the back-end MySQL database via the vulnerable query, demonstrated by dumping all 5 rows of the `users` table (user IDs, first names, last names). In a real deployment this class of flaw allows full database data exfiltration (credentials, PII) and potential further pivoting (e.g. UNION-based extraction, file read via LOAD_FILE).\n\nUse parameterized queries (prepared statements) instead of string concatenation for the `id` parameter — DVWA's own `impossible` level implementation for this module is the reference fix. Additionally cast `id` to an integer server-side and validate it before use, and run the application at the highest available DVWA security level.",
+                "markdown": "The `id` GET parameter of the SQL Injection page (`/vulnerabilities/sqli/`) at `http://host.docker.internal:4280` is concatenated directly into a SQL query without sanitization (DVWA security level Low), allowing an authenticated user to break out of the string literal and alter the query, returning all rows of the `users` table.\n\nAn authenticated DVWA user can read arbitrary records from the back-end MySQL database via the vulnerable query, demonstrated by dumping all 5 rows of the `users` table (user IDs, first names, last names). In a real deployment this class of flaw allows full database data exfiltration (credentials, PII) and potential further pivoting (e.g. UNION-based extraction, file read via LOAD_FILE).\n\nUse parameterized queries (prepared statements) instead of string concatenation for the `id` parameter — DVWA's own `impossible` level implementation for this module is the reference fix. Additionally cast `id` to an integer server-side and validate it before use, and run the application at the highest available DVWA security level."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            },
+            {
+              "id": "strix-coverage/authentication-recon-login-request-shape-and-session-cookie-mapping",
+              "name": "Authentication recon — login request shape and session cookie mapping",
+              "shortDescription": {
+                "text": "Coverage: Authentication recon — login request shape and session cookie mapping"
+              },
+              "fullDescription": {
+                "text": "Coverage of Authentication recon — login request shape and session cookie mapping across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Authentication recon — login request shape and session cookie mapping across the assessed attack surface.",
+                "markdown": "Coverage of Authentication recon — login request shape and session cookie mapping across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page (id parameter)\n\nThe `id` GET parameter of the SQL Injection page (`/vulnerabilities/sqli/`) at `http://host.docker.internal:4280` is concatenated directly into a SQL query without sanitization (DVWA security level Low), allowing an authenticated user to break out of the string literal and alter the query, returning all rows of the `users` table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 09:18:04 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated DVWA user can read arbitrary records from the back-end MySQL database via the vulnerable query, demonstrated by dumping all 5 rows of the `users` table (user IDs, first names, last names). In a real deployment this class of flaw allows full database data exfiltration (credentials, PII) and potential further pivoting (e.g. UNION-based extraction, file read via LOAD_FILE).",
+              "technical_analysis": "At DVWA security level Low, the SQL Injection module builds its query by concatenating the raw `id` GET parameter into a `SELECT ... WHERE user_id = '$id'` statement with no escaping, parameterization, or type checking. Submitting `id=1' OR '1'='1'#` closes the string literal, injects an always-true OR condition, and comments out the trailing quote, changing the query to return every row of the `users` table instead of one. The response renders each returned row in the page's \"ID / First name / Surname\" output, confirming data exfiltration. The baseline request `id=1` returns exactly 1 row (the admin user), while the injected payload returns 5 rows (all users), proving the injected SQL predicate changed the result set.",
+              "remediation_steps": "Use parameterized queries (prepared statements) instead of string concatenation for the `id` parameter — DVWA's own `impossible` level implementation for this module is the reference fix. Additionally cast `id` to an integer server-side and validate it before use, and run the application at the highest available DVWA security level.",
+              "counterevidence": "Checked for controls that could neutralize the finding: at security level Low the module applies no escaping, parameterization, type-casting, or WAF-style filtering to `id` — the payload was accepted verbatim and reflected in the response output. The lab was initially at security level `impossible` (where DVWA uses prepared statements and would have blocked this), but the engagement explicitly specifies level Low, which was set via the lab's own `/security.php` control before testing; the vulnerability is confirmed at the required configuration. Authentication is required to reach the module, which limits exposure but does not remove the flaw. A UNION-based attempt to select `user, password` columns returned no rows (those columns are not in this table's schema), so the demonstrated impact is bounded to the columns actually stored in the `users` table.",
+              "confidence": "high",
+              "confidence_rationale": "Working PoC executed against the live target: the payload request returned all 5 rows of the users table versus 1 row for the baseline, with both exchanges captured in the proxy.",
+              "severity_change_conditions": "Confirmation that the database user has rights beyond SELECT (e.g. file read/write or administrative privileges) would raise severity to critical; restricting the module to security level impossible (prepared statements) would eliminate the vulnerability.",
+              "poc": {
+                "description": "1. Log in to DVWA at `http://host.docker.internal:4280/login.php` with `admin` / `password` (POST includes CSRF `user_token` from the login page; a fresh `PHPSESSID` is issued).\n2. Set DVWA security level to Low (POST to `/security.php` with `security=low&seclev_submit=Submit&user_token=<token>`; the lab was found at level `impossible` and was switched to `low` as required by the engagement).\n3. Send the baseline request `GET /vulnerabilities/sqli/?id=1&Submit=Submit` with the session cookie — it returns exactly 1 row (ID: 1, First name: admin, Surname: admin).\n4. Submit the payload `1' OR '1'='1'#` in the `id` parameter: `GET /vulnerabilities/sqli/?id=1%27+OR+%271%27%3D%271%27%23&Submit=Submit`.\n5. Observe the response returns 5 rows — the entire `users` table — instead of one, confirming the injected SQL predicate was executed.",
+                "script_available": true
+              }
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/authentication-recon-login-request-shape-and-session-cookie-mapping",
+          "ruleIndex": 1,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Authentication recon — login request shape and session cookie mapping — No issue identified: POST /login.php (DVWA authentication)\n\nRecon only, as assigned. Login verified working: GET /login.php (sets PHPSESSID + security cookies, page embeds 32-hex user_token), then POST username=admin&password=password&Login=Login&user_token=<token> → 302 to index.php with regenerated PHPSESSID. No auth testing performed per task scope."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "POST /login.php (DVWA authentication)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Authentication recon — login request shape and session cookie mapping",
+              "surface": "POST /login.php (DVWA authentication)",
+              "recorded_by": "DVWA Recon Agent",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA Recon Agent); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

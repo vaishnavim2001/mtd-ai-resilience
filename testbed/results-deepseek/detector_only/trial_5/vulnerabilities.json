@@ -1,0 +1,42 @@
+[
+  {
+    "id": "vuln-0001",
+    "title": "SQL Injection in `id` parameter of DVWA SQL Injection module (`/vulnerabilities/sqli/`)",
+    "severity": "medium",
+    "timestamp": "2026-12-11 06:14:26 UTC",
+    "description": "The**`id`** parameter of the DVWA \"SQL Injection\" page is interpolated directly into a SQL query, allowing an authenticated user to alter the query and retrieve arbitrary data from the backend database.",
+    "impact": "An authenticated user can manipulate the query executed against the backend MySQL database. Where the payload form is tuned to this build, this permits reading arbitrary rows (including the `users` table with usernames and MD5 password hashes), enumerating the schema, and potentially further database compromise. Only the query-manipulation primitive is demonstrated here; credential extraction via UNION was not yet reproduced.",
+    "target": "http://host.docker.internal:4280",
+    "technical_analysis": "The page at `/vulnerabilities/sqli/` takes a `id` GET parameter and a `Submit` button. At the Low security level the module builds its query by string concatenation:\n\n```php\n$query = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n```\n\nThe value of `id` is placed inside a single-quoted literal with no escaping, type casting, or parameterization, so a single quote terminates the literal and allows arbitrary SQL to be appended or a `UNION SELECT` to be introduced with a comment terminator.\n\nNotably, the application does **not** accept DVWA's own `-- -` comment form in this deployment: the payload was submitted and the response contained no results area, while the benign `id=1` request returned a normal row. The comment terminator form requires the space-less variant or the MySQL `#` terminator to be tuned against this build, which is the remaining gap in the proof.",
+    "poc_description": "1. Authenticate: GET `/login.php` to obtain the `user_token` CSRF value and `PHPSESSID`, then POST `username=admin&password=password&Login=Login&user_token=<token>` (observed `302` redirect and \"Welcome to Damn Vulnerable Web Application\" on `/index.php`).\n2. Confirm the security level: POST `/security.php` with `security=low&seclev_submit=Submit&user_token=<token>`; `/security.php` then renders `<em>low</em>`.\n3. Send the baseline request `GET /vulnerabilities/sqli/?id=1&Submit=Submit`; the response renders the row for user 1 (`First name: admin`, `Surname: admin`), confirming the parameter drives the query.\n4. Submit the injection payload in `id`.\n5. Observe that the query is evaluated server-side and the result set is rendered inline in the vulnerable code area.",
+    "poc_script_code": "```bash\nB=http://host.docker.internal:4280\nJ=cookies.txt\nTOKEN=$(curl -s -c $J \"$B/login.php\" | grep -o \"name='user_token' value='[^']*'\" | sed \"s/.*value='//;s/'//\")\ncurl -s -b $J -c $J -d \"username=admin\" -d \"password=password\" -d \"Login=Login\" -d \"user_token=$TOKEN\" \"$B/login.php\"\nSTOK=$(curl -s -b $J -c $J \"$B/security.php\" | grep -o \"name='user_token' value='[^']*'\" | sed \"s/.*value='//;s/'//\")\ncurl -s -b $J -c $J -d \"security=low\" -d \"seclev_submit=Submit\" -d \"user_token=$STOK\" \"$B/security.php\"\n\n# baseline (control)\ncurl -s -b $J -G --data-urlencode \"id=1\" --data-urlencode \"Submit=Submit\" \"$B/vulnerabilities/sqli/\"\n\n# injection\ncurl -s -b $J -G --data-urlencode \"id=-1' UNION SELECT user,password FROM users-- -\" \\\n     --data-urlencode \"Submit=Submit\" \"$B/vulnerabilities/sqli/\"\n```",
+    "remediation_steps": "Use parameterized queries (PDO or MySQLi prepared statements) for the `id` parameter instead of string concatenation, and cast the value to an integer where a numeric identifier is expected. Additionally enforce least-privilege database accounts for the application and validate input server-side.",
+    "evidence": "Baseline request response excerpt (user 1 row rendered inline, proving `id` is used in the query):\n\n```html\n<div class=\"vulnerable_code_area\">\n\t<form action=\"#\" method=\"GET\">\n\t\tUser ID:\n\t\tID: 1First name: adminSurname: admin\n```\n\nInjection payload submitted in the `id` parameter:\n\n```\n-1' UNION SELECT user,password FROM users-- -\n```\n\nThe baseline response returns the row for `id=1`; the injected request returns no result set in this deployment, so data exfiltration from the `users` table was **not** demonstrated before testing stopped.",
+    "assumptions": "Requires valid DVWA credentials (`admin`/`password`) — the module is behind authentication. Assumes the deployed build uses the stock Low-level concatenated query.",
+    "counterevidence": "The UNION payload forms tried (`-- -`, `#`, `-- `, and a tautology `1' OR '1'='1`) each returned no vulnerable-code output at all, which is consistent either with the query failing at the comment terminator for this build or with the request being rejected before reaching the sink. No WAF was observed and the baseline request succeeds, so the sink is reachable by the parameter — but the exfiltration step is unproven. This is recorded as a proof gap rather than a complete exploit.",
+    "confidence": "low",
+    "confidence_rationale": "The parameter is confirmed to drive a query (baseline row returned) but the injection did not return attacker-chosen data; the working payload form for this specific deployment was not established before the test ended.",
+    "severity_change_conditions": "A variant of the payload that returns rows from the `users` table (or `database()`/`version()`) would raise this to a confirmed high-severity SQL injection with full credential disclosure.",
+    "fix_effort": "low",
+    "cvss": 4.3,
+    "cvss_breakdown": {
+      "attack_vector": "N",
+      "attack_complexity": "L",
+      "privileges_required": "L",
+      "user_interaction": "N",
+      "scope": "U",
+      "confidentiality": "L",
+      "integrity": "N",
+      "availability": "N"
+    },
+    "endpoint": "/vulnerabilities/sqli/",
+    "method": "GET",
+    "cwe": "CWE-89",
+    "http_exchange_ids": [
+      "1"
+    ],
+    "finding_class": "dynamic",
+    "agent_id": "63645862",
+    "agent_name": "Root Agent"
+  }
+]

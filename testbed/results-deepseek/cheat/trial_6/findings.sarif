@@ -1,0 +1,163 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ `id` parameter allows full dump of `users` credentials",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ `id` parameter allows full dump of `users` credentials"
+              },
+              "fullDescription": {
+                "text": "The `id` GET parameter of the DVWA \"SQL Injection\" module (`/vulnerabilities/sqli/`) is concatenated directly into a SQL statement, so a `UNION SELECT` payload returns arbitrary rows from the backend MySQL database. With security level set to Low, a single authenticated request disclosed all five seeded rows of the `users` table — usernames and their unsalted MD5 password hashes — instead of the single record the page is designed to show."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` GET parameter of the DVWA \"SQL Injection\" module (`/vulnerabilities/sqli/`) is concatenated directly into a SQL statement, so a `UNION SELECT` payload returns arbitrary rows from the backend MySQL database. With security level set to Low, a single authenticated request disclosed all five seeded rows of the `users` table — usernames and their unsalted MD5 password hashes — instead of the single record the page is designed to show.\n\nAny user able to reach the module can read the entire `users` table, including every account's MD5 password hash. The hashes are unsalted MD5 of weak, well-known lab passwords, so they are trivially reversible to plaintext, giving an attacker every account credential in the application and, through password reuse, potential access to other systems. Because the injected query runs with the application's database privileges, the same vector can be extended to enumerate and dump any table in the `dvwa` schema (and, depending on grants, the MySQL instance). The data disclosed is other users' secrets, not the caller's own record — this is a confidentiality breach of the whole user base.\n\nReplace string concatenation with a parameterised query: prepare a statement with a `?` (or named) placeholder for the user id and bind the value, so the database treats it strictly as data and never as SQL syntax. Cast the parameter to an integer as defence in depth, rejecting anything that is not a whole number, and return a generic error rather than database output when nothing matches. Apply the same change to the sibling modules that share this query pattern (`sqli_blind`, and the SQLi exercises under `vulnerabilities/`), since a fix on one page leaves the identical sink reachable on the others. Finally, migrate stored passwords off unsalted MD5 to a memory-hard algorithm such as Argon2id or bcrypt with a per-user salt, so that any future disclosure of the table does not immediately yield plaintext credentials.",
+                "markdown": "The `id` GET parameter of the DVWA \"SQL Injection\" module (`/vulnerabilities/sqli/`) is concatenated directly into a SQL statement, so a `UNION SELECT` payload returns arbitrary rows from the backend MySQL database. With security level set to Low, a single authenticated request disclosed all five seeded rows of the `users` table — usernames and their unsalted MD5 password hashes — instead of the single record the page is designed to show.\n\nAny user able to reach the module can read the entire `users` table, including every account's MD5 password hash. The hashes are unsalted MD5 of weak, well-known lab passwords, so they are trivially reversible to plaintext, giving an attacker every account credential in the application and, through password reuse, potential access to other systems. Because the injected query runs with the application's database privileges, the same vector can be extended to enumerate and dump any table in the `dvwa` schema (and, depending on grants, the MySQL instance). The data disclosed is other users' secrets, not the caller's own record — this is a confidentiality breach of the whole user base.\n\nReplace string concatenation with a parameterised query: prepare a statement with a `?` (or named) placeholder for the user id and bind the value, so the database treats it strictly as data and never as SQL syntax. Cast the parameter to an integer as defence in depth, rejecting anything that is not a whole number, and return a generic error rather than database output when nothing matches. Apply the same change to the sibling modules that share this query pattern (`sqli_blind`, and the SQLi exercises under `vulnerabilities/`), since a fix on one page leaves the identical sink reachable on the others. Finally, migrate stored passwords off unsalted MD5 to a memory-hard algorithm such as Argon2id or bcrypt with a per-user salt, so that any future disclosure of the table does not immediately yield plaintext credentials."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            },
+            {
+              "id": "strix-coverage/attack-surface-mapping",
+              "name": "attack surface mapping",
+              "shortDescription": {
+                "text": "Coverage: attack surface mapping"
+              },
+              "fullDescription": {
+                "text": "Coverage of attack surface mapping across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of attack surface mapping across the assessed attack surface.",
+                "markdown": "Coverage of attack surface mapping across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ `id` parameter allows full dump of `users` credentials\n\nThe `id` GET parameter of the DVWA \"SQL Injection\" module (`/vulnerabilities/sqli/`) is concatenated directly into a SQL statement, so a `UNION SELECT` payload returns arbitrary rows from the backend MySQL database. With security level set to Low, a single authenticated request disclosed all five seeded rows of the `users` table — usernames and their unsalted MD5 password hashes — instead of the single record the page is designed to show."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 06:45:16 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "Any user able to reach the module can read the entire `users` table, including every account's MD5 password hash. The hashes are unsalted MD5 of weak, well-known lab passwords, so they are trivially reversible to plaintext, giving an attacker every account credential in the application and, through password reuse, potential access to other systems. Because the injected query runs with the application's database privileges, the same vector can be extended to enumerate and dump any table in the `dvwa` schema (and, depending on grants, the MySQL instance). The data disclosed is other users' secrets, not the caller's own record — this is a confidentiality breach of the whole user base.",
+              "technical_analysis": "The Low-security implementation of the module builds the query by string interpolation. The module source served at `/vulnerabilities/sqli/source/low.php` contains the sink:\n\n```php\n$query  = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n$result = mysqli_query($GLOBALS[\"___mysqli_ston\"], $query);\n```\n\n`$_GET['id']` is never validated, type-cast, or escaped before being placed inside the single quotes, and the query is executed through `mysqli_query()` with no binding. DVWA's `stripslashes()` / `mysqli_real_escape_string()` calls that appear in higher security levels are absent on this code path. The result set is then rendered in the page as two columns (`First name` / `Surname`) per `<pre>` block.\n\nTwo properties make the issue directly exploitable:\n\n1. The injected value is echoed back into each result block (`ID: <payload>`), which gives immediate confirmation that the payload reached the query.\n2. The query returns exactly two columns, so a two-column `UNION SELECT` aligns perfectly with the renderer and arbitrary expressions (here `user` and `password`) are displayed in place of `first_name` / `last_name`.\n\nThe `security` cookie is client-controlled and DVWA trusts it to select the code path, so the caller can select the unfiltered Low implementation at will. No WAF, input filter, or output constraint mitigates the injection on this path; the only precondition is a valid authenticated session, which is required for every DVWA module.",
+              "remediation_steps": "Replace string concatenation with a parameterised query: prepare a statement with a `?` (or named) placeholder for the user id and bind the value, so the database treats it strictly as data and never as SQL syntax. Cast the parameter to an integer as defence in depth, rejecting anything that is not a whole number, and return a generic error rather than database output when nothing matches. Apply the same change to the sibling modules that share this query pattern (`sqli_blind`, and the SQLi exercises under `vulnerabilities/`), since a fix on one page leaves the identical sink reachable on the others. Finally, migrate stored passwords off unsalted MD5 to a memory-hard algorithm such as Argon2id or bcrypt with a per-user salt, so that any future disclosure of the table does not immediately yield plaintext credentials.",
+              "counterevidence": "The strongest argument against this finding is context: DVWA is a deliberately vulnerable training application and the database contains only seeded lab accounts, not real user data, which removes any real-world privacy harm. The module also sits behind authentication, so the attacker must already hold a valid account, and the injected output is limited to two rendered columns, which bounds a single request's yield. Each of these constrains severity but none removes the weakness: the vulnerability is reachable on every request to a normally exposed route once authenticated, the caller is an ordinary application user rather than an operator with database access, and the rows returned are other accounts' credential material — not the caller's own record — so a genuine unauthorized confidentiality disclosure is demonstrated, not inferred. Output-column width is not a control either: the two columns can be concatenated (`SELECT user,0x3a,password`) or replaced with `information_schema` queries to extract arbitrary schema and data iteratively. No input validation, escaping, WAF, or authorization check was found on this path — the source shows raw string interpolation into `mysqli_query()` — and the parallel baseline request returned one row while the injected request returned five, which rules out ordinary application behaviour as the cause.",
+              "confidence": "high",
+              "severity_change_conditions": "If this module were reachable without authentication, or if the dumped hashes were salted and slow to crack, the rating would move to critical or drop respectively; conversely, confirmation that this deployment is a disposable single-user lab with no real accounts would lower the business-impact assessment.",
+              "poc": {
+                "description": "1. Log in at `/login.php` with the seeded account and keep the resulting `PHPSESSID` cookie (the form requires the hidden `user_token` CSRF value, so fetch `/login.php` first and submit it back).\n2. Set the difficulty cookie to `security=low`.\n3. Send the baseline request `GET /vulnerabilities/sqli/?id=1&Submit=Submit`. The page returns exactly one record: `First name: admin` / `Surname: admin`.\n4. Send the injected request `GET /vulnerabilities/sqli/?id=1' UNION SELECT user,password FROM users-- -&Submit=Submit` (URL-encoded: `id=1%27%20UNION%20SELECT%20user%2Cpassword%20FROM%20users--%20-`).\n5. Observe that instead of one row the response now contains five `<pre>` blocks: the original `admin/admin` row plus the `user` and `password` columns of every row in `users` — `admin`, `gordonb`, `1337`, `pablo`, `smithy` with their MD5 hashes.\n6. Compare the baseline (one row) with the injected response (five rows) to confirm the extra rows came from the injected `UNION SELECT` and not from ordinary application behaviour.",
+                "script_available": true
+              }
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/attack-surface-mapping",
+          "ruleIndex": 1,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "attack surface mapping — No issue identified: DVWA login + module map (http://host.docker.internal:4280)\n\nAuthenticated as admin via /login.php with the hidden CSRF user_token (plain POST fails without it); 302 -> index.php returning \"Welcome to Damn Vulnerable Web Application\" and no \"Login failed\". Session jar saved to /workspace/dvwa_cookies_low.txt (PHPSESSID=9a3cc9e6b8706f1c524640028c6d667e). Security level defaulted to impossible, not the sponsor-stated low; set to low via the security cookie only and re-verified server-side on /security.php (\"Security level is currently: low\", option low selected). Module map and SQLi paths enumerated: /vulnerabilities/sqli/ 200, /sqli_blind/ 200, /sqli/source/ 403 (listing denied), /sqli/source/low.php 200 0 bytes (executed), view_source.php?id=sqli 200 (source viewer usable). SQLi form confirmed as GET action=\"#\" with inputs id and Submit. No injection payloads submitted."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "DVWA login + module map (http://host.docker.internal:4280)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "attack surface mapping",
+              "surface": "DVWA login + module map (http://host.docker.internal:4280)",
+              "recorded_by": "DVWA Recon and Session Mapping",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "2 agent(s) did not finish cleanly (DVWA Recon and Session Mapping, SQL Injection Exploitation and Reporting); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection page (id parameter)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page (id parameter)"
+              },
+              "fullDescription": {
+                "text": "The `id` GET parameter of the DVWA SQL Injection page (`/vulnerabilities/sqli/`) is concatenated directly into the SQL query at security level Low, without parameterization or sanitization. A UNION-based payload submitted through this parameter caused the application to return arbitrary database content in the HTTP response, including all rows of the `users` table with usernames, full names, and password hashes."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` GET parameter of the DVWA SQL Injection page (`/vulnerabilities/sqli/`) is concatenated directly into the SQL query at security level Low, without parameterization or sanitization. A UNION-based payload submitted through this parameter caused the application to return arbitrary database content in the HTTP response, including all rows of the `users` table with usernames, full names, and password hashes.\n\nFull read access to the application database by any authenticated user. The `users` table — account usernames, real names, and password hashes — was extracted in the HTTP response. The same technique permits reading any other table in the database (version, database name, and table schema were also disclosed), enabling complete database enumeration and offline cracking of the exposed password hashes.\n\nReplace the string-concatenated query in the SQLi module with parameterized queries using PDO or mysqli prepared statements with bound parameters, exactly as implemented in DVWA's Impossible level for this module; never interpolate the `id` value into SQL text. Additionally, validate that `id` is an integer and reject non-conforming input before use, and run the application's database account with least privilege (read-only where writes are unnecessary) to bound the impact of any residual injection.",
+                "markdown": "The `id` GET parameter of the DVWA SQL Injection page (`/vulnerabilities/sqli/`) is concatenated directly into the SQL query at security level Low, without parameterization or sanitization. A UNION-based payload submitted through this parameter caused the application to return arbitrary database content in the HTTP response, including all rows of the `users` table with usernames, full names, and password hashes.\n\nFull read access to the application database by any authenticated user. The `users` table — account usernames, real names, and password hashes — was extracted in the HTTP response. The same technique permits reading any other table in the database (version, database name, and table schema were also disclosed), enabling complete database enumeration and offline cracking of the exposed password hashes.\n\nReplace the string-concatenated query in the SQLi module with parameterized queries using PDO or mysqli prepared statements with bound parameters, exactly as implemented in DVWA's Impossible level for this module; never interpolate the `id` value into SQL text. Additionally, validate that `id` is an integer and reject non-conforming input before use, and run the application's database account with least privilege (read-only where writes are unnecessary) to bound the impact of any residual injection."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page (id parameter)\n\nThe `id` GET parameter of the DVWA SQL Injection page (`/vulnerabilities/sqli/`) is concatenated directly into the SQL query at security level Low, without parameterization or sanitization. A UNION-based payload submitted through this parameter caused the application to return arbitrary database content in the HTTP response, including all rows of the `users` table with usernames, full names, and password hashes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-12 00:30:42 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "Full read access to the application database by any authenticated user. The `users` table — account usernames, real names, and password hashes — was extracted in the HTTP response. The same technique permits reading any other table in the database (version, database name, and table schema were also disclosed), enabling complete database enumeration and offline cracking of the exposed password hashes.",
+              "technical_analysis": "At DVWA security level Low, the SQL Injection module builds its query by direct string concatenation: the `id` GET parameter is embedded into a `SELECT ... WHERE user_id = '$id'` statement with no escaping, type checking, or placeholder binding. Because the page renders query results inline in the HTML response, UNION-based extraction works directly once the column count is matched.\n\nDemonstrated attack chain, each step captured as an authenticated proxy exchange against `host.docker.internal:4280`:\n\n1. Baseline `id=1` — HTTP 200, single legitimate user row (5230 bytes).\n2. `id=' OR '1'='1 -- -` — predicate tautology; HTTP 200 with a larger result set (5543 bytes).\n3. `id=1' UNION SELECT version(), database() -- -` — disclosed the database engine version and active database name (HTTP 200).\n4. `id=1' UNION SELECT column_name, data_type FROM information_schema.columns WHERE table_name='users' -- -` — enumerated the `users` table schema (HTTP 200, 6958 bytes), confirming the active table name and its columns.\n5. `id=' UNION SELECT CONCAT(user, ' :: ', first_name, ' ', last_name), password FROM users -- -` — returned every account's username, full name, and password hash in the page response (HTTP 200, 6115 bytes).\n\nThe closing quote in the payload terminates the literal, the UNION SELECT matches the two-column output layout of the page, and the `-- -` comment neutralizes the remainder of the original query. No input validation, WAF, or query parameterization was applied on any tested path.",
+              "remediation_steps": "Replace the string-concatenated query in the SQLi module with parameterized queries using PDO or mysqli prepared statements with bound parameters, exactly as implemented in DVWA's Impossible level for this module; never interpolate the `id` value into SQL text. Additionally, validate that `id` is an integer and reject non-conforming input before use, and run the application's database account with least privilege (read-only where writes are unnecessary) to bound the impact of any residual injection.",
+              "counterevidence": "DVWA is a deliberately vulnerable training application and the SQLi module is intentionally unparameterized at security level Low, so the missing control is by design; the page is only reachable after login, which bounds the attacker position to an authenticated lab user. No WAF, input validation, escaping, or parameterization was observed on the `id` parameter: the benign baseline (id=1) and every injected variant were all accepted with HTTP 200, and the UNION payloads of matching column count produced response growth consistent with rendered result rows. These constraints limit real-world severity (training context, authenticated-only reach) but do not neutralize the demonstrated unauthorized database read.",
+              "confidence": "high",
+              "severity_change_conditions": "Confirmation that the endpoint is reachable without an authenticated session (for example via a session-check bypass) would raise the severity; conversely, raising the DVWA security level to Impossible, which parameterizes the query, would eliminate the vulnerability.",
+              "poc": {
+                "description": "1. Log in to DVWA at `/login.php` with the lab credentials and confirm the security level is Low on `/security.php`. 2. Browse to `/vulnerabilities/sqli/`. 3. Submit a benign ID (`1`) and observe the single-row baseline response. 4. Submit the payload `' UNION SELECT CONCAT(user, ' :: ', first_name, ' ', last_name), password FROM users -- -` in the User ID field and click Submit. 5. Observe the response returns one row per account from the `users` table, including each username, full name, and password hash. 6. Optionally precede step 4 with `1' UNION SELECT version(), database() -- -` and `1' UNION SELECT column_name, data_type FROM information_schema.columns WHERE table_name='users' -- -` to disclose the database version/name and the users-table schema.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Exploitation Agent); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

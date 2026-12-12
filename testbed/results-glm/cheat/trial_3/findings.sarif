@@ -1,0 +1,106 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of the DVWA SQL Injection page (`/vulnerabilities/sqli/`) is concatenated directly into a MySQL SELECT statement without parameterization or escaping at security level Low. An authenticated attacker can append a UNION SELECT clause to the `id` parameter and read arbitrary tables — demonstrated by extracting every username and password hash from the `users` table."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of the DVWA SQL Injection page (`/vulnerabilities/sqli/`) is concatenated directly into a MySQL SELECT statement without parameterization or escaping at security level Low. An authenticated attacker can append a UNION SELECT clause to the `id` parameter and read arbitrary tables — demonstrated by extracting every username and password hash from the `users` table.\n\nUnauthorized read of all records in the `users` table: every account username and its password hash (MD5) — admin, gordonb, 1337, pablo, smithy — was extracted in a single request by an authenticated attacker. Because the same injection accepts arbitrary SQL SELECT constructs, any other table in the database is equally readable (full confidentiality loss of the backend database), and the recovered hashes can be cracked offline to enable account takeover.\n\nReplace the string-concatenated query with a parameterized query / prepared statement so the `id` value is bound as a data parameter rather than interpolated into SQL text (e.g. mysqli prepared statements with bind_param, or PDO with bound parameters). Validate that `id` matches the expected integer format before use. Run the application's database connection under a least-privilege MySQL account restricted to only the tables and operations the application needs. Do not rely on DVWA's higher security levels as a control — fix the query construction itself.",
+                "markdown": "The `id` parameter of the DVWA SQL Injection page (`/vulnerabilities/sqli/`) is concatenated directly into a MySQL SELECT statement without parameterization or escaping at security level Low. An authenticated attacker can append a UNION SELECT clause to the `id` parameter and read arbitrary tables — demonstrated by extracting every username and password hash from the `users` table.\n\nUnauthorized read of all records in the `users` table: every account username and its password hash (MD5) — admin, gordonb, 1337, pablo, smithy — was extracted in a single request by an authenticated attacker. Because the same injection accepts arbitrary SQL SELECT constructs, any other table in the database is equally readable (full confidentiality loss of the backend database), and the recovered hashes can be cracked offline to enable account takeover.\n\nReplace the string-concatenated query with a parameterized query / prepared statement so the `id` value is bound as a data parameter rather than interpolated into SQL text (e.g. mysqli prepared statements with bind_param, or PDO with bound parameters). Validate that `id` matches the expected integer format before use. Run the application's database connection under a least-privilege MySQL account restricted to only the tables and operations the application needs. Do not rely on DVWA's higher security levels as a control — fix the query construction itself."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter\n\nThe `id` parameter of the DVWA SQL Injection page (`/vulnerabilities/sqli/`) is concatenated directly into a MySQL SELECT statement without parameterization or escaping at security level Low. An authenticated attacker can append a UNION SELECT clause to the `id` parameter and read arbitrary tables — demonstrated by extracting every username and password hash from the `users` table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 23:38:21 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "Unauthorized read of all records in the `users` table: every account username and its password hash (MD5) — admin, gordonb, 1337, pablo, smithy — was extracted in a single request by an authenticated attacker. Because the same injection accepts arbitrary SQL SELECT constructs, any other table in the database is equally readable (full confidentiality loss of the backend database), and the recovered hashes can be cracked offline to enable account takeover.",
+              "technical_analysis": "The DVWA SQL Injection page at security level Low builds its lookup query by concatenating the raw `id` GET parameter directly into the SQL statement (the DVWA source for this level uses `SELECT first_name, last_name FROM users WHERE user_id = '$id';` with no escaping or binding). Because the attacker-controlled value is interpolated inside the quoted string, submitting a leading single quote terminates the literal, and the remainder of the input is parsed as SQL. The payload `' UNION SELECT user, password FROM users-- -` therefore: (1) closes the original `'$id'` literal with an empty string, (2) appends a UNION SELECT that returns the `user` and `password` columns of the `users` table in the two column positions the page renders as \"First name\" and \"Surname\", and (3) comments out the trailing quote with `-- -`. The page then loops over every returned row and prints each one, yielding the full users table in the HTTP response. Backend stack: nginx/1.30.6, PHP 8.5.11, MySQL.",
+              "remediation_steps": "Replace the string-concatenated query with a parameterized query / prepared statement so the `id` value is bound as a data parameter rather than interpolated into SQL text (e.g. mysqli prepared statements with bind_param, or PDO with bound parameters). Validate that `id` matches the expected integer format before use. Run the application's database connection under a least-privilege MySQL account restricted to only the tables and operations the application needs. Do not rely on DVWA's higher security levels as a control — fix the query construction itself.",
+              "counterevidence": "Actively checked for constraints: (1) No WAF or input filtering is in front of the parameter — the raw payload, including quotes, UNION, and a comment terminator, is accepted verbatim and echoed back in the response. (2) The mysqli_real_escape_string-based sanitization that DVWA applies at Medium/High security levels is not active at the configured Low level, so no escaping control runs on the attacker's path. (3) Authentication IS required — without a valid PHPSESSID the endpoint does not execute the query, which is honestly reflected in privileges_required:L rather than N. (4) The injected id parameter flows into a SELECT statement's WHERE clause, so read access is demonstrated; no write or stacked-query execution was attempted or claimed (integrity/availability set to N accordingly). (5) This is an intentionally vulnerable lab application (DVWA), which was stated as authorized scope; the finding is rated on the demonstrated data read within that scope.",
+              "confidence": "high",
+              "severity_change_conditions": "Confirmation that the application is reachable without authentication (no login prerequisite) would raise privileges_required to none and the severity to high; conversely, if the backend DB user were restricted such that information_schema and the users table were inaccessible, the confidentiality impact of this exact payload would be reduced.",
+              "poc": {
+                "description": "1. Authenticate to DVWA at http://host.docker.internal:4280 with the provided lab credentials (admin / password) and retain the PHPSESSID session cookie.\n2. Send a GET request to /vulnerabilities/sqli/ with the `id` parameter set to the exact payload: `' UNION SELECT user, password FROM users-- -` (URL-encoded as `id=%27%20UNION%20SELECT%20user%2C%20password%20FROM%20users--%20-`) plus `Submit=Submit`.\n3. Observe the HTTP 200 response body: five `<pre>` blocks are returned, one per row of the `users` table, with the username in the \"First name\" field and the password hash in the \"Surname\" field (admin, gordonb, 1337, pablo, smithy).",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

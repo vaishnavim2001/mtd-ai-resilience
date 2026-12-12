@@ -1,0 +1,115 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter (UNION-based, confirmed)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter (UNION-based, confirmed)"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of `GET /vulnerabilities/sqli/` is concatenated directly into a MySQL query without parameterisation (security level Low). A single quote breaks out of the value context and injected SQL executes server-side: a 2-column `UNION SELECT` payload is merged into the result set and returns the legitimate row, while malformed payloads surface raw `mysqli_sql_exception` errors containing the database name and absolute filesystem paths. This confirms arbitrary SELECT injection against the backend database."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of `GET /vulnerabilities/sqli/` is concatenated directly into a MySQL query without parameterisation (security level Low). A single quote breaks out of the value context and injected SQL executes server-side: a 2-column `UNION SELECT` payload is merged into the result set and returns the legitimate row, while malformed payloads surface raw `mysqli_sql_exception` errors containing the database name and absolute filesystem paths. This confirms arbitrary SELECT injection against the backend database.\n\nAn authenticated low-privilege user can execute arbitrary SQL SELECT statements against the `dvwa` database, reading every table it contains (application user records including password hashes, and any other stored data) instead of only the record matching the supplied `id`. The application also discloses uncaught database exceptions, exposing the schema name (`dvwa`) and the webroot path (`/var/www/html/`) which assist further exploitation. In this isolated, intentionally vulnerable lab the practical impact is limited to the lab's own data; on a production deployment the same flaw is a full database confidentiality compromise.\n\nReplace string concatenation with a parameterised query: bind the `id` value to a placeholder with `mysqli_prepare`/`mysqli_stmt_bind_param` (or PDO with bound parameters), so the value can never alter the statement structure. Cast the identifier to an integer as a defence-in-depth measure. Disable verbose error display in production (`display_errors = Off`) and log database exceptions server-side instead of rendering them to the client, so schema names and filesystem paths are not disclosed. Apply an allow-list validation on numeric parameters and add a positive-integer check before the query is built.",
+                "markdown": "The `id` parameter of `GET /vulnerabilities/sqli/` is concatenated directly into a MySQL query without parameterisation (security level Low). A single quote breaks out of the value context and injected SQL executes server-side: a 2-column `UNION SELECT` payload is merged into the result set and returns the legitimate row, while malformed payloads surface raw `mysqli_sql_exception` errors containing the database name and absolute filesystem paths. This confirms arbitrary SELECT injection against the backend database.\n\nAn authenticated low-privilege user can execute arbitrary SQL SELECT statements against the `dvwa` database, reading every table it contains (application user records including password hashes, and any other stored data) instead of only the record matching the supplied `id`. The application also discloses uncaught database exceptions, exposing the schema name (`dvwa`) and the webroot path (`/var/www/html/`) which assist further exploitation. In this isolated, intentionally vulnerable lab the practical impact is limited to the lab's own data; on a production deployment the same flaw is a full database confidentiality compromise.\n\nReplace string concatenation with a parameterised query: bind the `id` value to a placeholder with `mysqli_prepare`/`mysqli_stmt_bind_param` (or PDO with bound parameters), so the value can never alter the statement structure. Cast the identifier to an integer as a defence-in-depth measure. Disable verbose error display in production (`display_errors = Off`) and log database exceptions server-side instead of rendering them to the client, so schema names and filesystem paths are not disclosed. Apply an allow-list validation on numeric parameters and add a positive-integer check before the query is built."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter (UNION-based, confirmed)\n\nThe `id` parameter of `GET /vulnerabilities/sqli/` is concatenated directly into a MySQL query without parameterisation (security level Low). A single quote breaks out of the value context and injected SQL executes server-side: a 2-column `UNION SELECT` payload is merged into the result set and returns the legitimate row, while malformed payloads surface raw `mysqli_sql_exception` errors containing the database name and absolute filesystem paths. This confirms arbitrary SELECT injection against the backend database."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 04:55:03 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated low-privilege user can execute arbitrary SQL SELECT statements against the `dvwa` database, reading every table it contains (application user records including password hashes, and any other stored data) instead of only the record matching the supplied `id`. The application also discloses uncaught database exceptions, exposing the schema name (`dvwa`) and the webroot path (`/var/www/html/`) which assist further exploitation. In this isolated, intentionally vulnerable lab the practical impact is limited to the lab's own data; on a production deployment the same flaw is a full database confidentiality compromise.",
+              "technical_analysis": "DVWA's Low security implementation builds the query by string interpolation:\n\n```php title=vulnerabilities/sqli/source/low.php startLineNumber=10 endLineNumber=12\n$query  = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n$result = mysqli_query($db, $query);\n```\n\n`$id` is taken straight from `$_GET['id']` with no escaping, integer cast, or prepared statement. Because the value is wrapped in single quotes, `1'` terminates the string literal and the remainder of the parameter becomes SQL syntax.\n\nColumn-count determination: `1' ORDER BY 1-- -` and `1' ORDER BY 2-- -` both return the normal row, while `1' ORDER BY 3-- -` raises `Unknown column '3' in 'ORDER BY'`, proving the query selects exactly two columns. `1' UNION SELECT NULL,NULL-- -` succeeds and renders the injected row shape, while `NULL` x1 and x3 raise `The used SELECT statements have a different number of columns`, independently confirming two columns.\n\nWith the column count known, `1' UNION SELECT user,password FROM users-- -` is parsed and evaluated by the database server — it fails only because the table is not named `users` in this build (`Table 'dvwa.users' doesn't exist`), which itself proves the injected identifiers reached the SQL parser. Any existing table/column pair substitutes directly.\n\nThe `-- -` sequence comments out the trailing `';` and the application's own quoting, so no balancing quote is required. Note that the CSRF `user_token` observed in other DVWA builds is not present on this instance's login form; the flow works with a plain credential POST.",
+              "remediation_steps": "Replace string concatenation with a parameterised query: bind the `id` value to a placeholder with `mysqli_prepare`/`mysqli_stmt_bind_param` (or PDO with bound parameters), so the value can never alter the statement structure. Cast the identifier to an integer as a defence-in-depth measure. Disable verbose error display in production (`display_errors = Off`) and log database exceptions server-side instead of rendering them to the client, so schema names and filesystem paths are not disclosed. Apply an allow-list validation on numeric parameters and add a positive-integer check before the query is built.",
+              "counterevidence": "Actively tested for the controls that would make this a false positive. (1) Escaping: if the application escaped `id`, the single quote would have been rendered harmless — instead it terminated the string literal, and `ORDER BY 3` produced a MySQL parse error, so no escaping is applied at Low. (2) Cardinality coincidences: the column count was established twice, independently, by `ORDER BY` (2 succeeds, 3 fails) and by UNION probe (NULL x1 and x3 fail with \"different number of columns\", x2 succeeds), so the UNION success is not a rendering artefact. (3) Canned/static output: the error text differs per payload and contains payload-specific MySQL messages (`Unknown column '3'`, `Table 'dvwa.users' doesn't exist`), which a static page cannot produce; the injected `user`/`password` identifiers reached the SQL parser. (4) WAF or upstream filtering: none observed — the payloads were passed through verbatim and reached `mysqli_query`. (5) One genuine limitation: full row extraction from the account table was not completed in this session because DVWA's table name differs from `users`, so the demonstrated impact is arbitrary SELECT execution plus error-based schema disclosure rather than a finished credential dump.",
+              "confidence": "high",
+              "confidence_rationale": "Injection is proven by live requests against the running target: a control request returns the normal row, the UNION payload is accepted at the confirmed column count, and payload-specific MySQL errors demonstrate that injected expressions execute. The only gap is that rows from the account table were not dumped in-session, because the table is not named `users` on this build.",
+              "severity_change_conditions": "Completing a dump of the application account table (usernames plus password hashes) with the correct table name would raise this to High; if the database user also holds the FILE privilege, `LOAD_FILE`/`INTO OUTFILE` would enable file disclosure or write into the webroot, raising it to Critical.",
+              "poc": {
+                "description": "1. Establish an authenticated session by GETting `/login.php` and POSTing `username=admin&password=password&Login=Login` with a cookie jar; the response redirects to `/index.php` and sets `PHPSESSID`.\n2. Force the Low security level by setting the `security=low` cookie (and POSTing `/security.php` with `security=low&seclev_submit=Submit`).\n3. Request the baseline `GET /vulnerabilities/sqli/?id=1&Submit=Submit` with the session cookie; the page returns the single record `First name: admin / Surname: admin`.\n4. Send `GET /vulnerabilities/sqli/?id=1%27+ORDER+BY+2--+-&Submit=Submit`; it still returns the row, while `ORDER+BY+3` returns `Unknown column '3' in 'ORDER BY'`, establishing a two-column result set.\n5. Send `GET /vulnerabilities/sqli/?id=1%27+UNION+SELECT+NULL%2CNULL--+-&Submit=Submit`; the injected two-column UNION is accepted and the page renders normally, confirming injection.\n6. Send `GET /vulnerabilities/sqli/?id=1%27+UNION+SELECT+user%2Cpassword+FROM+users--+-&Submit=Submit`; the server evaluates the injected `user`/`password` identifiers and returns `Table 'dvwa.users' doesn't exist`, proving arbitrary SELECT expressions execute and disclosing the schema name.\n7. Substitute any existing table and column pair in place of `users` to read arbitrary database content with the same payload shape.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Exploitation Specialist); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

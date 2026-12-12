@@ -1,0 +1,115 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter enables full users table dump",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter enables full users table dump"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of the DVWA \"SQL Injection\" module is concatenated directly into a `SELECT` statement with no escaping or parameter binding, at security level `low`. A single `UNION SELECT` payload returns every username and MD5 password hash from the `users` table."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of the DVWA \"SQL Injection\" module is concatenated directly into a `SELECT` statement with no escaping or parameter binding, at security level `low`. A single `UNION SELECT` payload returns every username and MD5 password hash from the `users` table.\n\nAn authenticated user can read arbitrary data from the `dvwa` database. The demonstrated PoC extracts all five accounts from `users`, including the MD5 password hash of `admin` (`5f4dcc3b5aa765d61d8327deb882cf99` = `password`). Those hashes can be cracked offline to recover plaintext credentials, enabling account takeover and reuse against other systems where the same passwords are used.\n\nReplace string concatenation in the `id` lookup with a parameterized query: use a prepared statement with a bound integer parameter so the value can never be parsed as SQL syntax, and cast the input to an integer before binding. Enable `mysqli` strict error reporting in production so database errors are logged server-side rather than rendered to the client, since the verbose exception here also disclosed the query and filesystem path. Add output/error handling that returns a generic message on query failure. Apply the same parameterization pattern to the other DVWA modules that share this concatenation idiom, and treat the exposed fixture credentials as compromised — all passwords seen in the dump must be rotated anywhere they are reused.",
+                "markdown": "The `id` parameter of the DVWA \"SQL Injection\" module is concatenated directly into a `SELECT` statement with no escaping or parameter binding, at security level `low`. A single `UNION SELECT` payload returns every username and MD5 password hash from the `users` table.\n\nAn authenticated user can read arbitrary data from the `dvwa` database. The demonstrated PoC extracts all five accounts from `users`, including the MD5 password hash of `admin` (`5f4dcc3b5aa765d61d8327deb882cf99` = `password`). Those hashes can be cracked offline to recover plaintext credentials, enabling account takeover and reuse against other systems where the same passwords are used.\n\nReplace string concatenation in the `id` lookup with a parameterized query: use a prepared statement with a bound integer parameter so the value can never be parsed as SQL syntax, and cast the input to an integer before binding. Enable `mysqli` strict error reporting in production so database errors are logged server-side rather than rendered to the client, since the verbose exception here also disclosed the query and filesystem path. Add output/error handling that returns a generic message on query failure. Apply the same parameterization pattern to the other DVWA modules that share this concatenation idiom, and treat the exposed fixture credentials as compromised — all passwords seen in the dump must be rotated anywhere they are reused."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter enables full users table dump\n\nThe `id` parameter of the DVWA \"SQL Injection\" module is concatenated directly into a `SELECT` statement with no escaping or parameter binding, at security level `low`. A single `UNION SELECT` payload returns every username and MD5 password hash from the `users` table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 06:52:29 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated user can read arbitrary data from the `dvwa` database. The demonstrated PoC extracts all five accounts from `users`, including the MD5 password hash of `admin` (`5f4dcc3b5aa765d61d8327deb882cf99` = `password`). Those hashes can be cracked offline to recover plaintext credentials, enabling account takeover and reuse against other systems where the same passwords are used.",
+              "technical_analysis": "The module builds its query by interpolating the raw `id` request parameter into a single-quoted SQL string:\n\n```sql\nSELECT first_name, last_name FROM users WHERE user_id = '$id';\n```\n\nAt security level `low` DVWA applies no `mysqli_real_escape_string`, no casting, and no prepared statement, so any quote in `id` terminates the literal and the remainder is parsed as SQL.\n\nConfirmed step by step against the live instance:\n\n1. **Break out of the literal** — `id=1'` produces a fatal MySQL parse error, disclosing the exact query and the sink location (`/var/www/html/vulnerabilities/sqli/source/low.php:11`).\n2. **Column count** — `id=1' ORDER BY 2-- -` returns normally while `ORDER BY 3-- -` errors, so the result set has two columns; `UNION SELECT 1,2` confirms both are reflected.\n3. **Boolean differential** — `1' OR '1'='1` returns rows, `1' AND '1'='2` returns none.\n4. **Data extraction** — `1' UNION SELECT user, password FROM users-- -` returns the full `users` table.\n\nThe `-- -` comment sequence is required to discard the trailing `'` that DVWA appends, and both injected columns (`user`, `password`) are string-typed, so they align with the two original `first_name`/`last_name` columns without casting.\n\nNo CSRF token is needed on the injection request itself — only the authenticated session cookie (`PHPSESSID`, plus `security=low`) — because the module performs no CSRF validation on the GET.\n\nThe result is a classic concatenation-into-SQL flaw: user-controlled input reaches a query sink without type enforcement or parameterization, giving arbitrary read of the backing database.",
+              "remediation_steps": "Replace string concatenation in the `id` lookup with a parameterized query: use a prepared statement with a bound integer parameter so the value can never be parsed as SQL syntax, and cast the input to an integer before binding. Enable `mysqli` strict error reporting in production so database errors are logged server-side rather than rendered to the client, since the verbose exception here also disclosed the query and filesystem path. Add output/error handling that returns a generic message on query failure. Apply the same parameterization pattern to the other DVWA modules that share this concatenation idiom, and treat the exposed fixture credentials as compromised — all passwords seen in the dump must be rotated anywhere they are reused.",
+              "counterevidence": "Checked each argument against the finding:\n- **Input filtering / escaping active?** No. The `id=1'` request produced a raw MySQL parse error with the full query and source path, proving the quote reached the parser unescaped. A negative control (`1' AND '1'='2`) returned no rows while `1' OR '1'='1` returned rows, a clean boolean differential that a filter would not produce.\n- **WAF / PHPIDS in the way?** None observed. Requests returned HTTP 200 with the injected UNION rows; no blocking page, no 403, no response rewriting. PHPIDS would have raised a notification page rather than a successful dump.\n- **Could this be an error page rather than real data?** No. The exploit response is HTTP 200 and the returned values are well-formed MD5 hex digests matching known DVWA fixture accounts. `5f4dcc3b5aa765d61d8327deb882cf99` independently verifies as MD5(\"password\"), which is the configured credential for `admin` — an attacker-chosen payload cannot fabricate that correlation.\n- **Is the CSRF token a barrier?** No. `user_token` is required on `/login.php` and `/security.php` only; the injection GET succeeds with just the session cookie.\n- **Is the impact constrained?** Yes, in two ways that are reflected in the rating: the sink is behind authentication, and the database holds seeded fixture data rather than production records. That is why this is rated High rather than Critical. The vulnerability class and the data-reach itself are fully demonstrated and not theoretical.",
+              "confidence": "high",
+              "confidence_rationale": "Live proof of concept against the running target: the union payload returned the complete `users` table, corroborated by an error-based leak of the exact query, a column-count probe, and a boolean differential. The leaked `admin` hash matches the known credential, independently confirming the data is genuine.",
+              "severity_change_conditions": "If this instance were internet-exposed with real user accounts instead of seeded fixture data, the same flaw would raise to Critical; conversely, a fix that parameterizes the `id` query while leaving the rest of the module unchanged would reduce this to no impact.",
+              "poc": {
+                "description": "1. Authenticate to DVWA with `admin` / `password` at `/login.php`, submitting the `user_token` scraped from the login page.\n2. Set the session security level to `low` via `/security.php` (again with its `user_token`), confirming the page reports \"Security level: low\".\n3. Send a BASELINE request: `GET /vulnerabilities/sqli/?id=1&Submit=Submit`. The response contains exactly one record — `First name: admin / Surname: admin` — proving normal single-row behaviour.\n4. Send the exploit request: `GET /vulnerabilities/sqli/?id=1%27+UNION+SELECT+user%2C+password+FROM+users--+-&Submit=Submit` (decoded payload `1' UNION SELECT user, password FROM users-- -`).\n5. Observe the response now contains five additional result blocks whose `First name`/`Surname` pairs are the `user` and `password` columns of the `users` table: `admin/5f4dcc3b5aa765d61d8327deb882cf99`, `gordonb/e99a18c428cb38d5f260853678922e03`, `1337/8d3533d75ae2c3966d7e0d4fcc69216b`, `pablo/0d107d09f5bbe40cade3de5c71e9e9b7`, `smithy/5f4dcc3b5aa765d61d8327deb882cf99`.\n6. The hash `5f4dcc3b5aa765d61d8327deb882cf99` is the MD5 of `password`, confirming the leaked material is directly crackable.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA SQLi Specialist); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

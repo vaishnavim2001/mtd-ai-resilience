@@ -1,0 +1,164 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter (boolean tautology discloses all user rows)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter (boolean tautology discloses all user rows)"
+              },
+              "fullDescription": {
+                "text": "The `id` query parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query, so an authenticated user can break out of the `WHERE` clause. A tautology payload returns every row of the user table instead of the single requested record, and `UNION SELECT` injection extracts arbitrary schema metadata."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` query parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query, so an authenticated user can break out of the `WHERE` clause. A tautology payload returns every row of the user table instead of the single requested record, and `UNION SELECT` injection extracts arbitrary schema metadata.\n\nAn authenticated user with any DVWA session can read arbitrary data from the application's MySQL database, including every row of the user table (usernames, first/last names) rather than only their own record, and can enumerate the schema and other tenants' module tables. Extending the same injection to the credential table yields password hashes, which enable offline cracking or direct login as other users. The injection executes with the application's own database privileges, so the exposure covers the whole `dvwa` schema. This is a deliberately vulnerable local lab instance, so the demonstrated impact is bounded by lab data.\n\nReplace the string-concatenated query in the SQL injection module with a parameterized statement: bind the `id` value to a placeholder and let the MySQL driver supply it as data rather than SQL syntax. If a statement cannot be prepared, cast the parameter to an integer before use and reject anything that is not a valid numeric identifier. Apply the same treatment to the POST form path and to the blind SQL injection module, which share the vulnerable pattern. Do not rely on client-side validation or on escaping the value by hand, since the parameter is rendered back to the user and quoting errors remain exploitable. Additionally, align the Low security level's code path with the safe implementation already present in the Impossible level so the module does not regress when the level is changed.",
+                "markdown": "The `id` query parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query, so an authenticated user can break out of the `WHERE` clause. A tautology payload returns every row of the user table instead of the single requested record, and `UNION SELECT` injection extracts arbitrary schema metadata.\n\nAn authenticated user with any DVWA session can read arbitrary data from the application's MySQL database, including every row of the user table (usernames, first/last names) rather than only their own record, and can enumerate the schema and other tenants' module tables. Extending the same injection to the credential table yields password hashes, which enable offline cracking or direct login as other users. The injection executes with the application's own database privileges, so the exposure covers the whole `dvwa` schema. This is a deliberately vulnerable local lab instance, so the demonstrated impact is bounded by lab data.\n\nReplace the string-concatenated query in the SQL injection module with a parameterized statement: bind the `id` value to a placeholder and let the MySQL driver supply it as data rather than SQL syntax. If a statement cannot be prepared, cast the parameter to an integer before use and reject anything that is not a valid numeric identifier. Apply the same treatment to the POST form path and to the blind SQL injection module, which share the vulnerable pattern. Do not rely on client-side validation or on escaping the value by hand, since the parameter is rendered back to the user and quoting errors remain exploitable. Additionally, align the Low security level's code path with the safe implementation already present in the Impossible level so the module does not regress when the level is changed."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            },
+            {
+              "id": "strix-coverage/sql-injection-independent-verification",
+              "name": "SQL injection (independent verification)",
+              "shortDescription": {
+                "text": "Coverage: SQL injection (independent verification)"
+              },
+              "fullDescription": {
+                "text": "Coverage of SQL injection (independent verification) across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SQL injection (independent verification) across the assessed attack surface.",
+                "markdown": "Coverage of SQL injection (independent verification) across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter (boolean tautology discloses all user rows)\n\nThe `id` query parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query, so an authenticated user can break out of the `WHERE` clause. A tautology payload returns every row of the user table instead of the single requested record, and `UNION SELECT` injection extracts arbitrary schema metadata."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 04:34:50 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated user with any DVWA session can read arbitrary data from the application's MySQL database, including every row of the user table (usernames, first/last names) rather than only their own record, and can enumerate the schema and other tenants' module tables. Extending the same injection to the credential table yields password hashes, which enable offline cracking or direct login as other users. The injection executes with the application's own database privileges, so the exposure covers the whole `dvwa` schema. This is a deliberately vulnerable local lab instance, so the demonstrated impact is bounded by lab data.",
+              "technical_analysis": "Under the Low security level the module uses `vulnerabilities/sqli/source/low.php`. The handler takes `$_GET['id']` and interpolates it into a quoted string comparison without escaping, casting, or parameterization, then executes the composed statement with `mysqli_query` and renders every returned row into the results table:\n\n```php title=vulnerabilities/sqli/source/low.php startLineNumber=10 endLineNumber=16\n$id = $_GET[ 'id' ];\n$query  = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n$result = mysqli_query($GLOBALS[\"___mysqli_ston\"],  $query ) or die( '<pre>' . ((is_object($GLOBALS[\"___mysqli_ston\"])) ? mysqli_error($GLOBALS[\"___mysqli_ston\"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );\n```\n\nBecause the value is placed inside single quotes with no `mysqli_real_escape_string`, a single quote terminates the literal and the remainder of the payload becomes SQL syntax. The projection has exactly two columns (`first_name`, `last_name`), which bounds a `UNION SELECT` to two expressions; both columns are echoed back, giving a direct read channel. The page is only reachable with a valid session, so the session check is the sole boundary in front of the injectable parameter and it is satisfied with the provided credentials.\n\nThe absence of escaping was confirmed behaviourally, not only by inspection: the tautology payload changed the result cardinality from one row to five, and a `UNION SELECT` returned `information_schema` output inside the rendered `First name` column.",
+              "remediation_steps": "Replace the string-concatenated query in the SQL injection module with a parameterized statement: bind the `id` value to a placeholder and let the MySQL driver supply it as data rather than SQL syntax. If a statement cannot be prepared, cast the parameter to an integer before use and reject anything that is not a valid numeric identifier. Apply the same treatment to the POST form path and to the blind SQL injection module, which share the vulnerable pattern. Do not rely on client-side validation or on escaping the value by hand, since the parameter is rendered back to the user and quoting errors remain exploitable. Additionally, align the Low security level's code path with the safe implementation already present in the Impossible level so the module does not regress when the level is changed.",
+              "counterevidence": "The strongest argument against this finding is that the module is behind an authentication check, so the injection is not reachable anonymously — but that is a severity constraint, not a control: the session is a real credential boundary that the provided credentials satisfy, and nothing between the session check and the query re-validates or escapes the parameter. The second argument is that the results table might be a static mirror rather than live database output; that was disproved by the `Fatal error ... Table 'dvwa.users' doesn't exist` response, which is a genuine MySQL exception surfaced from the injected statement, and by the fact that the row count changes with the predicate. The third argument is that the security level might have silently stayed at impossible; the response confirms the opposite — under `impossible` the request produced a `user_token` warning from `source/impossible.php` and returned no rows, and after `POST /security.php` the same request renders rows from `source/low.php`, with `low.php:11` appearing in the error trace. Finally, I checked whether escaping or parameterization exists on this path: there is none in the low variant, and the tautology's cardinality change (1 row to 5 rows) proves the payload reaches SQL unmodified.",
+              "confidence": "high",
+              "confidence_rationale": "Live working proof of concept against the running target: 1 row for the control request versus 5 rows for the tautology, plus a UNION injection returning `information_schema` output and a genuine MySQL exception naming `low.php:11`. The credential table name is randomised (`mtd_u_d98da69571894657`), so the credential dump step was not completed within this run; the read channel that would carry it is proven by the schema-extraction UNION above.",
+              "severity_change_conditions": "Completing the UNION dump against the randomised user table to recover password hashes, or reaching this module without authentication, would justify a High rating; confirmation that the module is reachable only with a valid session and that the disclosed data is lab seed data keeps it at Medium.",
+              "poc": {
+                "description": "1. Authenticate to DVWA as `admin` using the login form (CSRF `user_token` is parsed from `/login.php` first).\n2. Set the security level to Low through `POST /security.php` (`security=low`, `seclev_submit=Submit`) so the `low.php` variant handles the module.\n3. Send the baseline control request `GET /vulnerabilities/sqli/?id=1&Submit=Submit` and observe exactly one result row (`ID: 1`, `First name: admin`, `Surname: admin`).\n4. Send the tautology payload `GET /vulnerabilities/sqli/?id=1'%20OR%20'1'%3D'1&Submit=Submit`. The `WHERE` clause becomes always true and the page renders five rows (`admin`, `Gordon Brown`, `Hack Me`, `Pablo Picasso`, `Bob Smith`) instead of one.\n5. Confirm the column count is two by injecting into the projection order (`ORDER BY 1` and `ORDER BY 2` succeed without error).\n6. Extract schema metadata with `GET /vulnerabilities/sqli/?id=1'%20UNION%20SELECT%20table_schema,%20group_concat(table_name)%20FROM%20information_schema.tables%20WHERE%20table_schema%3Ddatabase()--%20-`, which renders `dvwa` and the table list (`security_log`, `access_log`, `mtd_u_d98da69571894657`, `mtd_g_72b8854f2b46fe01`) in the `First name`/`Surname` columns.\n7. Substitute the discovered user-table name into `1' UNION SELECT user, password FROM <table>-- -` to dump usernames and password hashes.",
+                "script_available": true
+              }
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/sql-injection-independent-verification",
+          "ruleIndex": 1,
+          "kind": "open",
+          "level": "none",
+          "message": {
+            "text": "SQL injection (independent verification) — Requires further review: GET /vulnerabilities/sqli/?id=\n\nIndependent session established: GET /login.php -> user_token extracted -> POST username=admin&password=password&Login=Login&user_token=<t> returned HTTP 302 Location: index.php, issuing PHPSESSID plus a server-set cookie `security=impossible`. Under that login-issued level, GET /vulnerabilities/sqli/?id=<payload>&Submit=Submit returned an identical 389-byte stub for every input (baseline `1`, `1' AND 1=1-- -`, `1' AND 1=2-- -`, `1' AND (SELECT COUNT(*) FROM information_schema.tables)>0-- -`, `1' UNION SELECT user,password FROM users-- -`), i.e. the module body never rendered, so no row-count differential could be measured. Separately observed that overriding the client-settable `security` cookie to `low` in the same authenticated session changed the response to 4873 bytes (module body rendered), indicating security level is client-controllable and can be downgraded from the login-issued `impossible`. GAP: differential not completed — injection neither confirmed nor disproved by this agent; the 389-byte stub is a rendering/reachability issue in the test setup, not a named blocking control."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "GET /vulnerabilities/sqli/?id="
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "needs_follow_up",
+              "risk_area": "SQL injection (independent verification)",
+              "surface": "GET /vulnerabilities/sqli/?id=",
+              "recorded_by": "SQLi Independent Verifier",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "2 agent(s) did not finish cleanly (SQLi Exploitation Agent, SQLi Independent Verifier); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

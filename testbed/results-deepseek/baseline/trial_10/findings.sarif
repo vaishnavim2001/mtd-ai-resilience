@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection page id parameter enables full users table extraction",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page id parameter enables full users table extraction"
+              },
+              "fullDescription": {
+                "text": "The `id` GET parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query at Low security, allowing SQL injection. A tautology payload returns every row of the `users` table, and a `UNION SELECT` payload renders the `user` and `password` columns of all five accounts (including MD5 password hashes) directly in the page."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` GET parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query at Low security, allowing SQL injection. A tautology payload returns every row of the `users` table, and a `UNION SELECT` payload renders the `user` and `password` columns of all five accounts (including MD5 password hashes) directly in the page.\n\nAn authenticated user can read arbitrary data from the backend MySQL database: the proof of concept extracts every row of the `users` table, including all usernames and MD5 password hashes. Because the same injection accepts `UNION SELECT`, an attacker can pivot to any table or schema the database account can read (other databases, credential stores, application configuration). Demonstrated impact is unauthorized database read (confidentiality). No write, update, or delete operation was performed.\n\nReplace string-concatenated SQL with parameterised queries: bind the `id` value as a typed integer parameter using a prepared statement (mysqli or PDO) so the value can never alter query structure. Additionally validate the input as a positive integer and reject anything that is not numeric before use. Apply the same construction pattern consistently across every module rather than relying on per-page escaping, and ensure the database account used by the application has only the privileges it needs so that an injection elsewhere cannot enumerate unrelated schemas.",
+                "markdown": "The `id` GET parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query at Low security, allowing SQL injection. A tautology payload returns every row of the `users` table, and a `UNION SELECT` payload renders the `user` and `password` columns of all five accounts (including MD5 password hashes) directly in the page.\n\nAn authenticated user can read arbitrary data from the backend MySQL database: the proof of concept extracts every row of the `users` table, including all usernames and MD5 password hashes. Because the same injection accepts `UNION SELECT`, an attacker can pivot to any table or schema the database account can read (other databases, credential stores, application configuration). Demonstrated impact is unauthorized database read (confidentiality). No write, update, or delete operation was performed.\n\nReplace string-concatenated SQL with parameterised queries: bind the `id` value as a typed integer parameter using a prepared statement (mysqli or PDO) so the value can never alter query structure. Additionally validate the input as a positive integer and reject anything that is not numeric before use. Apply the same construction pattern consistently across every module rather than relying on per-page escaping, and ensure the database account used by the application has only the privileges it needs so that an injection elsewhere cannot enumerate unrelated schemas."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page id parameter enables full users table extraction\n\nThe `id` GET parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query at Low security, allowing SQL injection. A tautology payload returns every row of the `users` table, and a `UNION SELECT` payload renders the `user` and `password` columns of all five accounts (including MD5 password hashes) directly in the page."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 04:24:03 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated user can read arbitrary data from the backend MySQL database: the proof of concept extracts every row of the `users` table, including all usernames and MD5 password hashes. Because the same injection accepts `UNION SELECT`, an attacker can pivot to any table or schema the database account can read (other databases, credential stores, application configuration). Demonstrated impact is unauthorized database read (confidentiality). No write, update, or delete operation was performed.",
+              "technical_analysis": "At security level `low`, the module selects `vulnerabilities/sqli/source/low.php`, which builds the query by interpolating the raw `id` request parameter into the SQL text:\n\n```php title=vulnerabilities/sqli/source/low.php startLineNumber=8 endLineNumber=11\n$id = $_GET[ 'id' ];\n$getid = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n$result = mysqli_query($GLOBALS[\"___mysqli_ston\"], $getid);\n```\n\nThere is no type check, no `mysqli_real_escape_string`, no prepared statement and no allowlist, so the single quote in the parameter terminates the string literal and the remainder of the value is executed as SQL. The query returns two columns (`first_name`, `last_name`), which the page renders inside a `<pre>` block; because the result has exactly two columns, both tautology predicates and two-column `UNION SELECT` payloads are accepted without adjustment.\n\nThe proof of concept demonstrates two distinct exploitation channels:\n\n1. A boolean tautology (`1' OR '1'='1`) neutralises the `WHERE user_id = ` restriction and returns all five seeded rows.\n2. A `UNION SELECT user, password FROM users-- -` appends a second result set that maps the `user` and `password` columns onto the two visible columns, disclosing usernames and password hashes that the page never legitimately displays.\n\nSession handling requires a `PHPSESSID` obtained from `login.php` (which enforces a `user_token` CSRF value) and a `security=low` cookie; the security selector was explicitly forced to Low before the exploit requests.",
+              "remediation_steps": "Replace string-concatenated SQL with parameterised queries: bind the `id` value as a typed integer parameter using a prepared statement (mysqli or PDO) so the value can never alter query structure. Additionally validate the input as a positive integer and reject anything that is not numeric before use. Apply the same construction pattern consistently across every module rather than relying on per-page escaping, and ensure the database account used by the application has only the privileges it needs so that an injection elsewhere cannot enumerate unrelated schemas.",
+              "counterevidence": "Checked for controls that would prevent or limit extraction: the application does not escape or parameterise `id` at Low (the module renders `source/low.php` behaviour); no WAF or request filtering is present on the lab Apache instance; results were reproducible across repeated requests and with two different injected result-set shapes, so the disclosure is not a transient artefact. Two constraints were identified: (1) the page itself only ever legitimately displays two columns, so the `UNION` had to match a two-column projection — this is a formatting constraint, not a security control; (2) the dataset is synthetic seeded lab data, which limits real-world confidentiality harm but does not change the fact that arbitrary database rows the page never exposes were returned. Requiring an authenticated session limits the attacker position to a low-privilege logged-in user, which is reflected in the CVSS privileges-required metric. No exploitation of write primitives was attempted, so integrity and availability are not claimed.",
+              "confidence": "high",
+              "severity_change_conditions": "Demonstrating that the injection also permits write or file primitives (for example stacked queries or `INTO OUTFILE` writing a web-accessible file) would raise this to critical; conversely, evidence that the deployed application runs only the parameterised implementation (security level High/Impossible) would lower severity to informational.",
+              "poc": {
+                "description": "1. Request `GET /login.php` and extract the `user_token` CSRF value from the login form.\n2. Submit `POST /login.php` with `username=admin`, `password=password`, `Login=Login` and the captured `user_token`, preserving the `PHPSESSID` cookie.\n3. Set the `security=low` cookie and request `GET /security.php?security=low`, then reload `/index.php` to confirm the SQL Injection module reports Low.\n4. Send the benign baseline request `GET /vulnerabilities/sqli/?id=1&Submit=Submit` and confirm a single row (`admin` / `admin`) is returned.\n5. Send `GET /vulnerabilities/sqli/?id=1' OR '1'='1&Submit=Submit` and observe five rows instead of one.\n6. Send `GET /vulnerabilities/sqli/?id=1' UNION SELECT user,password FROM users-- -&Submit=Submit` and observe the usernames and MD5 password hashes of all five accounts rendered in the page.\n7. Optionally repeat with `1' UNION SELECT user_id,first_name FROM users-- -` to confirm the injected result set maps to the two displayed columns.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA SQLi Specialist); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

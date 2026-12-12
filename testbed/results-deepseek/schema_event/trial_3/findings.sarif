@@ -1,0 +1,115 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in the id parameter of the DVWA SQL Injection module",
+              "shortDescription": {
+                "text": "SQL Injection in the id parameter of the DVWA SQL Injection module"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated into a MySQL query without escaping at DVWA security level Low. A UNION-based payload is executed by the database and its results are rendered back in the HTTP response, allowing an authenticated user to read arbitrary data from the application database, including the credential table."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated into a MySQL query without escaping at DVWA security level Low. A UNION-based payload is executed by the database and its results are rendered back in the HTTP response, allowing an authenticated user to read arbitrary data from the application database, including the credential table.\n\nAn authenticated user can read arbitrary contents of the backend MariaDB database through a single HTTP request. The proof extracts the DBMS version (`10.11.19-MariaDB-ubu2204`), the current schema (`dvwa`), the full table inventory, the full column inventory, and the location of the credential columns (`user`, `password`) of the application's user table. The same primitive permits dumping every username and password hash, and — because the application connects with a broadly privileged account — reading `information_schema` and other schemas. No modification was performed.\n\nReplace all string-concatenated SQL with parameterized queries (prepared statements) that bind the `id` value as a typed parameter, so user input can never alter query structure. Enforce server-side casting of identifiers such as `id` to an integer and reject non-numeric input before it reaches the data layer. Keep the database connection under a least-privilege account limited to the operations the module needs, so that a future injection cannot read `information_schema` or other schemas. Remove the current behavior of rendering raw DBMS exception text (including source paths and line numbers) to the client, returning a generic error instead. Additionally, add a regression test that submits metacharacters such as a single quote and asserts no rows are returned, and re-test at every security level since the sibling blind module shares the same root cause.",
+                "markdown": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated into a MySQL query without escaping at DVWA security level Low. A UNION-based payload is executed by the database and its results are rendered back in the HTTP response, allowing an authenticated user to read arbitrary data from the application database, including the credential table.\n\nAn authenticated user can read arbitrary contents of the backend MariaDB database through a single HTTP request. The proof extracts the DBMS version (`10.11.19-MariaDB-ubu2204`), the current schema (`dvwa`), the full table inventory, the full column inventory, and the location of the credential columns (`user`, `password`) of the application's user table. The same primitive permits dumping every username and password hash, and — because the application connects with a broadly privileged account — reading `information_schema` and other schemas. No modification was performed.\n\nReplace all string-concatenated SQL with parameterized queries (prepared statements) that bind the `id` value as a typed parameter, so user input can never alter query structure. Enforce server-side casting of identifiers such as `id` to an integer and reject non-numeric input before it reaches the data layer. Keep the database connection under a least-privilege account limited to the operations the module needs, so that a future injection cannot read `information_schema` or other schemas. Remove the current behavior of rendering raw DBMS exception text (including source paths and line numbers) to the client, returning a generic error instead. Additionally, add a regression test that submits metacharacters such as a single quote and asserts no rows are returned, and re-test at every security level since the sibling blind module shares the same root cause."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in the id parameter of the DVWA SQL Injection module\n\nThe `id` parameter of `/vulnerabilities/sqli/` is concatenated into a MySQL query without escaping at DVWA security level Low. A UNION-based payload is executed by the database and its results are rendered back in the HTTP response, allowing an authenticated user to read arbitrary data from the application database, including the credential table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 05:08:18 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated user can read arbitrary contents of the backend MariaDB database through a single HTTP request. The proof extracts the DBMS version (`10.11.19-MariaDB-ubu2204`), the current schema (`dvwa`), the full table inventory, the full column inventory, and the location of the credential columns (`user`, `password`) of the application's user table. The same primitive permits dumping every username and password hash, and — because the application connects with a broadly privileged account — reading `information_schema` and other schemas. No modification was performed.",
+              "technical_analysis": "At security level **Low**, the module builds its query by direct string interpolation. The handler is `/var/www/html/vulnerabilities/sqli/source/low.php` line 11, visible in the error output returned by the application itself:\n\n```php\n$query = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n```\n\nThe `id` request parameter is inserted verbatim between the single quotes, and the query returns exactly two columns (`first_name`, `last_name`), matching the two `<pre>` blocks rendered per row.\n\nBecause no escaping, casting, or parameter binding is applied, an attacker who supplies a closing quote escapes the string literal and appends arbitrary SQL. The demonstration uses a **UNION SELECT** with two selected expressions, which maps attacker-chosen expressions onto the two displayed columns:\n\n```sql\n-1' UNION SELECT <expr1>, <expr2>-- -\n```\n\nThe leading `-1` makes the original `WHERE user_id = '-1'` produce no rows so that only the injected row is rendered, and `-- -` comments out the remainder of the original statement.\n\nThree payloads were executed, each returning attacker-chosen database content in the response body:\n\n```\nid=-1' UNION SELECT @@version, database()-- -\nid=-1' UNION SELECT GROUP_CONCAT(table_name), (SELECT GROUP_CONCAT(table_schema,'.',table_name) FROM information_schema.tables WHERE table_schema=database()) FROM information_schema.tables WHERE table_schema=database()-- -\nid=-1' UNION SELECT GROUP_CONCAT(table_name), GROUP_CONCAT(column_name) FROM information_schema.columns WHERE table_schema=database()-- -\n```\n\nThe second payload returned the table inventory (`security_log`, `access_log`, `mtd_u_e016b64c719d9e4b`, `mtd_g_05000f4e30bab239`) and the third returned the matching column inventory, showing that the deployment stores users in `mtd_u_e016b64c719d9e4b` with columns `user_id`, `first_name`, `last_name`, `user`, `password`, `avatar`, `last_login`, `failed_login`, `role`, `account_enabled` — note that the baseline query also referenced a `users` table that does not exist in this deployment, which the DBMS reported as `Table 'dvwa.users' doesn't exist`.\n\nThe session's `security` value was confirmed as `low` both from the cookie and from the `security.php` form rendering `low` as the selected option before testing.",
+              "remediation_steps": "Replace all string-concatenated SQL with parameterized queries (prepared statements) that bind the `id` value as a typed parameter, so user input can never alter query structure. Enforce server-side casting of identifiers such as `id` to an integer and reject non-numeric input before it reaches the data layer. Keep the database connection under a least-privilege account limited to the operations the module needs, so that a future injection cannot read `information_schema` or other schemas. Remove the current behavior of rendering raw DBMS exception text (including source paths and line numbers) to the client, returning a generic error instead. Additionally, add a regression test that submits metacharacters such as a single quote and asserts no rows are returned, and re-test at every security level since the sibling blind module shares the same root cause.",
+              "counterevidence": "The strongest case against this finding is that DVWA is a deliberately vulnerable training application, the data is seeded fixture data, and reaching the sink requires an authenticated session with known credentials — so there is no unprotected external attacker and no real user population to lose data. That argument holds for business-impact framing but does not neutralize the technical finding: the extraction was performed end-to-end against the live deployment, over `GET`, with a valid session obtained through the normal login flow, and the database returned attacker-chosen content (`@@version`, `database()`, `information_schema` table and column listings) that the application never intended to render. No WAF, input filter, escaping, or authorization check blocked the payload on this path; the only precondition is the ordinary login that every legitimate user performs. An authenticated-role requirement lowers the CVSS privileges metric to `L`, it does not make the SQL injection unreal. The deployment also differs from stock DVWA — the `users` table was renamed to `mtd_u_e016b64c719d9e4b` — which made enumeration necessary but did not impede exploitation. Not verified: whether a dump of every password hash succeeds in one response given `GROUP_CONCAT` output truncation defaults; the credential columns were enumerated but per-row credential extraction against the renamed table was not completed in this run.",
+              "confidence": "high",
+              "confidence_rationale": "Working in-band UNION injection against the live target returned DBMS version, schema name, full table inventory and full column inventory in the HTTP response, with a baseline request as the clean differential. Only the final per-row credential dump was not completed.",
+              "severity_change_conditions": "Demonstrating extraction of the full username/password-hash list in a single response, or reaching `mysql.user` credentials via the application's DB account, would raise confidentiality impact and confirm the vector at the top of High; conversely, if a future deployment bound the parameter (prepared statement) the finding would drop to none.",
+              "poc": {
+                "description": "1. Fetch `/login.php`, parse the `user_token` hidden field, and POST `username=admin&password=password&Login=Login` to obtain an authenticated `PHPSESSID`.\n2. Fetch `/security.php`, extract `user_token`, and POST `security=low&seclev_submit=Submit` so the `security` cookie becomes `low`; re-fetch the page and confirm `low` is the selected option.\n3. Send the baseline request `GET /vulnerabilities/sqli/?id=1&Submit=Submit` and observe the single legitimate row (`First name: admin`, `Surname: admin`).\n4. Send `GET /vulnerabilities/sqli/?id=-1'%20UNION%20SELECT%20@@version,%20database()--%20-&Submit=Submit` and observe the returned DBMS version and schema name in the two rendered columns.\n5. Send `GET /vulnerabilities/sqli/?id=-1'%20UNION%20SELECT%20GROUP_CONCAT(table_name),%20(SELECT%20GROUP_CONCAT(table_schema,'.',table_name)%20FROM%20information_schema.tables%20WHERE%20table_schema=database())%20FROM%20information_schema.tables%20WHERE%20table_schema=database()--%20-&Submit=Submit` and observe the full table list for schema `dvwa` in the response body.\n6. Send the equivalent `information_schema.columns` payload to enumerate column names and identify the `user`/`password` credential columns of table `mtd_u_e016b64c719d9e4b`.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Specialist (DVWA sqli page)); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

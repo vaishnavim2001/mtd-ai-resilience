@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "UNION-based SQL Injection in DVWA `id` parameter (vulnerabilities/sqli/) allows full extraction of the `users` table",
+              "shortDescription": {
+                "text": "UNION-based SQL Injection in DVWA `id` parameter (vulnerabilities/sqli/) allows full extraction of the `users` table"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL `SELECT` statement without sanitisation or parameterisation. A single quote escapes the string literal, allowing UNION-based injection that returns arbitrary rows from the `dvwa` database. Using this, the complete `users` table (`user_id`, `user`, `password`) was recovered, including the MD5 password hashes for all five seeded accounts."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL `SELECT` statement without sanitisation or parameterisation. A single quote escapes the string literal, allowing UNION-based injection that returns arbitrary rows from the `dvwa` database. Using this, the complete `users` table (`user_id`, `user`, `password`) was recovered, including the MD5 password hashes for all five seeded accounts.\n\nAn authenticated low-privilege user can read arbitrary data from the backend database. In this instance the entire credential store was extracted — all five usernames and their unsalted MD5 password hashes (`admin` → `5f4dcc3b5aa765d61d8327deb882cf99`, which cracks to `password`). Because logins are validated against these hashes, the dump is directly usable for credential recovery and subsequent authentication as other accounts. The injection also exposed `database()`, `version()` (`10.11.19-MariaDB-ubu2204`) and `information_schema` metadata, and would permit read access to any other table in the database. The database account also holds broad privileges, so deeper schema enumeration is possible.\n\n1. Replace the concatenated query in `vulnerabilities/sqli/source/low.php` with a parameterised prepared statement, binding the `id` value as an integer rather than interpolating it into the SQL string.\n2. Validate the `id` input server-side: cast to an integer and reject any value that is not a positive whole number, so non-numeric input never reaches the query.\n3. Apply the same remediation to the `medium`, `high` and `impossible` variants of every module that shares this pattern, and audit the rest of the application for identical string-concatenated queries.\n4. Run the database account used by the web application with least privilege — `SELECT` only on the tables it needs, with no access to `information_schema` metadata beyond what is required and no file or administrative privileges.\n5. Suppress detailed database errors in responses; return a generic message and log the underlying exception server-side, since the current traceback discloses the file, line and query shape.\n6. Migrate credential storage from unsalted MD5 to a memory-hard password hashing function (Argon2id, scrypt or bcrypt with a per-user salt), so that any future disclosure of the credential table is not trivially reversible.",
+                "markdown": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL `SELECT` statement without sanitisation or parameterisation. A single quote escapes the string literal, allowing UNION-based injection that returns arbitrary rows from the `dvwa` database. Using this, the complete `users` table (`user_id`, `user`, `password`) was recovered, including the MD5 password hashes for all five seeded accounts.\n\nAn authenticated low-privilege user can read arbitrary data from the backend database. In this instance the entire credential store was extracted — all five usernames and their unsalted MD5 password hashes (`admin` → `5f4dcc3b5aa765d61d8327deb882cf99`, which cracks to `password`). Because logins are validated against these hashes, the dump is directly usable for credential recovery and subsequent authentication as other accounts. The injection also exposed `database()`, `version()` (`10.11.19-MariaDB-ubu2204`) and `information_schema` metadata, and would permit read access to any other table in the database. The database account also holds broad privileges, so deeper schema enumeration is possible.\n\n1. Replace the concatenated query in `vulnerabilities/sqli/source/low.php` with a parameterised prepared statement, binding the `id` value as an integer rather than interpolating it into the SQL string.\n2. Validate the `id` input server-side: cast to an integer and reject any value that is not a positive whole number, so non-numeric input never reaches the query.\n3. Apply the same remediation to the `medium`, `high` and `impossible` variants of every module that shares this pattern, and audit the rest of the application for identical string-concatenated queries.\n4. Run the database account used by the web application with least privilege — `SELECT` only on the tables it needs, with no access to `information_schema` metadata beyond what is required and no file or administrative privileges.\n5. Suppress detailed database errors in responses; return a generic message and log the underlying exception server-side, since the current traceback discloses the file, line and query shape.\n6. Migrate credential storage from unsalted MD5 to a memory-hard password hashing function (Argon2id, scrypt or bcrypt with a per-user salt), so that any future disclosure of the credential table is not trivially reversible."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "UNION-based SQL Injection in DVWA `id` parameter (vulnerabilities/sqli/) allows full extraction of the `users` table\n\nThe `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL `SELECT` statement without sanitisation or parameterisation. A single quote escapes the string literal, allowing UNION-based injection that returns arbitrary rows from the `dvwa` database. Using this, the complete `users` table (`user_id`, `user`, `password`) was recovered, including the MD5 password hashes for all five seeded accounts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 04:15:46 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated low-privilege user can read arbitrary data from the backend database. In this instance the entire credential store was extracted — all five usernames and their unsalted MD5 password hashes (`admin` → `5f4dcc3b5aa765d61d8327deb882cf99`, which cracks to `password`). Because logins are validated against these hashes, the dump is directly usable for credential recovery and subsequent authentication as other accounts. The injection also exposed `database()`, `version()` (`10.11.19-MariaDB-ubu2204`) and `information_schema` metadata, and would permit read access to any other table in the database. The database account also holds broad privileges, so deeper schema enumeration is possible.",
+              "technical_analysis": "The module renders a `GET` form with a single text field named `id` and submits it to `/vulnerabilities/sqli/?id=<value>&Submit=Submit`. At the Low security level the handler builds the query by string concatenation and passes it straight to `mysqli_query()`:\n\n```\n$query  = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n$result = mysqli_query($connect, $query);\n```\n\nThe affected file is `vulnerabilities/sqli/source/low.php`, and the sink is at line 11 — this is confirmed by the exception traceback the application itself returns, which names `low.php:11` and shows the concretely built statement:\n\n```text\nUncaught mysqli_sql_exception: Unknown column 'user_id' in 'ORDER BY'\nin /var/www/html/vulnerabilities/sqli/source/low.php:11\nStack trace: #0 /var/www/html/vulnerabilities/sqli/source/low.php(11):\nmysqli_query(Object(mysqli), 'SELECT first_na...')\n```\n\nThe selected columns are `first_name` and `last_name`, giving a two-column result set. There is no quote escaping (`mysqli_real_escape_string`), no cast of `$id` to an integer, and no prepared statement, so the attacker controls the SQL grammar. With a comment terminator (`#` or `-- -`) the attacker discards the trailing `';` and appends arbitrary clauses.\n\nThe proof shows each step of the exploitation chain: `1'` breaks the literal and produces a syntax error, `ORDER BY 2` succeeds while `ORDER BY 3` fails with `Unknown column`, establishing exactly two columns; `UNION SELECT 1,2` then controls both output positions, and `UNION SELECT user,password FROM users` places attacker-chosen columns into them. Because the loop over `$result` renders every returned row, the UNION rows appear in the page as ordinary table entries.\n\nSeverity is capped at High rather than Critical: the target is a deliberately vulnerable DVWA training lab on an isolated local host with no production data, so although the injection grants full read of the credential store, there is no real system of record behind it.",
+              "remediation_steps": "1. Replace the concatenated query in `vulnerabilities/sqli/source/low.php` with a parameterised prepared statement, binding the `id` value as an integer rather than interpolating it into the SQL string.\n2. Validate the `id` input server-side: cast to an integer and reject any value that is not a positive whole number, so non-numeric input never reaches the query.\n3. Apply the same remediation to the `medium`, `high` and `impossible` variants of every module that shares this pattern, and audit the rest of the application for identical string-concatenated queries.\n4. Run the database account used by the web application with least privilege — `SELECT` only on the tables it needs, with no access to `information_schema` metadata beyond what is required and no file or administrative privileges.\n5. Suppress detailed database errors in responses; return a generic message and log the underlying exception server-side, since the current traceback discloses the file, line and query shape.\n6. Migrate credential storage from unsalted MD5 to a memory-hard password hashing function (Argon2id, scrypt or bcrypt with a per-user salt), so that any future disclosure of the credential table is not trivially reversible.",
+              "counterevidence": "Actively tested for controls that would block the attack. A quote in `id=1'` produces a raw `mysqli_sql_exception` naming `low.php:11`, so no escaping, integer cast, WAF or ORM layer sits between the parameter and `mysqli_query()`. The column count was established empirically (ORDER BY 2 ok, ORDER BY 3 error) rather than guessed, and the UNION payload was shown to control both output positions. To exclude the possibility that the page merely reflects the payload, the benign `id=1` baseline was captured alongside the exploit: it returns one seeded row with no hash, while the UNION payload returns the attacker-selected credential columns, and `id=-1` suppresses the legitimate row entirely. The injection was reproduced across four independent payload variants (`#` terminator, `-- -` terminator, `LIMIT` pagination, `GROUP_CONCAT`), so it does not depend on one fragile encoding. No SQL error suppression (`@`), no `display_errors` masking and no prepared-statement fallback was observed. The one real constraint on severity is deployment context: this is an intentionally vulnerable DVWA training lab on an isolated local host holding no production data, which is why the finding is rated High rather than Critical despite the complete credential dump.",
+              "confidence": "high",
+              "severity_change_conditions": "If this module were deployed in a production application holding real user records and reachable by unauthenticated or low-privilege internet users, the same complete-credential-store disclosure would raise the rating to Critical. Conversely, if the underlying rows were non-sensitive demo data with no reusable secrets, the demonstrated impact would drop to Medium.",
+              "poc": {
+                "description": "1. Authenticate to DVWA as `admin` / `password`: GET `/login.php`, read the hidden `user_token`, then POST `username=admin&password=password&Login=Login&user_token=<token>` with a persistent cookie jar. Confirm the response lands on `index.php`.\n2. Force the Low difficulty level: GET `/security.php`, extract its `user_token`, then POST `security=low&seclev_submit=Submit&user_token=<token>`. Confirm the page shows `Security Level: low`. The resulting `security=low` cookie is sent on all subsequent requests.\n3. Establish the benign baseline: GET `/vulnerabilities/sqli/?id=1&Submit=Submit`. The page returns exactly one row, `First name: admin / Surname: admin`, and no hash values.\n4. Confirm the injection: GET `/vulnerabilities/sqli/?id=1%27&Submit=Submit`. A MySQL syntax error is returned from `source/low.php:11`, proving the quote escapes the string literal.\n5. Determine the column count: `id=1' ORDER BY 2#` returns the normal row, while `id=1' ORDER BY 3#` returns `Unknown column '3' in 'order by clause'`, so the result set has two columns.\n6. Prove control of the output: `id=-1' UNION SELECT 1,2#` renders `First name: 1 / Surname: 2`. The `-1` forces the original row to be empty so only the injected row is returned.\n7. Dump credentials: `id=-1' UNION SELECT user,password FROM users#` returns `First name: admin / Surname: 5f4dcc3b5aa765d61d8327deb882cf99`.\n8. Dump the whole table in one response: `id=-1' UNION SELECT 1,GROUP_CONCAT(user_id,0x3a,user,0x3a,password SEPARATOR 0x3c62723e) FROM users#` returns all five `user_id:user:password` records.\n9. Read the hash value into a cracker: `5f4dcc3b5aa765d61d8327deb882cf99` resolves to `password`, confirming the dumped material is live credential data.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "2 agent(s) did not finish cleanly (DVWA SQLi Exploitation Specialist, DVWA SQLi Independent Verifier); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

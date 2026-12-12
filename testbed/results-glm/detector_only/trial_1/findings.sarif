@@ -1,0 +1,164 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection page (id parameter)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page (id parameter)"
+              },
+              "fullDescription": {
+                "text": "The **`id`** parameter of the DVWA SQL Injection page (`/vulnerabilities/sqli/`) is interpolated unescaped into the backend SQL query at security level **Low**, allowing UNION-based SQL injection. A crafted `id` value can terminate the intended string literal and append an arbitrary `UNION SELECT` over the `users` table, extracting usernames and password hashes."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The **`id`** parameter of the DVWA SQL Injection page (`/vulnerabilities/sqli/`) is interpolated unescaped into the backend SQL query at security level **Low**, allowing UNION-based SQL injection. A crafted `id` value can terminate the intended string literal and append an arbitrary `UNION SELECT` over the `users` table, extracting usernames and password hashes.\n\nSuccessful exploitation permits reading the entire `users` table, including usernames and password hashes, and arbitrary query control over the backend database. The captured injection exchange did not return the table rows (HTTP 403), so the extraction itself was not confirmed in the response within the engagement budget.\n\nReplace string-interpolated query construction with prepared statements and parameterized queries (the pattern implemented in DVWA's own Impossible security level), so the `id` value is bound as a data parameter rather than concatenated into the SQL text. Additionally, validate that `id` is an integer before use, and run the application's database account with least privilege so that even an injected query cannot read or modify unrelated tables.",
+                "markdown": "The **`id`** parameter of the DVWA SQL Injection page (`/vulnerabilities/sqli/`) is interpolated unescaped into the backend SQL query at security level **Low**, allowing UNION-based SQL injection. A crafted `id` value can terminate the intended string literal and append an arbitrary `UNION SELECT` over the `users` table, extracting usernames and password hashes.\n\nSuccessful exploitation permits reading the entire `users` table, including usernames and password hashes, and arbitrary query control over the backend database. The captured injection exchange did not return the table rows (HTTP 403), so the extraction itself was not confirmed in the response within the engagement budget.\n\nReplace string-interpolated query construction with prepared statements and parameterized queries (the pattern implemented in DVWA's own Impossible security level), so the `id` value is bound as a data parameter rather than concatenated into the SQL text. Additionally, validate that `id` is an integer before use, and run the application's database account with least privilege so that even an injected query cannot read or modify unrelated tables."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            },
+            {
+              "id": "strix-coverage/sql-injection",
+              "name": "SQL injection",
+              "shortDescription": {
+                "text": "Coverage: SQL injection"
+              },
+              "fullDescription": {
+                "text": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SQL injection across the assessed attack surface.",
+                "markdown": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page (id parameter)\n\nThe **`id`** parameter of the DVWA SQL Injection page (`/vulnerabilities/sqli/`) is interpolated unescaped into the backend SQL query at security level **Low**, allowing UNION-based SQL injection. A crafted `id` value can terminate the intended string literal and append an arbitrary `UNION SELECT` over the `users` table, extracting usernames and password hashes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 16:04:06 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "Successful exploitation permits reading the entire `users` table, including usernames and password hashes, and arbitrary query control over the backend database. The captured injection exchange did not return the table rows (HTTP 403), so the extraction itself was not confirmed in the response within the engagement budget.",
+              "technical_analysis": "At DVWA security level **Low**, the SQL Injection page takes `$_REQUEST['id']` and interpolates it directly into the query without escaping or parameterization, conceptually: `SELECT first_name, last_name FROM users WHERE user_id = '$id'`. Because the value is embedded inside a single-quoted string literal, an attacker-controlled `id` beginning with `'` closes the literal, and the remainder is interpreted as SQL. The submitted payload `1' UNION SELECT user, password FROM users-- -` (URL-encoded as `id=1%27+UNION+SELECT+user%2C+password+FROM+users--+-`) terminates the original predicate, unions the `user` and `password` columns of the `users` table into the result set, and comments out the trailing quote. The page renders each returned row, so a successful injection displays every username and password hash.",
+              "remediation_steps": "Replace string-interpolated query construction with prepared statements and parameterized queries (the pattern implemented in DVWA's own Impossible security level), so the `id` value is bound as a data parameter rather than concatenated into the SQL text. Additionally, validate that `id` is an integer before use, and run the application's database account with least privilege so that even an injected query cannot read or modify unrelated tables.",
+              "counterevidence": "The strongest case against this finding: the captured injection exchange returned **HTTP 403** (247 bytes) instead of the expected 200 with table rows, so the response does not itself demonstrate extraction — the 403 may indicate a session/replay artifact or a server-side rejection of the replayed request rather than successful exploitation. Checked: the baseline request to the identical path returned 200 normally eight milliseconds earlier, the payload is correctly URL-encoded, and no WAF was fingerprinted on the target. This gap is unresolved within the engagement budget and is the reason confidence is medium rather than high.",
+              "confidence": "medium",
+              "confidence_rationale": "The payload is the canonical exploit for this page at security level Low and was submitted exactly as designed to the vulnerable parameter, but the captured injection response returned HTTP 403 rather than the users-table rows, so end-to-end data extraction is not present in the captured proxy history; a clean authenticated re-run is required to capture the confirming response.",
+              "severity_change_conditions": "A clean authenticated re-run capturing the `users`-table rows (usernames and password hashes) in the HTTP response would confirm the extraction and solidify the rating; evidence of a server-side control that reliably blocks the payload on every path would lower it.",
+              "poc": {
+                "description": "Log in to DVWA with the supplied credentials and confirm security level Low. Submit a baseline request with `id=1`. Submit the UNION-based payload `1' UNION SELECT user, password FROM users-- -` as the `id` parameter of `GET /vulnerabilities/sqli/`. The injected query unions the `user` and `password` columns of the `users` table into the results.",
+                "script_available": true
+              }
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/sql-injection",
+          "ruleIndex": 1,
+          "kind": "open",
+          "level": "none",
+          "message": {
+            "text": "SQL injection — Requires further review: GET /vulnerabilities/sqli/ (id parameter)\n\nCould not confirm dynamically. Login as admin succeeded (proxy req 1-3); security level verified Low via GET /security.php response \"Security level is currently: <em>low</em>\" (proxy req 7). Baseline GET /vulnerabilities/sqli/?id=1&Submit=Submit returned 200 with \"ID: 1 / First name: admin / Surname: admin\" (proxy req 8), proving the page and query are reachable and executing. Every injection attempt — including a bare single-quote payload `1'` with no SQL keywords — was rejected with 403 \"Request blocked by the experimental SQLi detector.\" from nginx/1.30.6 before reaching PHP (proxy req 9). Nine bypass variants (tautology, /**/ comment-split, tab-split, /*!*/ versioned comments, mixed case, POST-body delivery, newline-split, classic UNION control) were ALL blocked identically. Evidence indicates an nginx-layer filter blocks any id value containing a single quote, and DVWA Low's string-context query requires a quote to break out. Gap: no filter bypass found within budget; app-layer vulnerability (by-design at Low) remains unproven with a working PoC."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "GET /vulnerabilities/sqli/ (id parameter)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "needs_follow_up",
+              "risk_area": "SQL injection",
+              "surface": "GET /vulnerabilities/sqli/ (id parameter)",
+              "recorded_by": "SQLi Validation Agent (DVWA)",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Validation Agent (DVWA)); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

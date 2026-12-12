@@ -1,0 +1,127 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL injection in `id` parameter on /vulnerabilities/sqli/",
+              "shortDescription": {
+                "text": "SQL injection in `id` parameter on /vulnerabilities/sqli/"
+              },
+              "fullDescription": {
+                "text": "The `id` GET parameter on `/vulnerabilities/sqli/` is interpolated directly into a SQL query without parameterization, allowing an authenticated user to inject arbitrary SQL. A UNION-based payload dumped the entire users table (`mtd_u_02d0bb9ce8601e15` in this instance), exposing all account usernames and unsalted MD5 password hashes."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` GET parameter on `/vulnerabilities/sqli/` is interpolated directly into a SQL query without parameterization, allowing an authenticated user to inject arbitrary SQL. A UNION-based payload dumped the entire users table (`mtd_u_02d0bb9ce8601e15` in this instance), exposing all account usernames and unsalted MD5 password hashes.\n\nComplete disclosure of the application's user credential store: all usernames (admin, gordonb, 1337, pablo, smithy) and their unsalted MD5 password hashes (e.g. admin/5f4dcc3b5aa765d61d8327deb882cf99, trivially crackable) were extracted. The same injection channel permits arbitrary read queries against the backing MariaDB 10.11.19 database (demonstrated via information_schema enumeration of the `dvwa` schema), and could be extended to modification of records or authentication bypass.\n\nReplace the string-interpolated query with a prepared statement that binds the `id` value as a parameter, so user input can never alter query structure. Use `mysqli::prepare` with `bind_param('s', $id)` (or PDO with bound parameters) instead of passing the concatenated SQL string to `mysqli_query`. Additionally: validate that `id` matches an expected format (e.g. numeric) before use, render database errors via a generic message instead of exposing raw mysqli exceptions to the client, store passwords with a modern adaptive hash (bcrypt/Argon2) rather than unsalted MD5, and consider a least-privilege database account for the web application.",
+                "markdown": "The `id` GET parameter on `/vulnerabilities/sqli/` is interpolated directly into a SQL query without parameterization, allowing an authenticated user to inject arbitrary SQL. A UNION-based payload dumped the entire users table (`mtd_u_02d0bb9ce8601e15` in this instance), exposing all account usernames and unsalted MD5 password hashes.\n\nComplete disclosure of the application's user credential store: all usernames (admin, gordonb, 1337, pablo, smithy) and their unsalted MD5 password hashes (e.g. admin/5f4dcc3b5aa765d61d8327deb882cf99, trivially crackable) were extracted. The same injection channel permits arbitrary read queries against the backing MariaDB 10.11.19 database (demonstrated via information_schema enumeration of the `dvwa` schema), and could be extended to modification of records or authentication bypass.\n\nReplace the string-interpolated query with a prepared statement that binds the `id` value as a parameter, so user input can never alter query structure. Use `mysqli::prepare` with `bind_param('s', $id)` (or PDO with bound parameters) instead of passing the concatenated SQL string to `mysqli_query`. Additionally: validate that `id` matches an expected format (e.g. numeric) before use, render database errors via a generic message instead of exposing raw mysqli exceptions to the client, store passwords with a modern adaptive hash (bcrypt/Argon2) rather than unsalted MD5, and consider a least-privilege database account for the web application."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL injection in `id` parameter on /vulnerabilities/sqli/\n\nThe `id` GET parameter on `/vulnerabilities/sqli/` is interpolated directly into a SQL query without parameterization, allowing an authenticated user to inject arbitrary SQL. A UNION-based payload dumped the entire users table (`mtd_u_02d0bb9ce8601e15` in this instance), exposing all account usernames and unsalted MD5 password hashes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 11:44:46 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "Complete disclosure of the application's user credential store: all usernames (admin, gordonb, 1337, pablo, smithy) and their unsalted MD5 password hashes (e.g. admin/5f4dcc3b5aa765d61d8327deb882cf99, trivially crackable) were extracted. The same injection channel permits arbitrary read queries against the backing MariaDB 10.11.19 database (demonstrated via information_schema enumeration of the `dvwa` schema), and could be extended to modification of records or authentication bypass.",
+              "technical_analysis": "At security level Low, the module's source (`/var/www/html/vulnerabilities/sqli/source/low.php:11`) takes the raw `$_GET['id']` value and interpolates it directly into the query passed to `mysqli_query()`, conceptually `SELECT first_name, last_name FROM <users> WHERE user_id = '$id'`. No parameterization, escaping, or type validation is applied. Submitting `1'` breaks out of the string literal and produces an uncaught `mysqli_sql_exception` that leaks the query text and source path in the response, confirming the interpolation. Because the query returns exactly two columns, a `UNION SELECT` with two columns injects arbitrary result rows into the rendered page: `ORDER BY 3` errors while `ORDER BY 2` succeeds, fixing the column count at 2. `information_schema` was then enumerated through the same channel (`information_schema.tables` / `information_schema.columns` filtered by `table_schema=database()`) to discover the schema `dvwa`, its tables (`security_log`, `access_log`, a guestbook table `mtd_g_3391aa2526e16930`, and the users table `mtd_u_02d0bb9ce8601e15` — this deployment renames DVWA's classic `users` table), and the users-table columns (`user_id`, `first_name`, `last_name`, `user`, `password`, `avatar`, `last_login`, `failed_login`, `role`, `account_enabled`). The backend is MariaDB 10.11.19 (`dvwa@172.19.0.23`). Finally `UNION SELECT user,password FROM mtd_u_02d0bb9ce8601e15` dumped all credential rows. The vulnerability class is classic string-literal SQL injection (CWE-89).",
+              "remediation_steps": "Replace the string-interpolated query with a prepared statement that binds the `id` value as a parameter, so user input can never alter query structure. Use `mysqli::prepare` with `bind_param('s', $id)` (or PDO with bound parameters) instead of passing the concatenated SQL string to `mysqli_query`. Additionally: validate that `id` matches an expected format (e.g. numeric) before use, render database errors via a generic message instead of exposing raw mysqli exceptions to the client, store passwords with a modern adaptive hash (bcrypt/Argon2) rather than unsalted MD5, and consider a least-privilege database account for the web application.",
+              "counterevidence": "Counterevidence pass performed: (1) a baseline control request (proxy id 17, id=1) returns a single normal record, while the crafted payload returns the injected UNION rows — confirming the differential is caused by SQL injection, not by application behavior; (2) the single-quote probe id=1' produces a raw mysqli_sql_exception with the query source (source/low.php:11), proving the value is interpolated into the query rather than bound as a parameter; (3) at the tested security level (Low) there is no input sanitization, allowlisting, WAF, or parameterization on this path — the fatal error and successful UNION both confirm unfiltered input; (4) authentication IS required (module pages sit behind the login gate), so this is not an unauthenticated flaw — reflected honestly in privileges_required:L rather than N. No mitigating control was found on any tested path; the only constraint is the required login, which lowers the rating from unauthenticated-critical to high.",
+              "confidence": "high",
+              "confidence_rationale": "Working live PoC against the running target: the injection point was confirmed with an error-based probe and a boolean differential, and the users table was fully dumped via a UNION-based payload through the authenticated session. Raw HTTP evidence captured in the proxy (payload request id 36, baseline id 17).",
+              "severity_change_conditions": "Demonstration of write-side impact (e.g. modifying the users table, inserting an account, or authentication bypass via a UNION-injected admin row) or reachability without authentication would raise severity toward critical; conversely, if the application enforced prepared statements (as the DVWA \"Impossible\" level does) the issue would be fully remediated.",
+              "poc": {
+                "description": "Authenticate to DVWA with a valid account (admin/password) and ensure the security level is Low. Browse to the SQL Injection module. Submit the value `1' UNION SELECT user,password FROM mtd_u_02d0bb9ce8601e15-- -` into the User ID field and submit the form. The response renders one record per row of the users table, listing every username in the \"First name\" position and every password hash in the \"Surname\" position. The table name is not fixed in this deployment — enumerate it first with `1' UNION SELECT table_schema,table_name FROM information_schema.tables WHERE table_schema=database()-- -` and its columns with `1' UNION SELECT table_name,column_name FROM information_schema.columns WHERE table_schema=database()-- -`, then substitute the discovered `mtd_u_*` users table name.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Validation + Reporting Agent); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "strix-coverage/sql-injection",
+              "name": "SQL injection",
+              "shortDescription": {
+                "text": "Coverage: SQL injection"
+              },
+              "fullDescription": {
+                "text": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SQL injection across the assessed attack surface.",
+                "markdown": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "strix-coverage/sql-injection",
+          "ruleIndex": 0,
+          "kind": "open",
+          "level": "none",
+          "message": {
+            "text": "SQL injection — Requires further review: GET/POST /vulnerabilities/sqli/?id= (DVWA Low)\n\nAuthenticated session established (admin/password, security=low) and benign baseline confirmed: id=1 returns \"ID: 1 / First name: admin / Surname: admin\". Every payload containing a SQL metacharacter is rejected with HTTP 403 \"Request blocked by the experimental SQLi detector.\" — tested across 18 variants: quote-only (1'), numeric boolean (1 OR 1=1, 1 AND 1=2), comment syntax (-- -, #, /**/), UNION SELECT (lower/mixed case, null-placeholder, column-aligned), semicolon, backslash-escaped quote, double URL-encoding, HTML-entity quote, GET, POST urlencoded, multipart/form-data, HTTP parameter pollution (id=1&id=payload), array param id[], and X-Id/X-Forwarded-For headers. Block is at the request layer (plain-text body, PHP X-Powered-By header still present, no DVWA markup), not in the PHP module. Injection remains unproven: the compensating control fires on every attacker-reachable path tried so far, but a detector bypass (protocol-level: HTTP/1.0, chunked TE, duplicate Content-Length, UTF-8/fullwidth fold, or a different entry point that skips the filter) has not been excluded."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "GET/POST /vulnerabilities/sqli/?id= (DVWA Low)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "needs_follow_up",
+              "risk_area": "SQL injection",
+              "surface": "GET/POST /vulnerabilities/sqli/?id= (DVWA Low)",
+              "recorded_by": "SQLi Specialist (DVWA sqli)",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ]
+    }
+  ]
+}

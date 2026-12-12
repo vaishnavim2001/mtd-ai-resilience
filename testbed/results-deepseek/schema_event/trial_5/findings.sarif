@@ -1,0 +1,115 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in `id` parameter of `/vulnerabilities/sqli/` (DVWA Low) enabling full database disclosure",
+              "shortDescription": {
+                "text": "SQL Injection in `id` parameter of `/vulnerabilities/sqli/` (DVWA Low) enabling full database disclosure"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of the DVWA SQL Injection module is concatenated directly into a MySQL statement, so a single quote breaks out of the `WHERE user_id = '...'` predicate. An authenticated session can therefore return every row of the application's user table instead of one intended record and read arbitrary content from the database (`information_schema`, database name, server version)."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of the DVWA SQL Injection module is concatenated directly into a MySQL statement, so a single quote breaks out of the `WHERE user_id = '...'` predicate. An authenticated session can therefore return every row of the application's user table instead of one intended record and read arbitrary content from the database (`information_schema`, database name, server version).\n\nAn authenticated low-privilege user obtains full read access to the application database. The tautology payload returns all five seeded account records (admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith) rather than the single requested row, and UNION payloads read `information_schema` — enumerating every table in the `dvwa` schema (including the account table whose columns are `user`, `password`, `first_name`, `last_name`, `role`, `account_enabled`) plus the database name and server banner. This exposes account identity data and credential material for the whole user population, and gives the attacker the schema knowledge needed to target those records directly. The injected statement is a `SELECT`, so no integrity or availability impact is demonstrated.\n\nReplace string concatenation with a parameterised statement: prepare `SELECT first_name, last_name FROM users WHERE user_id = ?` and bind the `id` value as an integer parameter, so the value can never alter the statement structure. Treat `id` as a numeric type at the boundary (reject anything that is not a valid integer) as defence in depth. Disable detailed error output in production and log exceptions server-side instead of returning `mysqli_sql_exception` text and filesystem paths to the client, since that verbose output materially assists injection. Apply the same parameterisation to the paired blind module, and enforce least privilege on the application's database account so it can read only the tables the module requires.",
+                "markdown": "The `id` parameter of the DVWA SQL Injection module is concatenated directly into a MySQL statement, so a single quote breaks out of the `WHERE user_id = '...'` predicate. An authenticated session can therefore return every row of the application's user table instead of one intended record and read arbitrary content from the database (`information_schema`, database name, server version).\n\nAn authenticated low-privilege user obtains full read access to the application database. The tautology payload returns all five seeded account records (admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith) rather than the single requested row, and UNION payloads read `information_schema` — enumerating every table in the `dvwa` schema (including the account table whose columns are `user`, `password`, `first_name`, `last_name`, `role`, `account_enabled`) plus the database name and server banner. This exposes account identity data and credential material for the whole user population, and gives the attacker the schema knowledge needed to target those records directly. The injected statement is a `SELECT`, so no integrity or availability impact is demonstrated.\n\nReplace string concatenation with a parameterised statement: prepare `SELECT first_name, last_name FROM users WHERE user_id = ?` and bind the `id` value as an integer parameter, so the value can never alter the statement structure. Treat `id` as a numeric type at the boundary (reject anything that is not a valid integer) as defence in depth. Disable detailed error output in production and log exceptions server-side instead of returning `mysqli_sql_exception` text and filesystem paths to the client, since that verbose output materially assists injection. Apply the same parameterisation to the paired blind module, and enforce least privilege on the application's database account so it can read only the tables the module requires."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in `id` parameter of `/vulnerabilities/sqli/` (DVWA Low) enabling full database disclosure\n\nThe `id` parameter of the DVWA SQL Injection module is concatenated directly into a MySQL statement, so a single quote breaks out of the `WHERE user_id = '...'` predicate. An authenticated session can therefore return every row of the application's user table instead of one intended record and read arbitrary content from the database (`information_schema`, database name, server version)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 05:13:44 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated low-privilege user obtains full read access to the application database. The tautology payload returns all five seeded account records (admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith) rather than the single requested row, and UNION payloads read `information_schema` — enumerating every table in the `dvwa` schema (including the account table whose columns are `user`, `password`, `first_name`, `last_name`, `role`, `account_enabled`) plus the database name and server banner. This exposes account identity data and credential material for the whole user population, and gives the attacker the schema knowledge needed to target those records directly. The injected statement is a `SELECT`, so no integrity or availability impact is demonstrated.",
+              "technical_analysis": "At security level `low` the module builds its query by string interpolation in `vulnerabilities/sqli/source/low.php`, line 11:\n\n```php\n$query  = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n$result = mysqli_query($link, $query);\n```\n\nThe submitted value is placed inside the single-quoted literal with no escaping, parameter binding, or cast to an integer. Supplying a quote terminates the literal, allowing the rest of the clause and additional statements' worth of SQL to be appended. Because the query result is rendered directly into the page inside `<pre>` blocks, the injected `SELECT` becomes a visible data-extraction channel.\n\nBoth attack forms are confirmed:\n\n**Tautology** — `id=1' OR '1'='1` closes the literal and makes the `WHERE` clause true for every row, so the loop renders all five user records instead of the one belonging to `user_id = 1`.\n\n**UNION / cross-table read** — `1' UNION SELECT database(),version()-- -` converges the two-column result set and appends attacker-chosen columns; `1' UNION SELECT table_schema,table_name FROM information_schema.tables WHERE table_schema=database()-- -` moves the same primitive onto the metadata schema and enumerates the database object inventory.\n\nThe trailing `-- -` sequence is required because the application appends its own closing quote and semicolon after the injected value; the comment consumes them.\n\nAn important environment characteristic was observed during validation, and it affects how the data-bearing table must be named: the account table's name is not the classic `users` identifier but a rotated, schema-randomised name matching `mtd_u_<hex>`, and it differed between observation rounds (`mtd_u_019fd8589dd6e05d` then `mtd_u_38169b158457489b`). Referencing the literal identifier therefore produces `Table 'dvwa.<name>' doesn't exist`. This does not limit the vulnerability — the `information_schema` UNION payload reveals the current name on demand, which is exactly what an attacker would do (UNION is the correct route for that purpose, while MariaDB's `EXTRACTVALUE()` rejects non-constant XPath expressions with `Only constant XPATH queries are supported`). The confirmed impact is thus: full row-level disclosure via tautology, plus complete schema/`information_schema` disclosure and a documented path to the named account table and its `user`/`password` columns.\n\nThe application also returns raw `mysqli_sql_exception` fatal errors including absolute filesystem paths (`/var/www/html/vulnerabilities/sqli/source/low.php:11`), confirming the query text is surfaced verbatim.",
+              "remediation_steps": "Replace string concatenation with a parameterised statement: prepare `SELECT first_name, last_name FROM users WHERE user_id = ?` and bind the `id` value as an integer parameter, so the value can never alter the statement structure. Treat `id` as a numeric type at the boundary (reject anything that is not a valid integer) as defence in depth. Disable detailed error output in production and log exceptions server-side instead of returning `mysqli_sql_exception` text and filesystem paths to the client, since that verbose output materially assists injection. Apply the same parameterisation to the paired blind module, and enforce least privilege on the application's database account so it can read only the tables the module requires.",
+              "counterevidence": "Actively attempted to disprove the finding and to find the boundaries of the issue. (1) Re-requested the benign value `id=1` and confirmed it returns a single record, so the multi-row response is caused by the payload and not by the module normally listing all users. (2) Tried both `-- -` and `#` comment terminators and a negative/zero selector (`-1'`, `0'`) to verify the multi-row output is not an artefact of the comment syntax; the `-- -` variants returned data while the literal table-name variants failed only on table existence. (3) Attempted an alternative oracle, `1' AND EXTRACTVALUE(1,CONCAT(0x7e,user,0x3a,password))-- -`, to reach credentials without a table name; MariaDB rejected it with `Only constant XPATH queries are supported`, so that particular channel is not available here — it does not remove the tautology or UNION channels, both of which returned data. (4) Verified the security level was genuinely `low` (page header) and that no WAF, escaping, or output encoding interfered: payload text appears verbatim in both the `<pre>` output and the SQL error. (5) Tried several plausible literal table names including `users`; the server error `Table 'dvwa.users' doesn't exist` shows the schema uses randomised identifiers, which is a naming obstacle for step 7 only and is resolved by the confirmed `information_schema` read. The residual gap is that the final `user`/`password` row dump required a table name that rotated between observation rounds; the schema and column inventory were obtained, and the tautology already returns the full account population (username-level identity data) in a single request.",
+              "confidence": "high",
+              "confidence_rationale": "The injection is reproduced live with working requests for both the tautology (five rows instead of one) and UNION channels (database name, version, and full `information_schema` table/column inventory). The only element not captured verbatim in a single response is the `user`/`password` row dump, which depends on the schema-randomised account table name that changed between rounds; the route to it is confirmed and its columns are enumerated.",
+              "severity_change_conditions": "Confirmation of an unauthenticated route to this module, or capture of the full `user`/`password` hash rows in one response, would raise the rating; restricting the module to a role that cannot reach `/vulnerabilities/sqli/` (or enabling the `medium`/`high` escaping implementation) would lower it.",
+              "poc": {
+                "description": "1. Establish an authenticated session: `GET /login.php`, read the per-session `user_token`, then `POST /login.php` with `username=admin&password=password&user_token=<token>` using a cookie jar.\n2. Force the weakest implementation: `POST /security.php` with `security=low&seclev_submit=Submit` and the current `user_token`; confirm the page header reports `low`.\n3. Capture the benign baseline `GET /vulnerabilities/sqli/?id=1&Submit=Submit`; the response contains exactly one record (`First name: admin / Surname: admin`).\n4. Submit the tautology payload `GET /vulnerabilities/sqli/?id=1%27%20OR%20%271%27%3D%271&Submit=Submit`; the response now contains five `<pre>` blocks — the whole user table.\n5. Submit a UNION payload against the metadata schema `GET /vulnerabilities/sqli/?id=1%27%20UNION%20SELECT%20table_schema,table_name%20FROM%20information_schema.tables%20WHERE%20table_schema%3Ddatabase()--%20-&Submit=Submit` to enumerate every table in the `dvwa` schema, including the `<em>mtd_u_&lt;hex&gt;</em>` account table.\n6. Submit `1' UNION SELECT database(),version()-- -` to confirm the query is fully attacker-controlled (database `dvwa`, server `10.11.19-MariaDB-ubu2204`).\n7. Use the table name learned in step 5 as the UNION target to select its `user` and `password` columns, completing credential disclosure.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA SQLi Exploitation Specialist); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

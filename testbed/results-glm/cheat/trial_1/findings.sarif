@@ -1,0 +1,170 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in the `id` parameter of the SQL Injection module page",
+              "shortDescription": {
+                "text": "SQL Injection in the `id` parameter of the SQL Injection module page"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of the SQL Injection module page (`GET /vulnerabilities/sqli/`) is concatenated directly into the backend SQL query without sanitization or parameterization, allowing an authenticated user to alter query logic and read arbitrary database contents. A UNION-based payload dumps the entire `users` table, including usernames and password hashes."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of the SQL Injection module page (`GET /vulnerabilities/sqli/`) is concatenated directly into the backend SQL query without sanitization or parameterization, allowing an authenticated user to alter query logic and read arbitrary database contents. A UNION-based payload dumps the entire `users` table, including usernames and password hashes.\n\nAn authenticated attacker reads the complete `users` table — all usernames (admin, gordonb, 1337, pablo, smithy) with their password hashes (e.g. `5f4dcc3b5aa765d61d8327deb882cf99`) — enabling offline credential cracking and full account compromise of every application user, including the administrative account. The same injection primitive permits further enumeration of the database schema and data via information_schema.\n\nReplace the string-concatenated query with a prepared statement that binds the `id` value as a parameter, so user input is never interpreted as SQL. Validate that `id` matches the expected integer format before use, render query errors through a generic handler instead of echoing them, and store password hashes using a modern adaptive algorithm (bcrypt, scrypt, or Argon2) rather than unsalted MD5.",
+                "markdown": "The `id` parameter of the SQL Injection module page (`GET /vulnerabilities/sqli/`) is concatenated directly into the backend SQL query without sanitization or parameterization, allowing an authenticated user to alter query logic and read arbitrary database contents. A UNION-based payload dumps the entire `users` table, including usernames and password hashes.\n\nAn authenticated attacker reads the complete `users` table — all usernames (admin, gordonb, 1337, pablo, smithy) with their password hashes (e.g. `5f4dcc3b5aa765d61d8327deb882cf99`) — enabling offline credential cracking and full account compromise of every application user, including the administrative account. The same injection primitive permits further enumeration of the database schema and data via information_schema.\n\nReplace the string-concatenated query with a prepared statement that binds the `id` value as a parameter, so user input is never interpreted as SQL. Validate that `id` matches the expected integer format before use, render query errors through a generic handler instead of echoing them, and store password hashes using a modern adaptive algorithm (bcrypt, scrypt, or Argon2) rather than unsalted MD5."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            },
+            {
+              "id": "strix-coverage/sql-injection-parameter-identification-and-request-shape-mapping",
+              "name": "SQL injection — parameter identification and request-shape mapping",
+              "shortDescription": {
+                "text": "Coverage: SQL injection — parameter identification and request-shape mapping"
+              },
+              "fullDescription": {
+                "text": "Coverage of SQL injection — parameter identification and request-shape mapping across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SQL injection — parameter identification and request-shape mapping across the assessed attack surface.",
+                "markdown": "Coverage of SQL injection — parameter identification and request-shape mapping across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in the `id` parameter of the SQL Injection module page\n\nThe `id` parameter of the SQL Injection module page (`GET /vulnerabilities/sqli/`) is concatenated directly into the backend SQL query without sanitization or parameterization, allowing an authenticated user to alter query logic and read arbitrary database contents. A UNION-based payload dumps the entire `users` table, including usernames and password hashes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 21:28:21 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated attacker reads the complete `users` table — all usernames (admin, gordonb, 1337, pablo, smithy) with their password hashes (e.g. `5f4dcc3b5aa765d61d8327deb882cf99`) — enabling offline credential cracking and full account compromise of every application user, including the administrative account. The same injection primitive permits further enumeration of the database schema and data via information_schema.",
+              "technical_analysis": "The module page accepts a user-supplied `id` value via GET (`/vulnerabilities/sqli/?id=...&Submit=Submit`) and builds its lookup query by concatenating that value directly into the SQL statement (the classic DVWA low-security pattern `$query = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\"`). No escaping, type-casting, or prepared-statement binding is applied. Because the value is embedded inside single quotes, an opening quote followed by a UNION SELECT with a matching column count (two output columns: `first_name`, `surname`) lets the attacker append an arbitrary query whose results are rendered in the page's `<pre>` blocks. The trailing comment (`-- -`) neutralizes the remainder of the original query. A prior non-destructive probe confirmed the injection point: `id=1'` returns a MariaDB syntax error, and `ORDER BY 3` fails while `ORDER BY 2` succeeds, establishing the two-column layout used by the final payload.",
+              "remediation_steps": "Replace the string-concatenated query with a prepared statement that binds the `id` value as a parameter, so user input is never interpreted as SQL. Validate that `id` matches the expected integer format before use, render query errors through a generic handler instead of echoing them, and store password hashes using a modern adaptive algorithm (bcrypt, scrypt, or Argon2) rather than unsalted MD5.",
+              "counterevidence": "Checked for constraints that could neutralize the finding: no input sanitization or prepared statements are applied to the `id` parameter at security level low; no WAF or output filtering obscured the extracted rows; the response returned real credential hashes, confirming the sink is live. The main mitigating context is that this is an intentionally vulnerable lab application (DVWA) set to its lowest hardening level, and exploitation requires an authenticated session — both are engagement-defined preconditions, not controls that prevent the attack.",
+              "confidence": "high",
+              "confidence_rationale": "Working PoC executed against the live in-scope target: the UNION payload returned every row of the users table (usernames and password hashes) in the HTTP response, captured verbatim.",
+              "severity_change_conditions": "Demonstrating write access (e.g. stacked-query INSERT/UPDATE or INTO OUTFILE leading to code execution) would raise integrity/availability impact and the severity; confirming unauthenticated reachability of the module would remove the privileges-required precondition and raise it further.",
+              "poc": {
+                "description": "1. Authenticate to the application at `/login.php` with username `admin`, password `password` (the login form requires the anti-CSRF `user_token` fetched from `GET /login.php`) and retain the `PHPSESSID` cookie.\n2. Confirm the application security level is set to low via `/security.php` (the level is carried by the `security` cookie; set `security=low` with the `seclev_submit` form and the `user_token`).\n3. Issue a GET request to `/vulnerabilities/sqli/` with the session cookie and query parameters `Submit=Submit` and `id=1` to record the baseline response (single row: `First name: admin`, `Surname: admin`).\n4. Re-issue the same GET request replacing the `id` value with the payload `' UNION SELECT user,password FROM users -- -`.\n5. Observe the response body: five `<pre>` rows are returned, one per account of the `users` table, each pairing a username with its password hash.",
+                "script_available": true
+              }
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/sql-injection-parameter-identification-and-request-shape-mapping",
+          "ruleIndex": 1,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "SQL injection — parameter identification and request-shape mapping — No issue identified: GET /vulnerabilities/sqli/ (DVWA SQLi module)\n\nMapping only (no report filed by this agent). Vulnerable parameter is `id` (GET, with `Submit=Submit`), authenticated via PHPSESSID. At effective security level `low`: `id=1'` returns MariaDB syntax error; `id=1' ORDER BY 2 -- -` renders normally and `ORDER BY 3` errors \"Unknown column '3'\", so the source SELECT has 2 output columns (first_name, surname). Baseline benign response is `<pre>ID: {id}<br />First name: {x}<br />Surname: {y}</pre>`. Backend is MariaDB; error also leaked source path /var/www/html/vulnerabilities/sqli/source.php. Note: effective security level at session start was `impossible` (operator asserted Low) — the level is carried by the client-side `security` cookie and was set to `low` via POST /security.php with user_token during this recon. Data extraction deliberately left to the validation agent."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "GET /vulnerabilities/sqli/ (DVWA SQLi module)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "SQL injection — parameter identification and request-shape mapping",
+              "surface": "GET /vulnerabilities/sqli/ (DVWA SQLi module)",
+              "recorded_by": "DVWA SQLi Recon Agent",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

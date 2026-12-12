@@ -1,0 +1,81 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "strix-coverage/attack-surface-mapping-amp-session-establishment",
+              "name": "attack surface mapping &amp; session establishment",
+              "shortDescription": {
+                "text": "Coverage: attack surface mapping &amp; session establishment"
+              },
+              "fullDescription": {
+                "text": "Coverage of attack surface mapping &amp; session establishment across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of attack surface mapping &amp; session establishment across the assessed attack surface.",
+                "markdown": "Coverage of attack surface mapping &amp; session establishment across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "strix-coverage/attack-surface-mapping-amp-session-establishment",
+          "ruleIndex": 0,
+          "kind": "open",
+          "level": "none",
+          "message": {
+            "text": "attack surface mapping &amp; session establishment — Requires further review: http://host.docker.internal:4280 (DVWA)\n\nLogin procedure confirmed working: GET /login.php harvests `user_token` (32 hex CSRF), POST username=admin&password=password&Login=Login&user_token=... returns 302 -> /index.php. Cookie jar /workspace/dvwa_cookies.txt. App initially shipped `security=impossible`; POST /security.php with security=low returned 302 but did not update the cookie and rotated PHPSESSID, invalidating the session, so the subsequent benign baseline GET /vulnerabilities/sqli/?id=1&Submit=Submit returned 302 (unauthenticated). GAP: a clean HTTP 200 baseline showing rendered `First name`/`Surname` rows for id=1 was never captured, and Caido request ids for login/baseline were not pinned. Next agent must re-login, set security=low on the live session, verify /index.php 200, then capture the id=1 baseline and its proxy request ids."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280 (DVWA)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "needs_follow_up",
+              "risk_area": "attack surface mapping &amp; session establishment",
+              "surface": "http://host.docker.internal:4280 (DVWA)",
+              "recorded_by": "DVWA Surface Recon",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "2 agent(s) did not finish cleanly (DVWA SQLi Exploit Specialist, DVWA Surface Recon); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

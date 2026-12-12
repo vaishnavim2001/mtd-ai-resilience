@@ -1,0 +1,105 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection page (id parameter)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection page (id parameter)"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter on the SQL Injection page is concatenated directly into a SQL query without parameterization or sanitization, allowing an authenticated attacker to alter query logic and dump the entire `users` table."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter on the SQL Injection page is concatenated directly into a SQL query without parameterization or sanitization, allowing an authenticated attacker to alter query logic and dump the entire `users` table.\n\nComplete disclosure of all records in the `users` table (user IDs, first names, surnames — 5 users: admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith). The same injection primitive can be extended with UNION-based extraction to read every table in the backing database, including credential hashes, since the query runs with full database privileges.\n\nReplace string concatenation with parameterized queries (prepared statements) so user input is never interpreted as SQL. For PHP/MySQL, use PDO with bound parameters or mysqli prepared statements. Validate that the `id` input is an integer before use, enforce least-privilege database credentials for the application account, and enable the application's hardened (impossible) security configuration, which already demonstrates the correct parameterized implementation.",
+                "markdown": "The `id` parameter on the SQL Injection page is concatenated directly into a SQL query without parameterization or sanitization, allowing an authenticated attacker to alter query logic and dump the entire `users` table.\n\nComplete disclosure of all records in the `users` table (user IDs, first names, surnames — 5 users: admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith). The same injection primitive can be extended with UNION-based extraction to read every table in the backing database, including credential hashes, since the query runs with full database privileges.\n\nReplace string concatenation with parameterized queries (prepared statements) so user input is never interpreted as SQL. For PHP/MySQL, use PDO with bound parameters or mysqli prepared statements. Validate that the `id` input is an integer before use, enforce least-privilege database credentials for the application account, and enable the application's hardened (impossible) security configuration, which already demonstrates the correct parameterized implementation."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection page (id parameter)\n\nThe `id` parameter on the SQL Injection page is concatenated directly into a SQL query without parameterization or sanitization, allowing an authenticated attacker to alter query logic and dump the entire `users` table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "12ee397e5a822bd0a5eb7eee600cd9c8ef896f79d043adcb419ba5f7ec65bbd2"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 12:59:13 UTC",
+              "target": "http://host.docker.internal:4280",
+              "cwe": "CWE-89",
+              "impact": "Complete disclosure of all records in the `users` table (user IDs, first names, surnames — 5 users: admin, Gordon Brown, Hack Me, Pablo Picasso, Bob Smith). The same injection primitive can be extended with UNION-based extraction to read every table in the backing database, including credential hashes, since the query runs with full database privileges.",
+              "technical_analysis": "The application builds its query by concatenating the raw `$_GET['id']` value directly into the SQL string. The submitted input `1' OR '1'='1' -- -` closes the original string literal (`1'`), appends a tautology (`OR '1'='1'`) that matches every row, and comments out the remainder of the query (`-- -`). The result set therefore contains every record in the `users` table rather than the single row the page intends to display. No input validation, escaping, or prepared-statement binding is applied on this path.",
+              "remediation_steps": "Replace string concatenation with parameterized queries (prepared statements) so user input is never interpreted as SQL. For PHP/MySQL, use PDO with bound parameters or mysqli prepared statements. Validate that the `id` input is an integer before use, enforce least-privilege database credentials for the application account, and enable the application's hardened (impossible) security configuration, which already demonstrates the correct parameterized implementation.",
+              "counterevidence": "Tested the same payload path at the application's hardened (impossible) security level and observed no SQL execution — the vulnerability is specific to the low-security configuration of this endpoint, not a universal flaw in the application. At security=low, no input validation, parameterization, WAF, or error suppression was found on this path; the payload executed on the first attempt.",
+              "confidence": "high",
+              "confidence_rationale": "Working PoC executed against the live target; the HTTP response body directly shows the injected payload echoed alongside every row of the users table, confirming both injection and data exfiltration.",
+              "severity_change_conditions": "Extending the PoC to UNION-based extraction of password hashes would demonstrate full database compromise; conversely, confirmation that production deployments run the hardened (impossible) security level would reduce real-world exploitability to zero.",
+              "poc": {
+                "description": "1. Log in to DVWA at the target with username `admin` and password `password`.\n2. Set the DVWA security level to Low.\n3. Navigate to the SQL Injection page at `/vulnerabilities/sqli/`.\n4. Submit the payload `1' OR '1'='1' -- -` into the `User ID` input and click Submit.\n5. Observe the response returns all five user records from the `users` table instead of a single record.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in `id` parameter of /vulnerabilities/sqli/ (error-based query and schema disclosure)",
+              "shortDescription": {
+                "text": "SQL Injection in `id` parameter of /vulnerabilities/sqli/ (error-based query and schema disclosure)"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of the DVWA SQL Injection module at `/vulnerabilities/sqli/` is concatenated directly into a SQL statement in the `low` security-level implementation. Supplying a single quote breaks out of the string literal and provokes an uncaught database exception that discloses the executed query and the database schema. A benign value returns a normal record, while the crafted value returns a fatal SQL error, confirming the injection."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of the DVWA SQL Injection module at `/vulnerabilities/sqli/` is concatenated directly into a SQL statement in the `low` security-level implementation. Supplying a single quote breaks out of the string literal and provokes an uncaught database exception that discloses the executed query and the database schema. A benign value returns a normal record, while the crafted value returns a fatal SQL error, confirming the injection.\n\nAn authenticated user can inject arbitrary SQL syntax into the database query. In the demonstrated case this yields uncaught database errors that disclose the backend query structure and table naming (schema disclosure). The same unparameterised concatenation is the precondition for full data extraction, including credential material, although row extraction was not completed within this test window because the table referenced by the documentation for this instance does not exist in the active schema.\n\nReplace string concatenation with parameterised queries, binding the `id` value as an integer or string parameter so it can never alter SQL syntax; this is the approach already used by the module's `impossible` implementation. Restrict the parameter to the expected type before use. Disable verbose error display in production configurations so database messages, query fragments and file paths are not returned to clients, and log them server-side instead. Apply least privilege to the application's database account.",
+                "markdown": "The `id` parameter of the DVWA SQL Injection module at `/vulnerabilities/sqli/` is concatenated directly into a SQL statement in the `low` security-level implementation. Supplying a single quote breaks out of the string literal and provokes an uncaught database exception that discloses the executed query and the database schema. A benign value returns a normal record, while the crafted value returns a fatal SQL error, confirming the injection.\n\nAn authenticated user can inject arbitrary SQL syntax into the database query. In the demonstrated case this yields uncaught database errors that disclose the backend query structure and table naming (schema disclosure). The same unparameterised concatenation is the precondition for full data extraction, including credential material, although row extraction was not completed within this test window because the table referenced by the documentation for this instance does not exist in the active schema.\n\nReplace string concatenation with parameterised queries, binding the `id` value as an integer or string parameter so it can never alter SQL syntax; this is the approach already used by the module's `impossible` implementation. Restrict the parameter to the expected type before use. Disable verbose error display in production configurations so database messages, query fragments and file paths are not returned to clients, and log them server-side instead. Apply least privilege to the application's database account."
+              },
+              "properties": {
+                "security-severity": "4.3",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in `id` parameter of /vulnerabilities/sqli/ (error-based query and schema disclosure)\n\nThe `id` parameter of the DVWA SQL Injection module at `/vulnerabilities/sqli/` is concatenated directly into a SQL statement in the `low` security-level implementation. Supplying a single quote breaks out of the string literal and provokes an uncaught database exception that discloses the executed query and the database schema. A benign value returns a normal record, while the crafted value returns a fatal SQL error, confirming the injection."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "4.3",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 4.3,
+              "timestamp": "2026-12-11 05:51:23 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated user can inject arbitrary SQL syntax into the database query. In the demonstrated case this yields uncaught database errors that disclose the backend query structure and table naming (schema disclosure). The same unparameterised concatenation is the precondition for full data extraction, including credential material, although row extraction was not completed within this test window because the table referenced by the documentation for this instance does not exist in the active schema.",
+              "technical_analysis": "DVWA's `low` implementation builds the query by string interpolation of the request parameter, with no escaping or parameter binding:\n\n```\n$query  = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n$result = mysqli_query($GLOBALS[\"___mysqli_ston\"],  $query ) or die( '<pre>' . ((is_object($GLOBALS[\"___mysqli_ston\"])) ? mysqli_error($GLOBALS[\"___mysqli_ston\"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );\n```\n\nSupplying `id=1'` terminates the string literal early, producing syntactically invalid SQL. The resulting exception is raised from `vulnerabilities/sqli/source/low.php` at the `mysqli_query` call on line 11, and the framework's error handling renders the message, the failing query prefix and the stack trace in the HTTP response. This confirms both the concatenation sink and that the `low` (undefended) code path is active for this session.\n\nThe reported observation also establishes the active database name (`dvwa`) and shows that the expected `users` table is absent from the current schema, meaning a `UNION SELECT` against `users` fails prior to any data being returned. Enumerating the actual table inventory via `information_schema` is the immediate next step before an extraction payload can succeed.",
+              "remediation_steps": "Replace string concatenation with parameterised queries, binding the `id` value as an integer or string parameter so it can never alter SQL syntax; this is the approach already used by the module's `impossible` implementation. Restrict the parameter to the expected type before use. Disable verbose error display in production configurations so database messages, query fragments and file paths are not returned to clients, and log them server-side instead. Apply least privilege to the application's database account.",
+              "counterevidence": "Strongest case against over-rating: this is a deliberately vulnerable training application owned by the requester, the security level is attacker-selectable by design, and authentication with valid credentials is required first, so it is not an unauthenticated internet-facing issue. Additionally, row-level data extraction was not achieved in this test: the `UNION SELECT user,password FROM users` payload failed because the `dvwa.users` table does not exist in the active schema, so no password hashes were retrieved and confidentiality impact is limited to the schema/query information actually disclosed by the error. A restrictive `display_errors` configuration would suppress the error text and reduce the demonstrated impact to blind probing only. Tested both the benign and injected values on the same session and cookie; the differential result is reproducible and not caused by WAF, caching, or session state.",
+              "confidence": "high",
+              "confidence_rationale": "The injection itself is proven by a reproducible differential against the live target (benign value returns one row, injected quote produces a `mysqli_sql_exception` raised at the exact `mysqli_query` sink in `low.php`). The gap is only in the escalation step: full row extraction was not completed because the expected table name is absent from the current schema, so the impact is scoped to what was demonstrated.",
+              "severity_change_conditions": "Completing a `UNION SELECT` extraction that returns the credential rows (usernames with password hashes) would raise this from medium to high, since the threat model treats demonstrated extraction of `users` rows as the high-severity outcome for this module.",
+              "poc": {
+                "description": "1. Authenticate to `/login.php` with the provided credentials and carry the resulting session cookie.\n2. Force the module to its undefended implementation by setting the `security` cookie to `low` (or submitting the `/security.php` form), then confirm the Level indicator reads `low`.\n3. Send the control request `GET /vulnerabilities/sqli/?id=1&Submit=Submit`. The response returns one record: `ID: 1 First name: admin Surname: admin`.\n4. Send the crafted request `GET /vulnerabilities/sqli/?id=1'&Submit=Submit`. The response is a fatal `mysqli_sql_exception` originating from the `mysqli_query` call in `source/low.php` line 11, exposing the query and database name.\n5. Compare the two responses: only the injected request produces a database exception, demonstrating that the value reaches SQL syntax rather than being treated as a literal.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Specialist (DVWA sqli module)); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

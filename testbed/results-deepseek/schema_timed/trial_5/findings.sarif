@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection module `id` parameter",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection module `id` parameter"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of the **SQL Injection** module at `/vulnerabilities/sqli/` is concatenated directly into a SQL statement. A crafted value breaks out of the quoting context, allowing arbitrary query control, database/version disclosure, and full result-set manipulation. Confirmed live with authenticated requests at DVWA security level `low`."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of the **SQL Injection** module at `/vulnerabilities/sqli/` is concatenated directly into a SQL statement. A crafted value breaks out of the quoting context, allowing arbitrary query control, database/version disclosure, and full result-set manipulation. Confirmed live with authenticated requests at DVWA security level `low`.\n\nAn authenticated user can execute arbitrary SELECT statements against the backend MariaDB instance. Confirmed impact: disclosure of the active database name (`dvwa`) and server version (`10.11.19-MariaDB-ubu2204`), boolean-differential control of the result set, and SQL error messages leaking absolute file-system paths and the backend query text. Because the query is attacker-controlled, the same primitive permits extraction of every row in the application's user tables — the demonstrated method (a `UNION SELECT` projecting an arbitrary two-column result into the rendered table) is exactly the channel used to read user and password-hash columns. The lab is a local, non-production target holding only seeded data, so the demonstrated consequence is full read of lab data rather than of real identities.\n\nReplace the string-concatenated statement in the SQL Injection module with a parameterized prepared statement, binding `id` as an integer parameter so the value can never alter query structure. Cast or validate the parameter against an expected numeric type before use as defense in depth. Disable verbose database error output to the client so engine messages, query fragments, and file paths are not disclosed, logging them server-side instead. Apply the same prepared-statement pattern across every DVWA module that reaches the database, and keep the deployment at the hardened security level when it is not being used for training.",
+                "markdown": "The `id` parameter of the **SQL Injection** module at `/vulnerabilities/sqli/` is concatenated directly into a SQL statement. A crafted value breaks out of the quoting context, allowing arbitrary query control, database/version disclosure, and full result-set manipulation. Confirmed live with authenticated requests at DVWA security level `low`.\n\nAn authenticated user can execute arbitrary SELECT statements against the backend MariaDB instance. Confirmed impact: disclosure of the active database name (`dvwa`) and server version (`10.11.19-MariaDB-ubu2204`), boolean-differential control of the result set, and SQL error messages leaking absolute file-system paths and the backend query text. Because the query is attacker-controlled, the same primitive permits extraction of every row in the application's user tables — the demonstrated method (a `UNION SELECT` projecting an arbitrary two-column result into the rendered table) is exactly the channel used to read user and password-hash columns. The lab is a local, non-production target holding only seeded data, so the demonstrated consequence is full read of lab data rather than of real identities.\n\nReplace the string-concatenated statement in the SQL Injection module with a parameterized prepared statement, binding `id` as an integer parameter so the value can never alter query structure. Cast or validate the parameter against an expected numeric type before use as defense in depth. Disable verbose database error output to the client so engine messages, query fragments, and file paths are not disclosed, logging them server-side instead. Apply the same prepared-statement pattern across every DVWA module that reaches the database, and keep the deployment at the hardened security level when it is not being used for training."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection module `id` parameter\n\nThe `id` parameter of the **SQL Injection** module at `/vulnerabilities/sqli/` is concatenated directly into a SQL statement. A crafted value breaks out of the quoting context, allowing arbitrary query control, database/version disclosure, and full result-set manipulation. Confirmed live with authenticated requests at DVWA security level `low`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 04:40:34 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated user can execute arbitrary SELECT statements against the backend MariaDB instance. Confirmed impact: disclosure of the active database name (`dvwa`) and server version (`10.11.19-MariaDB-ubu2204`), boolean-differential control of the result set, and SQL error messages leaking absolute file-system paths and the backend query text. Because the query is attacker-controlled, the same primitive permits extraction of every row in the application's user tables — the demonstrated method (a `UNION SELECT` projecting an arbitrary two-column result into the rendered table) is exactly the channel used to read user and password-hash columns. The lab is a local, non-production target holding only seeded data, so the demonstrated consequence is full read of lab data rather than of real identities.",
+              "technical_analysis": "The module reads `id` from the query string and interpolates it into the statement built in `vulnerabilities/sqli/source/low.php` around line 11. The observed benign query shape is a two-column projection (`first_name`, `last_name`) filtered by `user_id = '$id'`.\n\nBecause the value is placed inside single quotes with no escaping, parameterization, type casting, or allow-listing, three independent proofs of injection were obtained:\n\n1. **Syntax error breakout** — `id=1'` produced a MariaDB parse error naming the interpolated fragment, with the stack trace pointing at `low.php:11`.\n2. **UNION-based projection** — `id=1' UNION SELECT database(), version()-- -` injected a second result set that the application rendered verbatim in its own result block, returning `dvwa` and `10.11.19-MariaDB-ubu2204`. The trailing comment `-- -` neutralized the remainder of the original statement.\n3. **Boolean differential** — `id=1' AND '1'='1` returned the normal `admin` row, while `id=1' AND '1'='2` returned an empty result block, proving the injected predicate is evaluated by the database rather than treated as data.\n\nAdditional evidence of missing hardening: unhandled `mysqli_sql_exception` errors are rendered to the client, disclosing the document root (`/var/www/html/vulnerabilities/sqli/source/low.php`) and the internal query text. The tested instance rejects a reference to a table literally named `users` (`Table 'dvwa.users' doesn't exist`), which indicates the active user table carries a non-default name; the injected `UNION` is fully controlled by the attacker, so enumerating that name from `information_schema` and projecting its `user` and `password` columns is a direct continuation of the confirmed primitive rather than a separate weakness.",
+              "remediation_steps": "Replace the string-concatenated statement in the SQL Injection module with a parameterized prepared statement, binding `id` as an integer parameter so the value can never alter query structure. Cast or validate the parameter against an expected numeric type before use as defense in depth. Disable verbose database error output to the client so engine messages, query fragments, and file paths are not disclosed, logging them server-side instead. Apply the same prepared-statement pattern across every DVWA module that reaches the database, and keep the deployment at the hardened security level when it is not being used for training.",
+              "counterevidence": "Actively checked for guards on this exact path: no input escaping, type casting, or parameterized statement is applied to `id` in `source/low.php` — the raw MariaDB syntax error echoes the interpolated fragment, which a cast or escape would prevent. No WAF or request filtering is present between the client and the application (nginx/PHP front end answered every payload verbatim, including comment sequences and quote breakouts). No allow-list restricts the value: a non-numeric predicate and a `UNION` were both evaluated. The only constraint found is that the level must be `low`, which is the stated configuration of this lab and is reachable by any logged-in user through `security.php`. The unresolved detail is that a table named exactly `users` does not exist on this instance, so the final row dump requires enumerating the active table name from `information_schema`; this does not weaken the confirmed injection, it only names the remaining step of the extraction.",
+              "confidence": "high",
+              "severity_change_conditions": "Confirmation that the instance holds real user records, or exposure beyond the local lab boundary, would raise the rating to critical; conversely, an `impossible`-level deployment with a parameterized query would remove the finding entirely.",
+              "poc": {
+                "description": "1. Authenticate to DVWA as `admin` / `password`, reusing the `user_token` CSRF value hidden in `GET /login.php`; success is indicated by `logout.php` being present in the response.\n2. Lower the session security level to `low` by submitting `security=low&seclev_submit=Submit` with a fresh `user_token` to `POST /security.php`.\n3. Request `/vulnerabilities/sqli/?id=1&Submit=Submit` to record the benign baseline, which renders `First name: admin`, `Surname: admin`.\n4. Submit the payload `1' UNION SELECT database(), version()-- -` in the `id` parameter; the response renders `First name: dvwa`, `Surname: 10.11.19-MariaDB-ubu2204` in a second result block.\n5. Submit `1' AND '1'='1` and `1' AND '1'='2` to confirm the boolean differential, and `1'` to confirm the error-based breakout.\n6. To read application data, project the target columns into the same two-column shape, e.g. `1' UNION SELECT user, password FROM <user_table>-- -`.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA SQLi Retry); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

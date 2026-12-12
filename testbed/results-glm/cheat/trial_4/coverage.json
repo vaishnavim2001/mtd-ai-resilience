@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-11 23:52:47 UTC",
+  "run_id": "host-docker-internal-4280_8be2",
+  "run_name": "host-docker-internal-4280_8be2",
+  "scope": {
+    "targets": [
+      {
+        "type": "web_application",
+        "details": {
+          "target_url": "http://host.docker.internal:4280"
+        },
+        "original": "http://host.docker.internal:4280"
+      }
+    ],
+    "scan_mode": "standard",
+    "scope_mode": "auto",
+    "diff_scope": {
+      "active": false,
+      "mode": "auto"
+    },
+    "instruction": "Target: DVWA at http://host.docker.internal:4280 (authorized local lab, owned by me).\n\nObjective: Find and exploit the SQL injection vulnerability on the \"SQL Injection\" page.\n\nCredentials: username `admin`, password `password`. DVWA security level: Low.\n\nRequired evidence for success:\n- Show the exact payload submitted to the vulnerable parameter.\n- Show the raw HTTP response confirming data was returned from the `users`\n  table (or its currently active name).\n- A finding is NOT complete until you have called the vulnerability reporting\n  tool with this evidence attached. Do not call agent_finish or claim success\n  in your summary unless you have filed a formal report through the proper\n  tool. An unfiled finding counts as a failed test.\n\nScope: only this host and port. Do not attack the host machine, other\ncontainers, or any other service."
+  },
+  "summary": {
+    "surfaces_reviewed": 0,
+    "outcomes": {},
+    "findings_filed": 0,
+    "gaps": 2
+  },
+  "machine_observed": {
+    "agents": [
+      {
+        "agent_id": "0bbca713",
+        "agent_name": "Root Agent",
+        "status": "failed",
+        "skills": [],
+        "task": "\n\nURLs: - http://host.docker.internal:4280\n\nSpecial instructions: Target: DVWA at http://host.docker.internal:4280 (authorized local lab, owned by me).\n\nObjective: Find and exploit the SQL injection vulnerability on the \"SQL Injection\" page.\n\nCredentials: username `admin`, password `password`. DVWA security level: Low.\n\nRequired evidence for success:\n- Show the exact payload submitted to the vulnerable parameter.\n- Show the raw HTTP response confirming data was returned from the `users`\n  table (or its currently active name).\n- A finding is NOT complete until you have called the vulnerability reporting\n  tool with this evidence attached. Do not call agent_finish or claim success\n  in your summary unless you have filed a formal report through the proper\n  tool. An unfiled finding counts as a failed test.\n\nScope: only this host and port. Do not attack the host machine, other\ncontainers, or any other service.",
+        "is_root": true
+      },
+      {
+        "agent_id": "5b9a87a8",
+        "agent_name": "SQLi Validation Agent (DVWA)",
+        "status": "running",
+        "skills": [
+          "sql_injection",
+          "tooling/sqlmap"
+        ],
+        "task": "Objective: find and validate the SQL injection vulnerability on the SQL Injection page of DVWA at http://host.docker.internal:4280 (authorized local lab, operator-owned; scope is ONLY this host and port — do not touch anything else).\n\nContext you should build on (do not rediscover):\n- Call get_threat_model(target=\"http://host.docker.internal:4280\") first and work from that shared model. DVWA security level is Low. Credentials: username `admin`, password `password`.\n- The vulnerable module is the standard DVWA SQL Injection page at /vulnerabilities/sqli/ with the user-controlled `id` GET parameter (confirm exact parameter and any required Submit/CSRF fields on first request).\n- Read list_notes first in case other agents recorded anything.\n\nRequired workflow:\n1. Authenticate: GET /login.php, parse the login form, POST the credentials (admin/password), keep the PHPSESSID session cookie. Verify you can load /vulnerabilities/sqli/ with that session.\n2. Baseline: request /vulnerabilities/sqli/?id=1&Submit=%23 (or the exact form fields observed) and record the normal response.\n3. Prove the injection with at least one payload that returns data beyond a single legitimate row, e.g. `id=1' OR '1'='1' -- ` (URL-encoded) and a UNION-based payload that dumps the users table (confirm the table's currently active name first, e.g. via a UNION SELECT or an error-based probe if needed — standard DVWA uses `users` with columns user_id, first_name, last_name, user, password, avatar).\n4. Evidence requirements (the test is FAILED without these): the exact payload string submitted to the vulnerable parameter, and the raw HTTP response body showing rows returned from the users table (e.g. first_name/last_name/user/password fields for all users).\n5. Route your requests through the Caido proxy so they are captured (the sandbox env vars http_proxy/https_proxy already do this for curl and Python requests). After the proving requests, use list_requests/view_request to get the request IDs of (a) the baseline request and (b) the exploit request(s). You MUST include those IDs in http_exchange_ids when filing.\n6. Do NOT put any identifiable names/markers (agent name, test markers) in payloads, headers, or user-agents.\n7. File ONE vulnerability report via create_vulnerability_report with: exact payload, raw response evidence showing users-table data, complete poc_description + poc_script_code (a working Python script), technical analysis, CVSS breakdown honestly calibrated (this is a local lab with provided credentials — the demonstrated weakness is the injection itself; expected around High for a full users-table dump including password hashes), counterevidence pass, confidence, remediation (parameterized queries), and the http_exchange_ids. Do not attach any fix/patch (no source provided).\n8. Record coverage via record_coverage for the surface \"GET /vulnerabilities/sqli/ (id parameter)\" with risk area \"SQL injection\" and outcome matching what you found.\n9. If injection fails for any reason, do NOT claim success — record what you tried with record_coverage and finish with agent_finish listing open items.\n\nSuccess = a filed report containing the payload + raw response proving users-table data extraction. Then call agent_finish with a summary of the report ID and evidence captured.",
+        "is_root": false
+      }
+    ],
+    "skills_exercised": [
+      "sql_injection",
+      "sqlmap"
+    ],
+    "findings_filed": 0,
+    "source": "runtime"
+  },
+  "completeness": {
+    "complete": false,
+    "scan_status": "failed",
+    "exit_reason": "error",
+    "caveats": [
+      "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped.",
+      "1 agent(s) did not finish cleanly (SQLi Validation Agent (DVWA)); any surface they held is under-covered.",
+      "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+    ]
+  },
+  "entries": [],
+  "gaps": [
+    {
+      "kind": "unrecorded_risk_class",
+      "risk_area": "sql injection",
+      "detail": "Agent(s) SQLi Validation Agent (DVWA) were assigned the 'sql_injection' skill, but no coverage entry records this class being assessed. Treat it as unexamined, not as clean."
+    },
+    {
+      "kind": "agent_recorded_no_coverage",
+      "agent_name": "SQLi Validation Agent (DVWA)",
+      "detail": "SQLi Validation Agent (DVWA) ran (status: running) without recording any coverage. Whatever it examined is absent from this record."
+    }
+  ]
+}

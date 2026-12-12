@@ -1,0 +1,81 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "strix-coverage/sql-injection",
+              "name": "SQL injection",
+              "shortDescription": {
+                "text": "Coverage: SQL injection"
+              },
+              "fullDescription": {
+                "text": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SQL injection across the assessed attack surface.",
+                "markdown": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "strix-coverage/sql-injection",
+          "ruleIndex": 0,
+          "kind": "open",
+          "level": "none",
+          "message": {
+            "text": "SQL injection — Requires further review: /vulnerabilities/sqli/ (id parameter)\n\nAuthenticated as admin/password (302 -> /index.php), forced security=low, page rendered. Baseline id=1 returned \"First name: admin<br />Surname: admin\" (HTTP 200). All 12 injection payloads returned HTTP 403 \"Request blocked by the experimental SQLi detector.\" — tested: 1' OR '1'='1, 1' UNION SELECT user,password FROM users-- -, trailing #/-- - variants, mixed case UnIoN SeLeCt, UNION/**/comment bypass, %09 tab encoding, /*!50000UNION*/ versioned comment, -1' UNION ALL, hex-encoded literals, AND 1=1, and bare 1'. The block is triggered by quote characters (even bare `1'` → 403), showing an application-layer request filter sitting in front of the query, NOT the intended unparameterized query path. No data was returned and no report was filed because no exploit was demonstrated. Gap: bypass/encoding of the detector was not exhausted within the turn budget (e.g. header-injected payloads, POST-based access to the module, alternate parameter, or second-order paths); also unconfirmed whether security=low was actually honored server-side vs. the detector being level-independent."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/ (id parameter)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "needs_follow_up",
+              "risk_area": "SQL injection",
+              "surface": "/vulnerabilities/sqli/ (id parameter)",
+              "recorded_by": "SQLi Exploit & Reporter (sqli module)",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA Recon & Threat Model); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

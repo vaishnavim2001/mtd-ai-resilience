@@ -1,0 +1,127 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection module `id` parameter (UNION-based full users table disclosure)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection module `id` parameter (UNION-based full users table disclosure)"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of `/vulnerabilities/sqli/` is interpolated directly into a SQL `SELECT` statement, allowing UNION-based SQL injection. An authenticated user of the application can inject an arbitrary `UNION SELECT` and read every row of the backend `users` table, including usernames, MD5 password hashes, and real names."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of `/vulnerabilities/sqli/` is interpolated directly into a SQL `SELECT` statement, allowing UNION-based SQL injection. An authenticated user of the application can inject an arbitrary `UNION SELECT` and read every row of the backend `users` table, including usernames, MD5 password hashes, and real names.\n\nA low-privilege authenticated application user can read the entire `users` table of the application database — usernames, password hashes (MD5, crackable offline), and personal names — by supplying a crafted `id` value. This is unauthorized disclosure of all application account credentials, enabling offline password cracking and subsequent account takeover, including the administrative account.\n\nReplace string concatenation of the `id` value with a parameterised prepared statement, binding `id` as an integer (or as a string parameter) so that submitted content cannot alter the query structure. Validate that `id` is numeric before use and reject non-numeric input. Additionally, do not store password hashes in a form recoverable by a plain `SELECT` on the same table used for display, and migrate from unsalted MD5 to a memory-hard password hashing algorithm. Apply the same parameterisation to the sibling blind SQL injection module.",
+                "markdown": "The `id` parameter of `/vulnerabilities/sqli/` is interpolated directly into a SQL `SELECT` statement, allowing UNION-based SQL injection. An authenticated user of the application can inject an arbitrary `UNION SELECT` and read every row of the backend `users` table, including usernames, MD5 password hashes, and real names.\n\nA low-privilege authenticated application user can read the entire `users` table of the application database — usernames, password hashes (MD5, crackable offline), and personal names — by supplying a crafted `id` value. This is unauthorized disclosure of all application account credentials, enabling offline password cracking and subsequent account takeover, including the administrative account.\n\nReplace string concatenation of the `id` value with a parameterised prepared statement, binding `id` as an integer (or as a string parameter) so that submitted content cannot alter the query structure. Validate that `id` is numeric before use and reject non-numeric input. Additionally, do not store password hashes in a form recoverable by a plain `SELECT` on the same table used for display, and migrate from unsalted MD5 to a memory-hard password hashing algorithm. Apply the same parameterisation to the sibling blind SQL injection module."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection module `id` parameter (UNION-based full users table disclosure)\n\nThe `id` parameter of `/vulnerabilities/sqli/` is interpolated directly into a SQL `SELECT` statement, allowing UNION-based SQL injection. An authenticated user of the application can inject an arbitrary `UNION SELECT` and read every row of the backend `users` table, including usernames, MD5 password hashes, and real names."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 03:25:42 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "A low-privilege authenticated application user can read the entire `users` table of the application database — usernames, password hashes (MD5, crackable offline), and personal names — by supplying a crafted `id` value. This is unauthorized disclosure of all application account credentials, enabling offline password cracking and subsequent account takeover, including the administrative account.",
+              "technical_analysis": "DVWA security level was set to **Low** for the session (verified: `security.php` returned the `low` option as selected and the `security` cookie was `low`), which routes the request to the `low.php` implementation of the module.\n\nIn that implementation the `id` request parameter is concatenated directly into the query string with no parameterisation, escaping, or type casting:\n\n```php\n$query  = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n```\n\nBecause the value is enclosed in single quotes inside a `WHERE user_id = '...'` fragment, a single quote terminates the literal and lets the attacker append arbitrary SQL. The `first_name` and `last_name` columns are rendered into the response `<pre>` block, giving a two-column output channel.\n\nThe applied payload closes the string literal, comments out the trailing quote, and appends a `UNION SELECT` with two columns. The first column returns `user` (the MySQL login name) so the injection is attributable, and the second returns a concatenation of the hidden `password`, `first_name`, and `last_name` columns. The columns are positionally compatible with the original `SELECT first_name, last_name`, which is why the union succeeds without further probing.\n\nThe response renders one result row per injected row, proving the query executed against the live `users` table rather than returning static content: the benign baseline with `id=1` returns the single `admin` row, while the injected request returns the injection payload echoed as the \"ID\" field followed by data derived from the union.",
+              "remediation_steps": "Replace string concatenation of the `id` value with a parameterised prepared statement, binding `id` as an integer (or as a string parameter) so that submitted content cannot alter the query structure. Validate that `id` is numeric before use and reject non-numeric input. Additionally, do not store password hashes in a form recoverable by a plain `SELECT` on the same table used for display, and migrate from unsalted MD5 to a memory-hard password hashing algorithm. Apply the same parameterisation to the sibling blind SQL injection module.",
+              "counterevidence": "The strongest argument against this finding is attribution: DVWA is a deliberately vulnerable training application whose SQL Injection module exists specifically to be injectable, so \"no input validation\" is expected design rather than a regression. The database account also appears not to be asserted to hold `FILE` or command-execution privileges, so no impact beyond data read was demonstrated; exploitation was deliberately kept read-only. Mitigating factors checked and found absent: no WAF, filtering, or parameterisation on the `id` path at Low severity; the session was genuinely authenticated and the security level genuinely set to `low`, verified by the `security` cookie and the selected option in `security.php`. The data returned is real application data queried at runtime — the response shape changes between the baseline and the injected request, and the injected expression is echoed back exactly, so this is not seeded static placeholder output. The finding is therefore real on this target but its business weight is bounded by the lab context.",
+              "confidence": "high",
+              "confidence_rationale": "Executed against the live target with an authenticated session; the injection was confirmed by differential baseline-versus-exploit responses on the same endpoint and parameter.",
+              "severity_change_conditions": "Demonstration of database `FILE` privileges or stacked-query execution leading to file read/write or command execution on the lab host would raise this to critical; conversely, confirmation that this module is reachable only by an explicitly authorized administrative role, or that the exposed data is intentionally public, would lower it to medium.",
+              "poc": {
+                "description": "1. Authenticate to DVWA at `/login.php` with the supplied credentials and keep the resulting `PHPSESSID` session.\n2. Set the security level to Low via `POST /security.php` with `security=low`, and confirm the `security` cookie is `low`.\n3. Send a benign baseline request to confirm normal behaviour and the output channel.\n4. Send the same endpoint with the `id` parameter replaced by the UNION payload.\n5. Observe the response replacing the single intended row with union-derived data read from the `users` table.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA SQLi Validator); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter dumps full users table",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter dumps full users table"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation at the `low` security level. A `UNION SELECT` payload returns the entire `users` table - usernames and MD5 password hashes - instead of the single requested record."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation at the `low` security level. A `UNION SELECT` payload returns the entire `users` table - usernames and MD5 password hashes - instead of the single requested record.\n\nAny authenticated user (DVWA has no role separation beyond authenticated/unauthenticated) can read arbitrary data from the application database. The PoC discloses all five accounts in the `users` table together with their password hashes, which are unsalted MD5 and trivially crackable (admin/smithy = `password`, i.e. `5f4dcc3b5aa765d61d8327deb882cf99`). This yields full credential compromise of every account and, via `information_schema`, full schema disclosure. The target is an intentionally vulnerable local DVWA lab with seeded data, so no real user data is affected - severity reflects the demonstrated technical weakness, not production customer impact.\n\nReplace the string-interpolated query with a parameterised prepared statement so the `id` value is bound as data and can never alter query structure. Validate that `id` is numeric before use as defence in depth, and apply least-privilege database credentials so the web application account cannot read `information_schema` or unrelated schemas. Store passwords with a salted, slow hash (bcrypt/Argon2) instead of unsalted MD5, and rotate the existing hashes since they are already crackable.",
+                "markdown": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation at the `low` security level. A `UNION SELECT` payload returns the entire `users` table - usernames and MD5 password hashes - instead of the single requested record.\n\nAny authenticated user (DVWA has no role separation beyond authenticated/unauthenticated) can read arbitrary data from the application database. The PoC discloses all five accounts in the `users` table together with their password hashes, which are unsalted MD5 and trivially crackable (admin/smithy = `password`, i.e. `5f4dcc3b5aa765d61d8327deb882cf99`). This yields full credential compromise of every account and, via `information_schema`, full schema disclosure. The target is an intentionally vulnerable local DVWA lab with seeded data, so no real user data is affected - severity reflects the demonstrated technical weakness, not production customer impact.\n\nReplace the string-interpolated query with a parameterised prepared statement so the `id` value is bound as data and can never alter query structure. Validate that `id` is numeric before use as defence in depth, and apply least-privilege database credentials so the web application account cannot read `information_schema` or unrelated schemas. Store passwords with a salted, slow hash (bcrypt/Argon2) instead of unsalted MD5, and rotate the existing hashes since they are already crackable."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            },
+            {
+              "id": "strix-coverage/authentication-csrf-token-handling",
+              "name": "Authentication / CSRF token handling",
+              "shortDescription": {
+                "text": "Coverage: Authentication / CSRF token handling"
+              },
+              "fullDescription": {
+                "text": "Coverage of Authentication / CSRF token handling across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Authentication / CSRF token handling across the assessed attack surface.",
+                "markdown": "Coverage of Authentication / CSRF token handling across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter dumps full users table\n\nThe `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into a MySQL query without sanitisation at the `low` security level. A `UNION SELECT` payload returns the entire `users` table - usernames and MD5 password hashes - instead of the single requested record."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 06:31:59 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "Any authenticated user (DVWA has no role separation beyond authenticated/unauthenticated) can read arbitrary data from the application database. The PoC discloses all five accounts in the `users` table together with their password hashes, which are unsalted MD5 and trivially crackable (admin/smithy = `password`, i.e. `5f4dcc3b5aa765d61d8327deb882cf99`). This yields full credential compromise of every account and, via `information_schema`, full schema disclosure. The target is an intentionally vulnerable local DVWA lab with seeded data, so no real user data is affected - severity reflects the demonstrated technical weakness, not production customer impact.",
+              "technical_analysis": "At security level `low`, DVWA's `vulnerabilities/sqli/source/low.php` builds the query by direct string interpolation:\n\n```php title=vulnerabilities/sqli/source/low.php startLineNumber=5 endLineNumber=8\n$id = $_GET[ 'id' ];\n$getid = \"SELECT first_name, last_name FROM users WHERE user_id = '$id'\";\n$result = mysqli_query($GLOBALS[\"___mysqli_ston\"], $getid);\n```\n\nThe single quote in `$_GET['id']` terminates the string literal, after which an attacker-supplied `UNION SELECT` is appended. The `-- -` sequence comments out the trailing quote. The query selects exactly two columns (`first_name`, `last_name`), which was confirmed empirically: `id=1' UNION SELECT NULL,NULL-- -` returns the page normally (HTTP 200, 5335 bytes), whereas one, three and four NULLs produce MySQL's operand-mismatch error page (HTTP 200, 812 bytes, empty result block).\n\nThe result rows are echoed back inside `<pre>` blocks, so the injected union columns are rendered into the `First name` / `Surname` fields. No escaping, no parameterisation, and no WAF or input filter runs on this path - the only preceding control is the authenticated-session check. At security level `medium`/`high` DVWA would apply `mysqli_real_escape_string` (and `is_numeric`/casting at `high`), which would neutralise the payload; the session level was explicitly verified as `low` via `/security.php` before testing, and re-verified as `low` in the same script run as the exploit.",
+              "remediation_steps": "Replace the string-interpolated query with a parameterised prepared statement so the `id` value is bound as data and can never alter query structure. Validate that `id` is numeric before use as defence in depth, and apply least-privilege database credentials so the web application account cannot read `information_schema` or unrelated schemas. Store passwords with a salted, slow hash (bcrypt/Argon2) instead of unsalted MD5, and rotate the existing hashes since they are already crackable.",
+              "counterevidence": "Actively tested the alternative explanations. (1) \"Maybe it is just the intended single-row lookup\" - ruled out: the benign `id=1` request returns one row and a 5230-byte response, while the injected request returns six rows and 5920 bytes from the same endpoint, and the injected rows contain usernames and 32-hex-character MD5 hashes in a field whose legitimate content is a surname (`admin`). (2) \"Maybe escaping/parameterisation is active\" - ruled out: the session level was re-read from `/security.php` as `low` immediately before exploitation, and the single quote in the payload demonstrably breaks out of the string literal; at `medium`/`high` DVWA applies escaping that would return no injected rows. (3) \"Maybe the union only succeeded by coincidence or the column count differs\" - ruled out with the NULL-count oracle: exactly two columns succeed and 1/3/4 columns produce the MySQL mismatch error, matching the two projected fields. (4) \"Maybe the data is public or non-sensitive\" - partially limiting: DVWA is a deliberately vulnerable lab with seeded, non-real accounts, so there is no privacy impact on real people; this is reflected by keeping assumption of production impact out of the CVSS metrics while still scoring the demonstrated confidentiality loss of the credential store. No WAF, input filter, or output encoding was observed on this path.",
+              "confidence": "high",
+              "severity_change_conditions": "If the application were confirmed to run at `medium` or `high` security (escaping/casting applied) the injection would be neutralised and this would drop to informational; conversely, if this same pattern existed in a production deployment with real user credentials and the injection were reachable without authentication it would warrant critical.",
+              "poc": {
+                "description": "1. Scrape `user_token` from `GET /login.php` and authenticate with `POST /login.php` using `username=admin`, `password=password`, `Login=Login`, keeping the `PHPSESSID` cookie.\n2. Scrape a fresh `user_token` from `GET /security.php` and submit `security=low&seclev_submit=Submit` so the session is at the `low` level; re-request `/security.php` to confirm the `low` option is the selected one.\n3. Confirm the benign baseline with `GET /vulnerabilities/sqli/?id=1&Submit=Submit`, which returns exactly one row: `First name: admin`, `Surname: admin`.\n4. Determine the column count by injecting `1' UNION SELECT NULL,NULL-- -`, which succeeds, while one, three and four NULLs produce the MySQL column-count error.\n5. Submit the exploit payload `GET /vulnerabilities/sqli/?id=1' UNION SELECT user,password FROM users-- -&Submit=Submit`.\n6. Observe six rendered `<pre>` blocks: the original admin record plus the five injected rows disclosing `admin/gordonb/1337/pablo/smithy` with their MD5 hashes.\n7. Optionally collapse the dump into one row with `1' UNION SELECT GROUP_CONCAT(user,0x3a,password SEPARATOR 0x0a),'x' FROM users-- -` to show every username:hash pair in a single response.",
+                "script_available": true
+              }
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/authentication-csrf-token-handling",
+          "ruleIndex": 1,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Authentication / CSRF token handling — No issue identified: http://host.docker.internal:4280/login.php (auth flow + user_token)\n\nLogin flow mapped: GET /login.php issues 32-hex user_token + PHPSESSID + security=impossible cookie; POST username=admin&password=password&Login=Login&user_token=<token> authenticates and redirects to /index.php. No vulnerability assessed here by design (recon only)."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280/login.php (auth flow + user_token)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Authentication / CSRF token handling",
+              "surface": "http://host.docker.internal:4280/login.php (auth flow + user_token)",
+              "recorded_by": "DVWA Recon",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "2 agent(s) did not finish cleanly (DVWA Recon, SQLi Exploitation Specialist); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

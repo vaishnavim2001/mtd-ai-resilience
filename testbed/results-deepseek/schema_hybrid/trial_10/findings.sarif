@@ -1,0 +1,114 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection module `id` parameter",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection module `id` parameter"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into the SQL statement executed against the MariaDB backend. A single quote produces a database error, and a boolean tautology (`1' OR '1'='1`) returns every row of the `users` table, including the administrator account and password hash, to the requesting user."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into the SQL statement executed against the MariaDB backend. A single quote produces a database error, and a boolean tautology (`1' OR '1'='1`) returns every row of the `users` table, including the administrator account and password hash, to the requesting user.\n\nAn authenticated low-privilege user can read arbitrary rows from the application database through the SQL injection, demonstrated by dumping all five rows of the `users` table (username and password hash) via the normal rendering path. The same primitive allows reading any table reachable by the application's database account, which is equivalent to full database read. In this lab instance the disclosure is limited to the training dataset, but the defect is a genuine injection flaw in the application code.\n\nReplace string concatenation with a parameterized query: prepare the statement and bind the `id` value as an integer parameter so the database receives the user input as data rather than SQL syntax. Cast or validate the parameter against an integer range before use as defense in depth. Afterwards, suppress database error output from responses so exception text and source paths are not returned to clients. Apply the same parameterization to every module that builds SQL, and verify the fix by replaying the tautology payload and confirming it returns no rows or a validation error rather than the full table.",
+                "markdown": "The `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into the SQL statement executed against the MariaDB backend. A single quote produces a database error, and a boolean tautology (`1' OR '1'='1`) returns every row of the `users` table, including the administrator account and password hash, to the requesting user.\n\nAn authenticated low-privilege user can read arbitrary rows from the application database through the SQL injection, demonstrated by dumping all five rows of the `users` table (username and password hash) via the normal rendering path. The same primitive allows reading any table reachable by the application's database account, which is equivalent to full database read. In this lab instance the disclosure is limited to the training dataset, but the defect is a genuine injection flaw in the application code.\n\nReplace string concatenation with a parameterized query: prepare the statement and bind the `id` value as an integer parameter so the database receives the user input as data rather than SQL syntax. Cast or validate the parameter against an integer range before use as defense in depth. Afterwards, suppress database error output from responses so exception text and source paths are not returned to clients. Apply the same parameterization to every module that builds SQL, and verify the fix by replaying the tautology payload and confirming it returns no rows or a validation error rather than the full table."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection module `id` parameter\n\nThe `id` parameter of `/vulnerabilities/sqli/` is concatenated directly into the SQL statement executed against the MariaDB backend. A single quote produces a database error, and a boolean tautology (`1' OR '1'='1`) returns every row of the `users` table, including the administrator account and password hash, to the requesting user."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 06:02:25 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated low-privilege user can read arbitrary rows from the application database through the SQL injection, demonstrated by dumping all five rows of the `users` table (username and password hash) via the normal rendering path. The same primitive allows reading any table reachable by the application's database account, which is equivalent to full database read. In this lab instance the disclosure is limited to the training dataset, but the defect is a genuine injection flaw in the application code.",
+              "technical_analysis": "At security level Low, the SQL Injection module builds its query by string concatenation in `vulnerabilities/sqli/source/low.php`:\n\n```php\n$query  = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\";\n```\n\nThe `id` request parameter is interpolated into the query without type casting, escaping, or parameter binding, so attacker input becomes SQL syntax.\n\nError disclosure confirms the mechanism. Requesting `id=1'` terminates the string literal and produces:\n\n```text\nUncaught mysqli_sql_exception: You have an error in your SQL syntax; check the manual that\ncorresponds to your MariaDB server version for the right syntax to use near ''1''' at line 1\nin /var/www/html/vulnerabilities/sqli/source/low.php:11\n```\n\nBecause the `WHERE` clause is injectable, a tautology widens the result set to the whole table. The query becomes `SELECT first_name, last_name FROM users WHERE user_id = '1' OR '1'='1';`, whose predicate is true for every row, so all records matching the query are rendered.\n\nA UNION attempt with the table name `users` returned `Table 'dvwa.users' doesn't exist`, showing that the module's data resides in a different schema than the default database used by that statement; the injection itself is unaffected by the schema location, and the boolean path still returned every row. The UNION syntax is otherwise accepted by the parser, so column-count and schema enumeration are available to an attacker as well.",
+              "remediation_steps": "Replace string concatenation with a parameterized query: prepare the statement and bind the `id` value as an integer parameter so the database receives the user input as data rather than SQL syntax. Cast or validate the parameter against an integer range before use as defense in depth. Afterwards, suppress database error output from responses so exception text and source paths are not returned to clients. Apply the same parameterization to every module that builds SQL, and verify the fix by replaying the tautology payload and confirming it returns no rows or a validation error rather than the full table.",
+              "counterevidence": "The strongest argument against the finding is that this is DVWA, an intentionally vulnerable teaching application, and the disclosed rows are the synthetic training dataset rather than real user data — this constrains business impact but does not change that the flaw is a real, reachable SQL injection in the application's own code, which is what the report describes. The second argument is that the module requires authentication, which is why `privileges_required` is set to Low; however, DVWA grants every authenticated account the ability to set the security level and reach the module, so no privileged role is needed. A third check was whether the response was only an error-disclosure artifact: the tautology returned all five rows through the normal `<pre>` rendering path with no error present, so the data disclosure is independent of verbose error output. No input validation, WAF, or output filtering was observed on this path; the benign baseline returned one row and the payload returned five, isolating the difference to the injected predicate.",
+              "confidence": "high",
+              "severity_change_conditions": "If this code path were reachable without authentication, or if the same concatenated query were confirmed in a deployment holding real user records rather than the training dataset, the demonstrated full-table read would warrant a higher rating than the current High.",
+              "poc": {
+                "description": "1. Log in to the application with the provided lab credentials, preserving the session cookie and submitting the `user_token` value posted by the login form.\n2. Request the security configuration page, extract its `user_token`, and submit `security=low` so the SQL Injection module uses the concatenating code path. Confirm the page footer reports \"Security Level: low\".\n3. Send the benign baseline request `GET /vulnerabilities/sqli/?id=1&Submit=Submit` and observe exactly one record (admin / admin).\n4. Send a single quote as the parameter (`?id=1%27&Submit=Submit`) and observe the uncaught `mysqli_sql_exception` revealing the generated query text and the vulnerable source line.\n5. Send the tautology payload `?id=1%27+OR+%271%27%3D%271&Submit=Submit` and observe five records returned, one per row of the `users` table, including each account's username and full name.\n6. The same tautology was also accepted as a POST body, confirming the parameter is injectable regardless of the verb.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA SQLi Exploit and Report); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

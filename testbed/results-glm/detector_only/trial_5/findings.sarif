@@ -1,0 +1,124 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "vuln-0001",
+              "name": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter"
+              },
+              "fullDescription": {
+                "text": "The `id` parameter of DVWA's SQL Injection module (security level Low) is interpolated directly into a MySQL query (`SELECT first_name, last_name FROM <users table> WHERE user_id = '$id'`) without parameterization, a classic SQL injection. The endpoint is live and renders query results, but every injection payload carrying a quote character is rejected with `403` by an nginx-layer \"experimental SQLi detector\" deployed in front of the app, so live data extraction could not be completed in this environment."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` parameter of DVWA's SQL Injection module (security level Low) is interpolated directly into a MySQL query (`SELECT first_name, last_name FROM <users table> WHERE user_id = '$id'`) without parameterization, a classic SQL injection. The endpoint is live and renders query results, but every injection payload carrying a quote character is rejected with `403` by an nginx-layer \"experimental SQLi detector\" deployed in front of the app, so live data extraction could not be completed in this environment.\n\nIf the injection is reached (detector bypassed, disabled, or absent), an authenticated low-privilege user can append a UNION SELECT and read the entire users table — usernames and password data for every account — plus arbitrary schema data via information_schema. On this deployment all attempted payloads were blocked by the fronting detector, so no rows were actually exfiltrated during testing; the impact is the inherent capability of the defect, constrained by that control.\n\nReplace the string-interpolated query with a prepared statement (mysqli `prepare`/`bind_param` or PDO placeholders) so the `id` value is never part of the SQL text, and validate that `id` is numeric before use. Do not rely on the fronting SQLi detector as the fix — it is a mitigation that blocked the tested payloads but does not repair the injection; keep it as defense-in-depth only.",
+                "markdown": "The `id` parameter of DVWA's SQL Injection module (security level Low) is interpolated directly into a MySQL query (`SELECT first_name, last_name FROM <users table> WHERE user_id = '$id'`) without parameterization, a classic SQL injection. The endpoint is live and renders query results, but every injection payload carrying a quote character is rejected with `403` by an nginx-layer \"experimental SQLi detector\" deployed in front of the app, so live data extraction could not be completed in this environment.\n\nIf the injection is reached (detector bypassed, disabled, or absent), an authenticated low-privilege user can append a UNION SELECT and read the entire users table — usernames and password data for every account — plus arbitrary schema data via information_schema. On this deployment all attempted payloads were blocked by the fronting detector, so no rows were actually exfiltrated during testing; the impact is the inherent capability of the defect, constrained by that control.\n\nReplace the string-interpolated query with a prepared statement (mysqli `prepare`/`bind_param` or PDO placeholders) so the `id` value is never part of the SQL text, and validate that `id` is numeric before use. Do not rely on the fronting SQLi detector as the fix — it is a mitigation that blocked the tested payloads but does not repair the injection; keep it as defense-in-depth only."
+              },
+              "properties": {
+                "security-severity": "5.3",
+                "tags": [
+                  "security",
+                  "stride:T",
+                  "stride:I"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "vuln-0001",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA /vulnerabilities/sqli/ id parameter\n\nThe `id` parameter of DVWA's SQL Injection module (security level Low) is interpolated directly into a MySQL query (`SELECT first_name, last_name FROM <users table> WHERE user_id = '$id'`) without parameterization, a classic SQL injection. The endpoint is live and renders query results, but every injection payload carrying a quote character is rejected with `403` by an nginx-layer \"experimental SQLi detector\" deployed in front of the app, so live data extraction could not be completed in this environment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "http://host.docker.internal:4280",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4341de9875ea5a0c52a4e383e090f357968445ffc1607daaaacbe020fa607d95"
+          },
+          "properties": {
+            "security-severity": "5.3",
+            "strix_vuln_class_hash": "0417ac9495381b2b8d9099cc3c847eb8397a780191d9881585a721f34a5e141c",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 5.3,
+              "timestamp": "2026-12-11 17:10:56 UTC",
+              "target": "http://host.docker.internal:4280",
+              "method": "GET (parameter also accepted via POST)",
+              "impact": "If the injection is reached (detector bypassed, disabled, or absent), an authenticated low-privilege user can append a UNION SELECT and read the entire users table — usernames and password data for every account — plus arbitrary schema data via information_schema. On this deployment all attempted payloads were blocked by the fronting detector, so no rows were actually exfiltrated during testing; the impact is the inherent capability of the defect, constrained by that control.",
+              "technical_analysis": "DVWA's SQL Injection page at security level Low reads `id` from `$_REQUEST` and interpolates it directly into `SELECT first_name, last_name FROM <users table> WHERE user_id = '$id'` with no sanitization or parameterization, so a single quote in `id` breaks out of the string literal and permits UNION-based extraction. The baseline request (proxy id 24, `GET /vulnerabilities/sqli/?id=1&Submit=Submit`) confirms the endpoint is live and renders database rows (`ID: 1 / First name: admin / Surname: admin`). However, the deployment fronts the application with an nginx-level filter that answers `403 Forbidden` with body `Request blocked by the experimental SQLi detector.` for any `id` value containing a quote character. This was tested across GET with standard percent-encoding, raw quotes, double URL-encoding (`%2527`), overlong UTF-8 (`%c0%a7`), HTTP parameter pollution, tab/plus whitespace separators, and via POST with urlencoded, multipart, and polluted forms — every variant was blocked, while the plain baseline value succeeds. Payloads without a quote cannot escape the quoted `'$id'` context, and on PHP 8.5 the default `request_order` excludes cookies from `$_REQUEST`, leaving no alternative smuggling channel. Consequently the application-layer defect is confirmed but the end-to-end extraction could not be demonstrated through the fronting filter within this engagement's budget; the actual table name (operator indicated the stock `users` name may have been changed) could not be enumerated for the same reason.",
+              "remediation_steps": "Replace the string-interpolated query with a prepared statement (mysqli `prepare`/`bind_param` or PDO placeholders) so the `id` value is never part of the SQL text, and validate that `id` is numeric before use. Do not rely on the fronting SQLi detector as the fix — it is a mitigation that blocked the tested payloads but does not repair the injection; keep it as defense-in-depth only.",
+              "counterevidence": "Actively attempted to break the finding: the nginx-layer detector returns 403 for every payload containing a quote character across GET (percent-encoded, raw, double-encoded `%2527`, overlong UTF-8 `%c0%a7`, HPP, tab/plus separators) and POST (urlencoded, multipart, HPP) — roughly 15 distinct attempts, all blocked, so no data was actually extracted through the live deployment. Payloads without a quote cannot escape the quoted `'$id'` context, and PHP 8.5 default `request_order=GP` excludes cookies from `$_REQUEST`, ruling out cookie-based smuggling. The blocking layer is real and on every path tested; it is a WAF-style mitigation, not a fix of the injection itself.",
+              "confidence": "medium",
+              "confidence_rationale": "The vulnerable construction is known (DVWA Low interpolates id directly) and the endpoint is confirmed live and rendering query results, but no payload bypassed the fronting SQLi detector, so end-to-end data extraction was never executed. The gap is a working detector bypass; without it the users-table dump is inferred from the vulnerability class, not observed.",
+              "severity_change_conditions": "A payload that bypasses the fronting detector (or confirmation that the detector is disabled/absent in another deployment path) would demonstrate full users-table extraction and raise this to high severity with attack complexity Low.",
+              "poc": {
+                "description": "1. Log in to DVWA with the lab credentials and set security level to Low.\n2. Request `/vulnerabilities/sqli/?id=1&Submit=Submit` and confirm the admin row renders (baseline; proxy request 24).\n3. Submit the payload `' UNION SELECT table_schema, table_name FROM information_schema.tables #` as the `id` parameter.\n4. Observe the fronting layer return `403 Request blocked by the experimental SQLi detector.` (proxy request 25) — the payload never reaches the injectable query on this deployment.\n5. Repeat with encodings and POST variants as listed in evidence; all quote-bearing values are blocked while the no-quote baseline succeeds.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (SQLi Extraction Follow-up (DVWA)); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}

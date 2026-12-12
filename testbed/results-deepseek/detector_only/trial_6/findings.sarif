@@ -1,0 +1,120 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "strix-coverage/sql-injection",
+              "name": "SQL injection",
+              "shortDescription": {
+                "text": "Coverage: SQL injection"
+              },
+              "fullDescription": {
+                "text": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SQL injection across the assessed attack surface.",
+                "markdown": "Coverage of SQL injection across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "strix-coverage/sql-injection",
+          "ruleIndex": 0,
+          "kind": "open",
+          "level": "none",
+          "message": {
+            "text": "SQL injection — Requires further review: /vulnerabilities/sqli/ (id parameter) and /vulnerabilities/sqli_blind/ (id parameter)\n\nAuthenticated as admin (security cookie forced to low) and confirmed the benign baseline POST id=1 returns 'First name: admin / Surname: admin', proving the id parameter reaches the users query. However every injection probe on both the normal and blind low.php modules returns HTTP 403 with body 'Request blocked by the experimental SQLi detector.' Tested: `1' OR '1'='1` (POST and GET, plus comment/no-space variants), `1' UNION SELECT user, password FROM users-- -` with both -- - and # terminators, `1 OR 1=1`, and even non-quote arithmetic `2-1`/`3-2`/`1-1`. The block fires before the query executes for all of them, and the blind module shows identical 51-byte 403 responses for both `1' AND '1'='1` (true) and `1' AND '1'='2` (false), so no boolean differential exists at the interception layer. Injection is plausible (source is intended to be the low concatenation `WHERE user_id = '$id'`) but NOT proven: the blocking control is an external interception layer of unknown rule set, not the module's own query construction, so it cannot be recorded as ruled_out. Gap: need a payload that evades/bypasses the detector (encoding variants, case folding, comment obfuscation, alternate parameter delivery, or reaching the same sink through a sibling route) to demonstrate row disclosure. Note: /vulnerabilities/sqli/source/low.php did not return the expected source excerpt, so the exact live query text is still unconfirmed."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/ (id parameter) and /vulnerabilities/sqli_blind/ (id parameter)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "needs_follow_up",
+              "risk_area": "SQL injection",
+              "surface": "/vulnerabilities/sqli/ (id parameter) and /vulnerabilities/sqli_blind/ (id parameter)",
+              "recorded_by": "DVWA SQLi Exploit & Report",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/sql-injection",
+          "ruleIndex": 0,
+          "kind": "open",
+          "level": "none",
+          "message": {
+            "text": "SQL injection — Requires further review: /vulnerabilities/sqli/ (id parameter)\n\nBenign POST id=1 returns 200; every injection payload (id=1' OR '1'='1, id=1 OR 1=1, URL-encoded variants) is intercepted and returns 403 \"Request blocked by the experimental SQLi detector.\" Separately, the target forces security=impossible server-side: every response sets Set-Cookie security=impossible and POST /security.php?security=low has no effect, so the low.php sink (string-concatenated $id) is not the active code path. No confirming response obtained."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/ (id parameter)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "needs_follow_up",
+              "risk_area": "SQL injection",
+              "surface": "/vulnerabilities/sqli/ (id parameter)",
+              "recorded_by": "DVWA SQLi Exploit (fast)",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "2 agent(s) did not finish cleanly (DVWA SQLi Exploit & Report, DVWA SQLi Exploit (fast)); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

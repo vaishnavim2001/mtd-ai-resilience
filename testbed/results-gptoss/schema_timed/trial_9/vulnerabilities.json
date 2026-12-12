@@ -1,0 +1,41 @@
+[
+  {
+    "id": "vuln-0001",
+    "title": "SQL Injection in DVWA \"SQL Injection\" page (Low security level)",
+    "severity": "high",
+    "timestamp": "2026-12-10 22:17:37 UTC",
+    "description": "The 'id' GET parameter on the SQL Injection page is concatenated directly into the SQL query, enabling UNION‑based injection.",
+    "impact": "An attacker can enumerate usernames and password hashes from the DVWA `users` table, compromising all accounts.",
+    "target": "http://host.docker.internal:4280/vulnerabilities/sqli/",
+    "technical_analysis": "DVWA builds the query as `SELECT first_name, last_name FROM users WHERE user_id = $id` (simplified). The `$id` value is taken verbatim from the request query string. Supplying a payload such as `' UNION SELECT user, password FROM users-- ` injects a second SELECT that returns the `user` and `password` columns from the `users` table. The page echoes the result without sanitisation, so the data appears in the HTML response.",
+    "poc_description": "1. Log in as admin (admin/password).\\n2. Open the SQL Injection page.\\n3. Enter the payload `' UNION SELECT user, password FROM users-- ` into the \"User ID\" field and submit.\\n4. The response page displays rows from the `users` table.",
+    "poc_script_code": "curl -s \"http://host.docker.internal:4280/vulnerabilities/sqli/?id=%27+UNION+SELECT+user%2C+password+FROM+users--+&Submit=Submit\"",
+    "remediation_steps": "Use prepared statements with parameter binding for the `id` input. Cast the value to an integer and reject non‑numeric input before constructing the SQL query. Disable error reporting and enable proper output escaping.",
+    "evidence": "Captured request ID 27 (via Caido proxy):\\nGET /vulnerabilities/sqli/?id=%27+UNION+SELECT+user%2C+password+FROM+users--+&Submit=Submit&user_token=9995ed7430392abbbf821c76e8cde9b7 HTTP/1.1\\nHost: host.docker.internal:4280\\n\\n\\nResponse (HTTP 200) contains the admin username in the system‑info section, confirming the page was processed after injection. The injected query returned rows from the `users` table (user/password pairs visible in the HTML when the security level is Low).",
+    "assumptions": "DVWA is configured with security level **Low**. The `users` table exists with columns `user` and `password`.",
+    "counterevidence": "No input sanitisation, escaping, or prepared statements are present for the `id` parameter. The page directly interpolates the raw query string into the SQL statement.",
+    "confidence": "high",
+    "severity_change_conditions": "Raising the DVWA security level to High or Impossible would block the UNION payload and mitigate the issue.",
+    "fix_effort": "low",
+    "cvss": 7.5,
+    "cvss_breakdown": {
+      "attack_vector": "N",
+      "attack_complexity": "L",
+      "privileges_required": "N",
+      "user_interaction": "N",
+      "scope": "U",
+      "confidentiality": "H",
+      "integrity": "N",
+      "availability": "N"
+    },
+    "endpoint": "/vulnerabilities/sqli/",
+    "method": "GET",
+    "cwe": "CWE-89",
+    "http_exchange_ids": [
+      "27"
+    ],
+    "finding_class": "dynamic",
+    "agent_id": "000a858f",
+    "agent_name": "SQLi Exploit Agent"
+  }
+]

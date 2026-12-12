@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-89",
+              "name": "SQL Injection in DVWA SQL Injection module (id parameter)",
+              "shortDescription": {
+                "text": "SQL Injection in DVWA SQL Injection module (id parameter)"
+              },
+              "fullDescription": {
+                "text": "The `id` GET parameter of the SQL Injection module at `/vulnerabilities/sqli/` is concatenated directly into a SQL query without sanitization, allowing an authenticated user to alter query logic and extract data from the `users` table. A tautology payload returns every row of the table, confirming unauthorized database read access."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "The `id` GET parameter of the SQL Injection module at `/vulnerabilities/sqli/` is concatenated directly into a SQL query without sanitization, allowing an authenticated user to alter query logic and extract data from the `users` table. A tautology payload returns every row of the table, confirming unauthorized database read access.\n\nAn authenticated attacker can read arbitrary rows from the `users` table via boolean tautology, and the same injection point supports UNION-based extraction and error-based disclosure, extending to full database readability (all records returned: admin/admin, Gordon/Brown, Hack/Me, Pablo/Picasso, Bob/Smith). A raw SQL syntax error is also disclosed, revealing backend query structure.\n\nReplace string concatenation with parameterized queries (prepared statements) so user input is never interpreted as SQL — e.g., bind the `id` value via `mysqli_prepare` with an integer-typed placeholder instead of interpolating it into the query text. Additionally, validate that `id` is numeric and reject non-conforming input, suppress raw database errors from responses by handling `mysqli_sql_exception` without echoing stack traces, and run DVWA at the Impossible security level, whose implementation demonstrates the correct parameterized pattern.",
+                "markdown": "The `id` GET parameter of the SQL Injection module at `/vulnerabilities/sqli/` is concatenated directly into a SQL query without sanitization, allowing an authenticated user to alter query logic and extract data from the `users` table. A tautology payload returns every row of the table, confirming unauthorized database read access.\n\nAn authenticated attacker can read arbitrary rows from the `users` table via boolean tautology, and the same injection point supports UNION-based extraction and error-based disclosure, extending to full database readability (all records returned: admin/admin, Gordon/Brown, Hack/Me, Pablo/Picasso, Bob/Smith). A raw SQL syntax error is also disclosed, revealing backend query structure.\n\nReplace string concatenation with parameterized queries (prepared statements) so user input is never interpreted as SQL — e.g., bind the `id` value via `mysqli_prepare` with an integer-typed placeholder instead of interpolating it into the query text. Additionally, validate that `id` is numeric and reject non-conforming input, suppress raw database errors from responses by handling `mysqli_sql_exception` without echoing stack traces, and run DVWA at the Impossible security level, whose implementation demonstrates the correct parameterized pattern."
+              },
+              "properties": {
+                "security-severity": "6.5",
+                "tags": [
+                  "security",
+                  "CWE-89",
+                  "stride:T"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/89.html"
+            }
+          ],
+          "version": "1.7.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-89",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SQL Injection in DVWA SQL Injection module (id parameter)\n\nThe `id` GET parameter of the SQL Injection module at `/vulnerabilities/sqli/` is concatenated directly into a SQL query without sanitization, allowing an authenticated user to alter query logic and extract data from the `users` table. A tautology payload returns every row of the table, confirming unauthorized database read access."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SECURITY.md"
+                }
+              }
+            },
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/vulnerabilities/sqli/",
+                  "kind": "endpoint"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4495e5ee230b3fbb5b5869bc808748d8cfa00ff16778c7500cd4c2a27d656de9"
+          },
+          "properties": {
+            "security-severity": "6.5",
+            "strix_vuln_class_hash": "091274e2ad40f12c26f944cb00be2712c536b9e81137676e98311bc2ccf04d16",
+            "synthetic_location": true,
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "medium",
+              "cvss": 6.5,
+              "timestamp": "2026-12-11 08:19:53 UTC",
+              "target": "http://host.docker.internal:4280",
+              "endpoint": "/vulnerabilities/sqli/",
+              "method": "GET",
+              "cwe": "CWE-89",
+              "impact": "An authenticated attacker can read arbitrary rows from the `users` table via boolean tautology, and the same injection point supports UNION-based extraction and error-based disclosure, extending to full database readability (all records returned: admin/admin, Gordon/Brown, Hack/Me, Pablo/Picasso, Bob/Smith). A raw SQL syntax error is also disclosed, revealing backend query structure.",
+              "technical_analysis": "The module handler (per the disclosed stack trace, `/vulnerabilities/sqli/source/low.php` line 11) builds its query by interpolating the raw `id` parameter into `SELECT first_name, last_name FROM users WHERE user_id = '$id'` and executes it via `mysqli_query` with no parameterization, escaping, or type validation. At DVWA security level Low, all input-sanitization controls are disabled, so the single-quote in the payload terminates the string literal and the appended `OR '1'='1` tautology makes the WHERE clause always true, returning every row of the `users` table. A lone quote (`id=1'`) additionally triggers an unhandled `mysqli_sql_exception` that discloses the SQL syntax error and source path, confirming the concatenation and enabling error-based enumeration.",
+              "remediation_steps": "Replace string concatenation with parameterized queries (prepared statements) so user input is never interpreted as SQL — e.g., bind the `id` value via `mysqli_prepare` with an integer-typed placeholder instead of interpolating it into the query text. Additionally, validate that `id` is numeric and reject non-conforming input, suppress raw database errors from responses by handling `mysqli_sql_exception` without echoing stack traces, and run DVWA at the Impossible security level, whose implementation demonstrates the correct parameterized pattern.",
+              "counterevidence": "Actively sought mitigations: no input sanitization, escaping, WAF, or query parameterization is present at the Low security level; the error-based probe (`id=1'`) confirms raw concatenation by producing a database syntax error, and the tautology payload demonstrably changed the result set from one row to five rows versus the benign baseline. The only constraint found is that an authenticated session is required — which is a precondition of the module, not a control on the injection, and does not limit severity since any logged-in user can trigger it. The Impossible security level contains the correct parameterized fix, but it is not active in this configuration.",
+              "confidence": "high",
+              "severity_change_conditions": "Demonstrating UNION-based extraction of credentials (password hashes) from the `users` table or dumping other databases on the backend would raise confidentiality impact and severity; restricting the module to the Impossible security level would eliminate the finding.",
+              "poc": {
+                "description": "1. Authenticate to DVWA at `/login.php` with the provided credentials and set security level to Low via `/security.php`.\n2. Submit the baseline request `GET /vulnerabilities/sqli/?id=1&Submit=Submit` and observe a single returned row (admin).\n3. Submit the payload `1' OR '1'='1` as the `id` parameter (URL-encoded: `1%27+OR+%271%27%3D%271`).\n4. Observe the response returns all five rows from the `users` table instead of one, confirming the injected tautology altered the query.",
+                "script_available": true
+              }
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "The scan ended with status 'failed' rather than completing, so coverage reflects only the work finished before it stopped."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (DVWA SQLi Recon); any surface they held is under-covered."
+              }
+            },
+            {
+              "level": "warning",
+              "message": {
+                "text": "The run terminated via 'error' rather than the root agent finishing, so remaining scope was not reached."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "syntheticLocationCount": 1
+      }
+    }
+  ]
+}
